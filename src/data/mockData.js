@@ -550,6 +550,126 @@ export const categories = [
     count: 0,
     description: "Curated AI datasets, open-source hubs, newsletters and learning resources.",
     popularTasks: ["Datasets", "Open-source models", "AI newsletters", "Tutorials"]
+  },
+  {
+    id: "ai-voice-agents",
+    name: "AI Voice Agents & Phone Bots",
+    slug: "ai-voice-agents",
+    icon: "Headphones",
+    color: "#0ea5e9",
+    count: 0,
+    description: "Inbound and outbound AI calling agents for support, booking and lead qualification.",
+    popularTasks: ["Phone support", "Appointment booking", "Outbound calls", "Call routing"]
+  },
+  {
+    id: "rag-knowledge-bases",
+    name: "RAG & Knowledge Bases",
+    slug: "rag-knowledge-bases",
+    icon: "Layers",
+    color: "#6366f1",
+    count: 0,
+    description: "Chat with company docs, PDFs and internal wikis using retrieval-augmented generation.",
+    popularTasks: ["Document Q&A", "Vector search", "Internal wikis", "Citation answers"]
+  },
+  {
+    id: "local-open-source-ai",
+    name: "Local & Open-Source AI",
+    slug: "local-open-source-ai",
+    icon: "Code",
+    color: "#10b981",
+    count: 0,
+    description: "Run open-weight LLMs and image models privately on your own hardware or servers.",
+    popularTasks: ["Offline LLMs", "Self-hosting", "Model quantization", "Private inference"]
+  },
+  {
+    id: "mcp-integrations",
+    name: "MCP Servers & Integrations",
+    slug: "mcp-integrations",
+    icon: "Workflow",
+    color: "#4f46e5",
+    count: 0,
+    description: "Model Context Protocol connectors and tool bridges for autonomous AI assistants.",
+    popularTasks: ["Tool connectors", "API bridges", "Agent context", "IDE integrations"]
+  },
+  {
+    id: "ai-testing-qa",
+    name: "AI Testing & QA",
+    slug: "ai-testing-qa",
+    icon: "ShieldCheck",
+    color: "#0d9488",
+    count: 0,
+    description: "Automated end-to-end tests, visual regression checks and AI-powered bug detection.",
+    popularTasks: ["E2E testing", "Bug detection", "Test generation", "Regression checks"]
+  },
+  {
+    id: "ai-ugc-ad-creatives",
+    name: "AI UGC & Ad Creatives",
+    slug: "ai-ugc-ad-creatives",
+    icon: "TrendingUp",
+    color: "#ec4899",
+    count: 0,
+    description: "Generate UGC-style ad videos, hooks and high-converting creatives for social ads.",
+    popularTasks: ["UGC videos", "Ad variations", "Hook testing", "Product demos"]
+  },
+  {
+    id: "youtube-shorts-repurposing",
+    name: "YouTube & Shorts Repurposing",
+    slug: "youtube-shorts-repurposing",
+    icon: "Video",
+    color: "#ef4444",
+    count: 0,
+    description: "Turn long podcasts and videos into viral Shorts, Reels, clips and thumbnails.",
+    popularTasks: ["Auto clipping", "Reels & Shorts", "Thumbnails", "YouTube titles"]
+  },
+  {
+    id: "interior-architecture",
+    name: "Interior & Architecture Design",
+    slug: "interior-architecture",
+    icon: "Palette",
+    color: "#f59e0b",
+    count: 0,
+    description: "Room redesigns, virtual staging, floor plans and photorealistic architectural renders.",
+    popularTasks: ["Room redesign", "3D renders", "Floor plans", "Exterior concepts"]
+  },
+  {
+    id: "background-object-remover",
+    name: "Background & Object Remover",
+    slug: "background-object-remover",
+    icon: "Image",
+    color: "#db2777",
+    count: 0,
+    description: "Clean product cutouts, unwanted object removal and studio-ready photo cleanup.",
+    popularTasks: ["Background removal", "Object eraser", "Product cutouts", "Photo cleanup"]
+  },
+  {
+    id: "ai-chrome-extensions",
+    name: "AI Chrome Extensions",
+    slug: "ai-chrome-extensions",
+    icon: "Compass",
+    color: "#2563eb",
+    count: 0,
+    description: "In-browser AI copilots for summarizing pages, drafting replies and web workflows.",
+    popularTasks: ["Page summary", "Email replies", "Sidebar chat", "Web scraping"]
+  },
+  {
+    id: "academic-research",
+    name: "Academic & Paper Research",
+    slug: "academic-research",
+    icon: "GraduationCap",
+    color: "#7c3aed",
+    count: 0,
+    description: "Search peer-reviewed papers, extract citations and accelerate literature reviews.",
+    popularTasks: ["Literature review", "Citation finder", "Paper summary", "Thesis research"]
+  },
+  {
+    id: "project-management",
+    name: "Project Management",
+    slug: "project-management",
+    icon: "UsersRound",
+    color: "#0284c7",
+    count: 0,
+    description: "AI sprint planning, roadmap drafting, task breakdown and team status summaries.",
+    popularTasks: ["Sprint planning", "Task breakdown", "Status updates", "Roadmap planning"]
   }
 ];
 

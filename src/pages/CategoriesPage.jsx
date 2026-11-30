@@ -97,6 +97,10 @@ const categoryGroups = [
       'low-code-no-code',
       'spreadsheets-sql',
       'automation-ai-agents',
+      'rag-knowledge-bases',
+      'local-open-source-ai',
+      'mcp-integrations',
+      'ai-testing-qa',
       'ai-security-governance'
     ]
   },
@@ -110,10 +114,13 @@ const categoryGroups = [
       'design-branding',
       'logo-generator',
       'photo-editing-avatars',
+      'background-object-remover',
       'anime-generator',
       'face-swap',
+      'interior-architecture',
       'video-voice',
       'video-editing',
+      'youtube-shorts-repurposing',
       'personalized-videos',
       'video-enhancer',
       'audio-music',
@@ -130,6 +137,7 @@ const categoryGroups = [
       'marketing-seo',
       'social-media',
       'email-outreach',
+      'ai-ugc-ad-creatives',
       'sales-tools',
       'ecommerce',
       'fashion'
@@ -142,9 +150,12 @@ const categoryGroups = [
     color: '#06b6d4',
     slugs: [
       'productivity-search',
+      'ai-chrome-extensions',
+      'project-management',
       'meetings-transcription',
       'data-analytics',
       'customer-support',
+      'ai-voice-agents',
       'chatbots-ai-assistants',
       'business-hr',
       'finance-accounting',
@@ -161,6 +172,7 @@ const categoryGroups = [
     color: '#f59e0b',
     slugs: [
       'education-learning',
+      'academic-research',
       'healthcare-wellness',
       'lifestyle-entertainment',
       'travel',
