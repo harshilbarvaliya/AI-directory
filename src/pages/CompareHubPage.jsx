@@ -118,17 +118,24 @@ function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
 export default function CompareHubPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const hasUrlTools = useMemo(() => {
+    const param = searchParams.get('tools');
+    if (!param) return false;
+    const parsed = param.split(',').map(s => s.trim()).filter(s => tools.some(t => t.slug === s));
+    return parsed.length >= 2;
+  }, [searchParams]);
+
   const initialSlugs = useMemo(() => {
     const param = searchParams.get('tools');
     if (param) {
       const parsed = param.split(',').map(s => s.trim()).filter(s => tools.some(t => t.slug === s));
       if (parsed.length >= 2) return parsed.slice(0, 3);
     }
-    return [tools[0]?.slug || '', tools[1]?.slug || ''];
+    return ['', ''];
   }, [searchParams]);
 
   const [selectedSlugs, setSelectedSlugs] = useState(initialSlugs);
-  const [showComparison, setShowComparison] = useState(true);
+  const [showComparison, setShowComparison] = useState(hasUrlTools);
 
   const selectedTools = useMemo(
     () => selectedSlugs.map(slug => tools.find(t => t.slug === slug)).filter(Boolean),
@@ -139,20 +146,27 @@ export default function CompareHubPage() {
     const updated = [...selectedSlugs];
     updated[index] = nextSlug;
     setSelectedSlugs(updated);
-    setShowComparison(true);
     const valid = updated.filter(Boolean);
-    if (valid.length >= 2) {
+    if (showComparison && valid.length >= 2) {
       setSearchParams({ tools: valid.join(',') }, { replace: true });
     }
   };
 
   const addThirdSlot = () => {
     if (selectedSlugs.length >= 3) return;
-    const unused = tools.find(t => !selectedSlugs.includes(t.slug));
-    const updated = [...selectedSlugs, unused ? unused.slug : tools[2]?.slug || ''];
-    setSelectedSlugs(updated);
+    setSelectedSlugs([...selectedSlugs, '']);
+  };
+
+  const resetComparison = () => {
+    setSelectedSlugs(['', '']);
+    setShowComparison(false);
+    setSearchParams({}, { replace: true });
+  };
+
+  const handleCompareClick = () => {
+    if (selectedTools.length < 2) return;
     setShowComparison(true);
-    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+    setSearchParams({ tools: selectedTools.map(t => t.slug).join(',') }, { replace: true });
   };
 
   const removeSlot = (index) => {
@@ -254,6 +268,11 @@ export default function CompareHubPage() {
         </div>
 
         <div className="compare-builder-actions">
+          {selectedSlugs.some(Boolean) && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={resetComparison}>
+              Reset
+            </button>
+          )}
           {selectedSlugs.length < 3 && (
             <button type="button" className="btn btn-secondary btn-sm" onClick={addThirdSlot}>
               <Plus size={15} /> Add 3rd tool
@@ -262,10 +281,10 @@ export default function CompareHubPage() {
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => setShowComparison(true)}
+            onClick={handleCompareClick}
             disabled={selectedTools.length < 2}
           >
-            <GitCompare size={16} /> Compare {selectedTools.length} Tools
+            <GitCompare size={16} /> {selectedTools.length >= 2 ? `Compare ${selectedTools.length} Tools` : 'Select 2 tools to compare'}
           </button>
         </div>
       </section>
