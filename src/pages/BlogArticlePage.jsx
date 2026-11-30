@@ -54,26 +54,34 @@ export default function BlogArticlePage() {
 
   return (
     <article className="blog-detail-page blog-minimal-article-page">
-      <div className="container">
-        <nav className="blog-breadcrumbs" aria-label="Breadcrumb">
-          <Link to="/"><Home size={14} /> Home</Link>
-          <span>/</span>
-          <Link to="/blog">Blog</Link>
-          <span>/</span>
-          <span>{article.category}</span>
-        </nav>
+      <div className="container blog-minimal-shell">
+        <div className="blog-minimal-topbar">
+          <Link to="/blog" className="blog-minimal-back">
+            <ArrowLeft size={14} />
+            <span>All Blogs</span>
+          </Link>
+          <button
+            type="button"
+            className="blog-minimal-share-btn"
+            onClick={handleCopyLink}
+            title={copied ? 'Link copied!' : 'Copy article link'}
+            aria-label="Copy article link"
+          >
+            {copied ? <Check size={15} /> : <Copy size={15} />}
+          </button>
+        </div>
 
         <header className="blog-minimal-header">
           <h1>{article.title}</h1>
           <div className="blog-minimal-meta">
-            <span><UserRound size={14} /> {article.author}</span>
+            <span>Last Updated: <time>{article.date}</time></span>
             <span>·</span>
-            <time>{article.date}</time>
+            <span><UserRound size={13} /> {article.author}</span>
           </div>
         </header>
 
         <div className="blog-minimal-layout">
-          {/* Left Sticky TOC & Share */}
+          {/* Left Sticky TOC */}
           <aside className="blog-minimal-left" aria-label="Table of contents">
             <div className="blog-toc-card">
               <strong>Table of Contents</strong>
@@ -84,17 +92,6 @@ export default function BlogArticlePage() {
                 <li><a href="#faqs">FAQs</a></li>
                 <li><a href="#author">About the author</a></li>
               </ul>
-            </div>
-
-            <div className="blog-share-card">
-              <strong>Share article</strong>
-              <button type="button" onClick={handleCopyLink}>
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Link copied' : 'Copy link'}</span>
-              </button>
-              <Link to="/blog" className="blog-back-link">
-                <ArrowLeft size={14} /> All blog posts
-              </Link>
             </div>
           </aside>
 
@@ -165,28 +162,22 @@ export default function BlogArticlePage() {
           <aside className="blog-minimal-right" aria-label="Recommended tools">
             <div className="blog-promo-card">
               <span className="blog-promo-icon"><WandSparkles size={18} /></span>
-              <strong>Need a tool recommendation?</strong>
-              <p>Match your task, team size, and budget to shortlisted AI tools in seconds.</p>
+              <strong>Find the Right AI Tool</strong>
+              <p>Match your task, team size, and budget to verified AI tools in seconds.</p>
               <Link to="/ai-finder" className="btn btn-primary btn-sm">
                 Open AI Finder <ArrowRight size={14} />
+              </Link>
+              <Link to="/categories" className="btn btn-secondary btn-sm">
+                Browse Categories
               </Link>
             </div>
 
             <div className="blog-promo-card">
               <span className="blog-promo-icon"><GitCompare size={18} /></span>
-              <strong>Compare tools side by side</strong>
+              <strong>Compare Tools Side by Side</strong>
               <p>Evaluate pricing, features, and limitations across 2 or 3 AI tools.</p>
-              <Link to="/compare" className="btn btn-secondary btn-sm">
+              <Link to="/compare" className="btn btn-primary btn-sm">
                 Compare AI Tools <ArrowRight size={14} />
-              </Link>
-            </div>
-
-            <div className="blog-promo-card">
-              <span className="blog-promo-icon"><Sparkles size={18} /></span>
-              <strong>Explore all categories</strong>
-              <p>Browse 60+ focused AI software categories by workflow.</p>
-              <Link to="/categories" className="btn btn-secondary btn-sm">
-                Browse Categories <ArrowRight size={14} />
               </Link>
             </div>
           </aside>

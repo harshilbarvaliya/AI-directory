@@ -4953,32 +4953,61 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   padding-top: clamp(6.75rem, 8vw, 7.5rem);
   padding-bottom: 5rem;
 }
+.blog-minimal-shell {
+  max-width: 1080px !important;
+}
+.blog-minimal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.blog-minimal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.blog-minimal-back:hover { color: var(--accent-primary); }
+.blog-minimal-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-medium);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.blog-minimal-share-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
 .blog-minimal-header {
-  max-width: 760px;
-  margin: 0.75rem auto 2rem;
+  max-width: 660px;
+  margin: 0 auto 2rem;
   text-align: center;
 }
 .blog-minimal-header h1 {
-  margin: 0.75rem 0 0.7rem;
-  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.65rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
-}
-.blog-minimal-header > p {
-  margin: 0 auto 1rem;
-  max-width: 640px;
-  font-size: 0.96rem;
-  line-height: 1.65;
-  color: var(--text-secondary);
 }
 .blog-minimal-meta {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
-  font-size: 0.78rem;
+  gap: 0.45rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 .blog-minimal-meta span {
@@ -4988,8 +5017,8 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 }
 .blog-minimal-layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) 250px;
-  gap: 1.75rem;
+  grid-template-columns: 205px minmax(0, 1fr) 235px;
+  gap: 1.5rem;
   align-items: start;
 }
 .blog-minimal-left,
