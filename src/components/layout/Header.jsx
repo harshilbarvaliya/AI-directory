@@ -48,6 +48,8 @@ export default function Header() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
   const scrollFrame = useRef(null);
   const scrolledRef = useRef(false);
+  const navRef = useRef(null);
+  const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
   const isDiscoverActive = ['/tools', '/categories', '/category', '/tasks', '/task', '/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
@@ -60,9 +62,45 @@ export default function Header() {
     localStorage.setItem('ai-directory-theme', nextTheme);
   };
 
+  const closeMenu = () => {
+    if (menuTimeoutRef.current) clearTimeout(menuTimeoutRef.current);
+    setOpenMenu(null);
+  };
+
+  const handleMenuEnter = (name) => {
+    if (menuTimeoutRef.current) clearTimeout(menuTimeoutRef.current);
+    setOpenMenu(name);
+  };
+
+  const handleMenuLeave = () => {
+    if (menuTimeoutRef.current) clearTimeout(menuTimeoutRef.current);
+    menuTimeoutRef.current = setTimeout(() => {
+      setOpenMenu(null);
+    }, 220);
+  };
+
+  const handleButtonClick = (name, e) => {
+    e.stopPropagation();
+    if (menuTimeoutRef.current) clearTimeout(menuTimeoutRef.current);
+    setOpenMenu(prev => (prev === name ? null : name));
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        closeMenu();
+      }
+    };
+    document.addEventListener('pointerdown', handleClickOutside);
+    return () => {
+      document.removeEventListener('pointerdown', handleClickOutside);
+      if (menuTimeoutRef.current) clearTimeout(menuTimeoutRef.current);
+    };
+  }, []);
+
   useEffect(() => {
     setMobileMenuOpen(false);
-    setOpenMenu(null);
+    closeMenu();
   }, [location.pathname]);
 
   useEffect(() => {
@@ -92,7 +130,7 @@ export default function Header() {
       className={`premium-nav-button${active ? ' is-active' : ''}${openMenu === name ? ' is-open' : ''}`}
       aria-expanded={openMenu === name}
       aria-controls={`${name}-menu`}
-      onClick={() => setOpenMenu(openMenu === name ? null : name)}
+      onClick={(e) => handleButtonClick(name, e)}
     >
       {label}
       <ChevronDown size={14} />
@@ -102,7 +140,7 @@ export default function Header() {
   return (
     <header className={`premium-site-header header-variant-a${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container premium-header-inner">
-        <Link to="/" className="premium-brand" aria-label="AI Directory home">
+        <Link to="/" className="premium-brand" aria-label="AI Directory home" onClick={closeMenu}>
           <span className="premium-brand-mark"><Sparkles size={20} /></span>
           <span className="premium-brand-copy">
             <strong>AI<span>Directory</span></strong>
@@ -110,12 +148,12 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="premium-desktop-nav" aria-label="Primary navigation">
+        <nav className="premium-desktop-nav" ref={navRef} aria-label="Primary navigation">
           <div
             className="premium-nav-group"
-            onMouseEnter={() => setOpenMenu('discover')}
-            onMouseLeave={() => setOpenMenu(null)}
-            onFocus={() => setOpenMenu('discover')}
+            onMouseEnter={() => handleMenuEnter('discover')}
+            onMouseLeave={handleMenuLeave}
+            onFocus={() => handleMenuEnter('discover')}
           >
             {menuButton('discover', 'Discover', isDiscoverActive)}
             {openMenu === 'discover' && (
@@ -125,11 +163,11 @@ export default function Header() {
                   <small>Start with the way you want to browse</small>
                 </div>
                 <div className="premium-menu-primary">
-                  {discoverPrimary.map(item => <MenuCard item={item} key={item.to} />)}
+                  {discoverPrimary.map(item => <MenuCard item={item} onSelect={closeMenu} key={item.to} />)}
                 </div>
                 <div className="premium-menu-quick">
                   {discoverQuick.map(({ to, label, icon: Icon }) => (
-                    <Link to={to} key={to}><Icon size={14} /><span>{label}</span></Link>
+                    <Link to={to} key={to} onClick={closeMenu}><Icon size={14} /><span>{label}</span></Link>
                   ))}
                 </div>
               </div>
@@ -138,9 +176,9 @@ export default function Header() {
 
           <div
             className="premium-nav-group"
-            onMouseEnter={() => setOpenMenu('compare')}
-            onMouseLeave={() => setOpenMenu(null)}
-            onFocus={() => setOpenMenu('compare')}
+            onMouseEnter={() => handleMenuEnter('compare')}
+            onMouseLeave={handleMenuLeave}
+            onFocus={() => handleMenuEnter('compare')}
           >
             {menuButton('compare', 'Compare', isCompareActive)}
             {openMenu === 'compare' && (
@@ -150,9 +188,9 @@ export default function Header() {
                   <small>Compare products before you commit</small>
                 </div>
                 <div className="premium-menu-primary">
-                  {compareLinks.map(item => <MenuCard item={item} key={item.to} />)}
+                  {compareLinks.map(item => <MenuCard item={item} onSelect={closeMenu} key={item.to} />)}
                 </div>
-                <Link to="/reviews" className="premium-menu-editorial">
+                <Link to="/reviews" className="premium-menu-editorial" onClick={closeMenu}>
                   <BookOpen size={16} />
                   <span><strong>Expert reviews</strong><small>Read practical, independent buying guides</small></span>
                 </Link>
@@ -219,10 +257,10 @@ export default function Header() {
   );
 }
 
-function MenuCard({ item }) {
+function MenuCard({ item, onSelect }) {
   const Icon = item.icon;
   return (
-    <Link to={item.to} className="premium-menu-card">
+    <Link to={item.to} className="premium-menu-card" onClick={onSelect}>
       <span className={`premium-menu-icon is-${item.tone}`}><Icon size={17} /></span>
       <span><strong>{item.label}</strong><small>{item.description}</small></span>
       <ChevronDown className="premium-menu-arrow" size={14} />

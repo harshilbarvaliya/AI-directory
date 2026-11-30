@@ -3328,6 +3328,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 
 .premium-desktop-nav { display:flex; align-items:center; justify-content:center; gap:.28rem; min-width:0; }
 .premium-nav-group { position:relative; display:flex; align-items:center; margin:-12px 0; padding:12px 0; }
+.premium-nav-group::after { content:''; position:absolute; top:100%; left:0; right:0; height:20px; background:transparent; }
 .premium-nav-button,.premium-nav-link,.premium-finder-link { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-height:38px; padding:.55rem .7rem; border:0; border-radius:10px; background:transparent; color:var(--premium-header-text); font-size:.8rem; font-weight:750; white-space:nowrap; cursor:pointer; transition:background-color .17s ease,color .17s ease,box-shadow .17s ease; }
 .premium-nav-button svg { transition:transform .18s ease; }
 .premium-nav-button.is-open svg { transform:rotate(180deg); }
@@ -3335,7 +3336,8 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 .premium-finder-link { border:1px solid rgba(14,165,233,.24); background:rgba(14,165,233,.07); color:#0284c7; }
 .premium-finder-link:hover,.premium-finder-link.is-active { border-color:rgba(14,165,233,.42); background:rgba(14,165,233,.12); color:#0369a1; box-shadow:0 7px 18px rgba(14,165,233,.1); }
 
-.premium-nav-dropdown { position:absolute; top:calc(100% - 1px); left:-.5rem; z-index:5; width:390px; padding:.75rem; overflow:hidden; border:1px solid var(--premium-header-border); border-radius:18px; background:var(--premium-header-panel); color:var(--premium-header-text); box-shadow:0 24px 64px rgba(30,43,68,.18),0 3px 10px rgba(30,43,68,.06); animation:premiumMenuIn .16s ease-out; }
+.premium-nav-dropdown { position:absolute; top:calc(100% + 4px); left:-.5rem; z-index:1000; width:390px; padding:.75rem; border:1px solid var(--premium-header-border); border-radius:18px; background:var(--premium-header-panel); color:var(--premium-header-text); box-shadow:0 24px 64px rgba(30,43,68,.18),0 3px 10px rgba(30,43,68,.06); animation:premiumMenuIn .16s ease-out; }
+.premium-nav-dropdown::before { content:''; position:absolute; top:-16px; left:0; right:0; height:16px; background:transparent; }
 .premium-compare-menu { width:370px; }
 @keyframes premiumMenuIn { from { opacity:0; transform:translateY(-5px) scale(.985); } to { opacity:1; transform:none; } }
 .premium-menu-heading { display:flex; flex-direction:column; padding:.65rem .7rem .75rem; border-bottom:1px solid var(--premium-header-border); }
@@ -3443,13 +3445,14 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 .premium-site-header .premium-nav-button.is-active:hover,.premium-site-header .premium-nav-button.is-open:hover { color:#fff; }
 
 .premium-site-header .premium-nav-dropdown {
-  top:calc(100% + 10px);
+  top:calc(100% + 4px);
+  z-index:1000;
   padding:1rem;
   border-radius:20px;
   box-shadow:0 28px 80px rgba(23,34,55,.2),0 4px 14px rgba(23,34,55,.08);
 }
-.premium-site-header .premium-discover-menu { left:-220px; width:720px; }
-.premium-site-header .premium-compare-menu { left:-155px; width:640px; }
+.premium-site-header .premium-discover-menu { left:-12px; width:min(700px, calc(100vw - 32px)); }
+.premium-site-header .premium-compare-menu { left:-70px; width:min(620px, calc(100vw - 32px)); }
 .premium-site-header .premium-menu-heading { padding:.55rem .7rem .9rem; }
 .premium-site-header .premium-menu-heading span { font-size:.76rem; }
 .premium-site-header .premium-menu-primary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; padding:.75rem 0; }
@@ -3469,8 +3472,8 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 [data-theme="dark"] .premium-site-header .premium-menu-card:hover { box-shadow:0 10px 24px rgba(0,0,0,.22); }
 
 @media(max-width:1260px) and (min-width:1121px) {
-  .premium-site-header .premium-discover-menu { left:-175px; width:650px; }
-  .premium-site-header .premium-compare-menu { left:-130px; width:580px; }
+  .premium-site-header .premium-discover-menu { left:-12px; width:640px; }
+  .premium-site-header .premium-compare-menu { left:-60px; width:560px; }
   .premium-site-header .premium-nav-button,.premium-site-header .premium-nav-link,.premium-site-header .premium-finder-link { padding-right:.55rem; padding-left:.55rem; }
 }
 
