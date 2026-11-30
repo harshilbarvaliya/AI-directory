@@ -171,17 +171,12 @@ export default function Header() {
             {menuButton('compare', 'Compare', isCompareActive)}
             {openMenu === 'compare' && (
               <div id="compare-menu" className="premium-nav-dropdown premium-compare-menu">
-                <div className="premium-menu-heading">
-                  <span>Make a confident choice</span>
-                  <small>Compare products before you commit</small>
+                <div className="premium-menu-quick">
+                  {compareLinks.map(({ to, label, icon: Icon }) => (
+                    <Link to={to} key={to} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
+                  ))}
+                  <Link to="/reviews" onClick={closeMenu}><BookOpen size={15} /><span>Expert reviews</span></Link>
                 </div>
-                <div className="premium-menu-primary">
-                  {compareLinks.map(item => <MenuCard item={item} onSelect={closeMenu} key={item.to} />)}
-                </div>
-                <Link to="/reviews" className="premium-menu-editorial" onClick={closeMenu}>
-                  <BookOpen size={16} />
-                  <span><strong>Expert reviews</strong><small>Read practical, independent buying guides</small></span>
-                </Link>
               </div>
             )}
           </div>
