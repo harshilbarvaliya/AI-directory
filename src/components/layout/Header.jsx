@@ -23,10 +23,6 @@ import {
   Zap
 } from 'lucide-react';
 
-const discoverPrimary = [
-  { to: '/categories', label: 'Browse categories', description: 'Explore tools by capability', icon: LayoutGrid, tone: 'violet' }
-];
-
 const discoverQuick = [
   { to: '/free-ai-tools', label: 'Free tools', icon: Tag },
   { to: '/trending', label: 'Trending', icon: Flame },
@@ -50,7 +46,7 @@ export default function Header() {
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
-  const isDiscoverActive = ['/categories', '/category', '/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
+  const isDiscoverActive = ['/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
   const isCompareActive = location.pathname.startsWith('/compare') || location.pathname.startsWith('/alternative');
 
   const toggleTheme = () => {
@@ -157,16 +153,9 @@ export default function Header() {
             {menuButton('discover', 'Discover', isDiscoverActive)}
             {openMenu === 'discover' && (
               <div id="discover-menu" className="premium-nav-dropdown premium-discover-menu">
-                <div className="premium-menu-heading">
-                  <span>Explore AI software</span>
-                  <small>Start with the way you want to browse</small>
-                </div>
-                <div className="premium-menu-primary">
-                  {discoverPrimary.map(item => <MenuCard item={item} onSelect={closeMenu} key={item.to} />)}
-                </div>
                 <div className="premium-menu-quick">
                   {discoverQuick.map(({ to, label, icon: Icon }) => (
-                    <Link to={to} key={to} onClick={closeMenu}><Icon size={14} /><span>{label}</span></Link>
+                    <Link to={to} key={to} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
                   ))}
                 </div>
               </div>
