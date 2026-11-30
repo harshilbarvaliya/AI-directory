@@ -35,6 +35,8 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
+const CookiesPage = lazy(() => import('./pages/CookiesPage'));
+const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
@@ -166,36 +168,8 @@ export default function App() {
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/refund-policy" element={<RefundPolicyPage />} />
-        <Route
-          path="/cookies"
-          element={
-            <GenericInfoPage
-              title="Cookie Policy"
-              tag="Compliance & Privacy"
-              subtitle="How AI Directory uses cookies to enhance browsing and personalization."
-              content={
-                <p>
-                  We use strictly necessary cookies to keep you signed in and maintain your theme preferences, as well as lightweight performance analytics cookies. You can manage cookie permissions in your browser settings.
-                </p>
-              }
-            />
-          }
-        />
-        <Route
-          path="/community-guidelines"
-          element={
-            <GenericInfoPage
-              title="Community & Review Guidelines"
-              tag="Authentic Feedback"
-              subtitle="Standards for submitting user reviews, ratings, and feedback."
-              content={
-                <p>
-                  We welcome constructive, honest reviews based on firsthand usage. We strictly prohibit fake reviews, undisclosed founder self-reviews, defamatory content, or spam. Violating accounts are permanently suspended.
-                </p>
-              }
-            />
-          }
-        />
+        <Route path="/cookies" element={<CookiesPage />} />
+        <Route path="/community-guidelines" element={<CommunityGuidelinesPage />} />
 
         {/* 404 Recovery */}
         <Route path="/404" element={<NotFoundPage />} />

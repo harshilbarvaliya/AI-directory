@@ -1,39 +1,55 @@
 import React from 'react';
-import { Tag, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Tag } from 'lucide-react';
+import PolicyPageLayout from '../components/common/PolicyPageLayout';
+
+const sections = [
+  {
+    id: 'labeling',
+    title: '1. Clear Labeling & Visual Separation',
+    paragraphs: [
+      'Every promotional slot, featured listing, and sponsored placement on AI Directory is clearly labeled with a "Sponsored" or "Featured" badge. We never disguise paid advertising as organic editorial recommendations.',
+      'Promotional cards are visually separated from organic search results, category rankings, and comparison tables so visitors can always distinguish paid visibility from editorial merit.'
+    ]
+  },
+  {
+    id: 'editorial-firewall',
+    title: '2. Strict Editorial Independence',
+    paragraphs: [
+      'Purchasing a sponsorship, featured placement, or fast-track listing review never buys a positive review, higher star rating, or boosted organic ranking.',
+      'Our reviewers evaluate sponsored and non-sponsored products using the exact same testing protocols, pricing verification checks, and limitation disclosures.'
+    ]
+  },
+  {
+    id: 'affiliate-disclosure',
+    title: '3. Affiliate Links & Referral Commissions',
+    paragraphs: [
+      'Some outbound links to AI software providers may include affiliate referral parameters. If you subscribe or purchase a paid plan through one of those links, AI Directory may earn a commission at no extra cost to you.',
+      'Affiliate availability never determines whether a tool is listed, recommended, or prioritized in comparisons.'
+    ]
+  },
+  {
+    id: 'eligibility',
+    title: '4. Sponsorship Standards & Quality Screening',
+    paragraphs: [
+      'We only accept sponsorships from active, legitimate software products that meet our baseline safety, transparency, and usability criteria.'
+    ],
+    bullets: [
+      { label: 'No deceptive claims', text: 'Sponsors may not make unverified performance guarantees or misleading pricing claims.' },
+      { label: 'Active product required', text: 'Sponsored listings must point to live, working software with clear pricing and terms.' },
+      { label: 'Right to decline', text: 'We reserve the right to reject or remove any sponsorship that conflicts with user trust.' }
+    ]
+  }
+];
 
 export default function SponsoredPolicyPage() {
   return (
-    <div className="page-wrapper container" style={{ maxWidth: '840px' }}>
-      <div className="page-hero">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#fbbf24', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
-          <Tag size={14} />
-          Full Disclosure
-        </div>
-        <h1 className="page-hero-title">Sponsored Content Policy</h1>
-        <p className="page-hero-desc">
-          Clear rules on paid placements, affiliate commissions, and advertising transparency.
-        </p>
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-        <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1rem' }}>
-            1. Clear Labeling
-          </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.9375rem', lineHeight: '1.6' }}>
-            Every promotional slot, featured listing, and newsletter sponsor on AI Directory is unambiguously labeled with a "Sponsored" or "Featured" badge. We never disguise paid advertising as organic editorial recommendations.
-          </p>
-        </div>
-
-        <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1rem' }}>
-            2. Affiliate Disclosure
-          </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.9375rem', lineHeight: '1.6' }}>
-            Some outbound links to AI tools and deals may contain affiliate referral tracking codes. When you purchase a subscription via our links, we may earn a small commission at no additional cost to you. Affiliate partnerships never influence our review scores or comparative pros and cons.
-          </p>
-        </div>
-      </div>
-    </div>
+    <PolicyPageLayout
+      icon={Tag}
+      kicker="Full Disclosure"
+      title="Sponsored Content Policy"
+      subtitle="Clear rules on paid placements, affiliate commissions, and editorial independence across AI Directory."
+      updatedAt="Last updated: November 2026"
+      sections={sections}
+    />
   );
 }
