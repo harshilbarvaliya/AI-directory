@@ -25,8 +25,6 @@ const SubmitFormPage = lazy(() => import('./pages/SubmitFormPage'));
 const SubmitSuccessPage = lazy(() => import('./pages/SubmitSuccessPage'));
 const PromotePage = lazy(() => import('./pages/PromotePage'));
 const FounderPricingPage = lazy(() => import('./pages/FounderPricingPage'));
-const FounderDashboardPage = lazy(() => import('./pages/FounderDashboardPage'));
-const ManageListingPage = lazy(() => import('./pages/ManageListingPage'));
 const RankingMethodologyPage = lazy(() => import('./pages/RankingMethodologyPage'));
 const ReviewMethodologyPage = lazy(() => import('./pages/ReviewMethodologyPage'));
 const SponsoredPolicyPage = lazy(() => import('./pages/SponsoredPolicyPage'));
@@ -92,10 +90,7 @@ export default function App() {
         <Route path="/submit/new" element={<SubmitFormPage />} />
         <Route path="/submit/success" element={<SubmitSuccessPage />} />
         <Route path="/promote" element={<PromotePage />} />
-        <Route path="/founders" element={<SubmitPage />} />
         <Route path="/pricing" element={<FounderPricingPage />} />
-        <Route path="/founder/dashboard" element={<FounderDashboardPage />} />
-        <Route path="/founder/tools/:id" element={<ManageListingPage />} />
 
         {/* Secondary Founder Pages */}
         <Route

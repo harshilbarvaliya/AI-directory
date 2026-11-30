@@ -15,7 +15,7 @@ export default function SignUpPage() {
     const account = { name: data.get('name'), email: data.get('email').toLowerCase(), password, role };
     localStorage.setItem('ai-directory-account', JSON.stringify(account));
     localStorage.setItem('ai-directory-session', JSON.stringify({ name: account.name, email: account.email, role }));
-    navigate(role === 'founder' ? '/founder/dashboard' : '/categories');
+    navigate('/categories');
   };
 
   return (

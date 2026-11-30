@@ -1377,7 +1377,7 @@ export const founderPricingPlans = [
   {
     id: "free-listing",
     name: "Standard Listing",
-    price: "₹0",
+    price: "$0",
     period: "Free forever",
     description: "Basic organic listing after standard editorial queue review.",
     features: [
@@ -1394,7 +1394,7 @@ export const founderPricingPlans = [
   {
     id: "fast-track",
     name: "Fast Track Review",
-    price: "₹1,499",
+    price: "$19",
     period: "One-time fee",
     description: "Expedited editorial review and enhanced listing within 48 hours.",
     features: [
@@ -1411,7 +1411,7 @@ export const founderPricingPlans = [
   {
     id: "pro-launch",
     name: "Pro Launch Package",
-    price: "₹4,999",
+    price: "$59",
     period: "One-time package",
     description: "7-day featured spotlight across homepage, category hubs, and weekly dispatch.",
     features: [
@@ -1428,7 +1428,7 @@ export const founderPricingPlans = [
   {
     id: "growth-campaign",
     name: "Growth Package",
-    price: "₹9,999",
+    price: "$119",
     period: "One-time campaign",
     description: "Deep distribution across comparison matrices, alternatives, and editorial guide.",
     features: [
@@ -1445,7 +1445,7 @@ export const founderPricingPlans = [
   {
     id: "launch-max",
     name: "Launch Max",
-    price: "₹24,999+",
+    price: "$299+",
     period: "Multi-channel campaign",
     description: "Product launch campaign with a custom demo review and newsletter placement.",
     features: [
@@ -1462,7 +1462,7 @@ export const founderPricingPlans = [
   {
     id: "founder-pro-monthly",
     name: "Founder Pro",
-    price: "₹2,499",
+    price: "$29",
     period: "per month",
     description: "Continuous organic visibility, live analytics, deal promotions, and listing updates.",
     features: [

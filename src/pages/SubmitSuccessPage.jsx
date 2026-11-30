@@ -43,8 +43,8 @@ export default function SubmitSuccessPage() {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-        <Button to="/founder/dashboard" variant="primary" size="lg" icon={LayoutDashboard} iconPosition="left">
-          Go to Founder Dashboard
+        <Button to="/categories" variant="primary" size="lg" icon={LayoutDashboard} iconPosition="left">
+          Browse Categories
         </Button>
         <Button to="/" variant="secondary" size="lg">
           Back to Home
