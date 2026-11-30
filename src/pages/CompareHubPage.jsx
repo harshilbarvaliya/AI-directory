@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -9,10 +9,111 @@ import {
   ExternalLink,
   GitCompare,
   Plus,
+  Search,
   Star,
   X
 } from 'lucide-react';
 import { comparisons, tools } from '../data/mockData';
+
+function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const activeTool = tools.find(t => t.slug === selectedSlug);
+  const normalized = query.trim().toLowerCase();
+  const filteredTools = tools.filter(item => (
+    !normalized ||
+    item.name.toLowerCase().includes(normalized) ||
+    item.category.toLowerCase().includes(normalized) ||
+    item.pricingType.toLowerCase().includes(normalized)
+  ));
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }, [open]);
+
+  return (
+    <div className="compare-picker" ref={wrapRef}>
+      <button
+        type="button"
+        className={`compare-picker-trigger${open ? ' is-open' : ''}`}
+        onClick={() => setOpen(v => !v)}
+        aria-expanded={open}
+        aria-label={label}
+      >
+        <span>{activeTool ? `${activeTool.name} (${activeTool.pricingType})` : '-- Select a tool --'}</span>
+        <ChevronDown size={16} className="compare-picker-chevron" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div className="compare-picker-menu" role="listbox" aria-label={label}>
+          <div className="compare-picker-search">
+            <Search size={14} />
+            <input
+              ref={inputRef}
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search AI tools..."
+              aria-label="Search AI tools"
+            />
+          </div>
+          <div className="compare-picker-list">
+            {filteredTools.length > 0 ? (
+              filteredTools.map(item => {
+                const isSelected = item.slug === selectedSlug;
+                const isDisabled = disabledSlugs.includes(item.slug);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={isDisabled}
+                    className={`compare-picker-option${isSelected ? ' is-selected' : ''}`}
+                    onClick={() => {
+                      onSelect(item.slug);
+                      setOpen(false);
+                    }}
+                  >
+                    <img src={item.logo} alt="" />
+                    <span className="compare-picker-option-text">
+                      <strong>{item.name}</strong>
+                      <small>{item.category} • {item.pricingType}</small>
+                    </span>
+                    {isSelected && <Check size={14} className="compare-picker-check" />}
+                  </button>
+                );
+              })
+            ) : (
+              <div className="compare-picker-empty">No matching tools</div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function CompareHubPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -127,26 +228,12 @@ export default function CompareHubPage() {
                     <div className="compare-slot-empty">Choose an AI tool</div>
                   )}
 
-                  <div className="compare-slot-select-wrap">
-                    <select
-                      className="compare-slot-select"
-                      value={slug}
-                      onChange={e => updateSlot(index, e.target.value)}
-                      aria-label={`Select tool ${index + 1}`}
-                    >
-                      <option value="">-- Select a tool --</option>
-                      {tools.map(item => (
-                        <option
-                          key={item.id}
-                          value={item.slug}
-                          disabled={selectedSlugs.some((s, idx) => idx !== index && s === item.slug)}
-                        >
-                          {item.name} ({item.pricingType})
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={16} className="compare-slot-select-icon" aria-hidden="true" />
-                  </div>
+                  <ToolPickerDropdown
+                    selectedSlug={slug}
+                    disabledSlugs={selectedSlugs.filter((_, idx) => idx !== index)}
+                    onSelect={nextSlug => updateSlot(index, nextSlug)}
+                    label={`Select tool ${index + 1}`}
+                  />
                 </div>
 
                 {index === 0 && (
