@@ -1,62 +1,346 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { GitCompare, ArrowRight, Sparkles } from 'lucide-react';
-import { comparisons } from '../data/mockData';
+import React, { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  ExternalLink,
+  GitCompare,
+  Plus,
+  Star,
+  X
+} from 'lucide-react';
+import { comparisons, tools } from '../data/mockData';
 
 export default function CompareHubPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const initialSlugs = useMemo(() => {
+    const param = searchParams.get('tools');
+    if (param) {
+      const parsed = param.split(',').map(s => s.trim()).filter(s => tools.some(t => t.slug === s));
+      if (parsed.length >= 2) return parsed.slice(0, 3);
+    }
+    return [tools[0]?.slug || '', tools[1]?.slug || ''];
+  }, [searchParams]);
+
+  const [selectedSlugs, setSelectedSlugs] = useState(initialSlugs);
+  const [showComparison, setShowComparison] = useState(true);
+
+  const selectedTools = useMemo(
+    () => selectedSlugs.map(slug => tools.find(t => t.slug === slug)).filter(Boolean),
+    [selectedSlugs]
+  );
+
+  const updateSlot = (index, nextSlug) => {
+    const updated = [...selectedSlugs];
+    updated[index] = nextSlug;
+    setSelectedSlugs(updated);
+    setShowComparison(true);
+    const valid = updated.filter(Boolean);
+    if (valid.length >= 2) {
+      setSearchParams({ tools: valid.join(',') }, { replace: true });
+    }
+  };
+
+  const addThirdSlot = () => {
+    if (selectedSlugs.length >= 3) return;
+    const unused = tools.find(t => !selectedSlugs.includes(t.slug));
+    const updated = [...selectedSlugs, unused ? unused.slug : tools[2]?.slug || ''];
+    setSelectedSlugs(updated);
+    setShowComparison(true);
+    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+  };
+
+  const removeSlot = (index) => {
+    if (selectedSlugs.length <= 2) return;
+    const updated = selectedSlugs.filter((_, idx) => idx !== index);
+    setSelectedSlugs(updated);
+    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+  };
+
+  const swapFirstTwo = () => {
+    if (selectedSlugs.length < 2) return;
+    const updated = [...selectedSlugs];
+    [updated[0], updated[1]] = [updated[1], updated[0]];
+    setSelectedSlugs(updated);
+    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+  };
+
+  const applyPreset = (slugA, slugB) => {
+    const updated = [slugA, slugB];
+    setSelectedSlugs(updated);
+    setShowComparison(true);
+    setSearchParams({ tools: updated.join(',') }, { replace: true });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="page-wrapper container">
       <div className="page-hero">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+        <div className="compare-kicker">
           <GitCompare size={14} />
-          Side-by-Side Matrices
+          Side-by-Side Tool Comparison
         </div>
         <h1 className="page-hero-title">Compare AI Tools</h1>
         <p className="page-hero-desc">
-          Compare AI tools side by side across features, pricing, strengths, limitations and ideal use cases.
+          Select any 2 or 3 AI tools from our directory to compare pricing, features, ratings, strengths, and limitations side by side.
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem' }}>
-        {comparisons.map(comp => (
-          <Link
-            key={comp.id}
-            to={`/compare/${comp.slug}`}
-            className="glass-card"
-            style={{
-              padding: '1.75rem',
-              borderRadius: '20px',
-              textDecoration: 'none',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
+      {/* CarDekho-style Interactive Tool Picker */}
+      <section className="compare-builder-card" aria-label="Select tools to compare">
+        <div className="compare-slots-grid" data-count={selectedSlugs.length}>
+          {selectedSlugs.map((slug, index) => {
+            const tool = tools.find(t => t.slug === slug);
+            return (
+              <React.Fragment key={index}>
+                <div className="compare-slot">
+                  <div className="compare-slot-header">
+                    <span className="compare-slot-label">Tool {index + 1}</span>
+                    {selectedSlugs.length > 2 && index >= 2 && (
+                      <button
+                        type="button"
+                        className="compare-slot-remove"
+                        onClick={() => removeSlot(index)}
+                        aria-label={`Remove tool ${index + 1}`}
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+
+                  {tool ? (
+                    <div className="compare-slot-preview">
+                      <img src={tool.logo} alt={`${tool.name} logo`} />
+                      <div>
+                        <strong>
+                          {tool.name}
+                          {tool.verified && <BadgeCheck size={14} className="compare-verified-icon" />}
+                        </strong>
+                        <small>{tool.category} • {tool.pricingType}</small>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="compare-slot-empty">Choose an AI tool</div>
+                  )}
+
+                  <select
+                    className="compare-slot-select"
+                    value={slug}
+                    onChange={e => updateSlot(index, e.target.value)}
+                    aria-label={`Select tool ${index + 1}`}
+                  >
+                    <option value="">-- Select a tool --</option>
+                    {tools.map(item => (
+                      <option
+                        key={item.id}
+                        value={item.slug}
+                        disabled={selectedSlugs.some((s, idx) => idx !== index && s === item.slug)}
+                      >
+                        {item.name} ({item.pricingType})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {index === 0 && (
+                  <button
+                    type="button"
+                    className="compare-vs-swap"
+                    onClick={swapFirstTwo}
+                    title="Swap Tool 1 and Tool 2"
+                    aria-label="Swap Tool 1 and Tool 2"
+                  >
+                    <span>VS</span>
+                    <ArrowLeftRight size={13} />
+                  </button>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
+        <div className="compare-builder-actions">
+          {selectedSlugs.length < 3 && (
+            <button type="button" className="btn btn-secondary btn-sm" onClick={addThirdSlot}>
+              <Plus size={15} /> Add 3rd tool
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setShowComparison(true)}
+            disabled={selectedTools.length < 2}
           >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#818cf8', background: 'rgba(99, 102, 241, 0.12)', padding: '0.2rem 0.6rem', borderRadius: '6px' }}>
-                {comp.category}
-              </span>
-              <span style={{ fontSize: '0.75rem', fontWeight: '700', color: '#fb923c' }}>
-                {comp.badge}
-              </span>
-            </div>
+            <GitCompare size={16} /> Compare {selectedTools.length} Tools
+          </button>
+        </div>
+      </section>
 
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', margin: '0.75rem 0 1.25rem' }}>
-              <span style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ffffff' }}>{comp.toolA}</span>
-              <span style={{ fontSize: '0.75rem', fontWeight: '800', color: '#64748b', background: 'rgba(255, 255, 255, 0.08)', padding: '0.2rem 0.5rem', borderRadius: '6px' }}>VS</span>
-              <span style={{ fontSize: '1.25rem', fontWeight: '800', color: '#ffffff' }}>{comp.toolB}</span>
-            </div>
+      {/* Live Side-by-Side Comparison Matrix */}
+      {showComparison && selectedTools.length >= 2 && (
+        <section className="compare-matrix-section" aria-label="Comparison results">
+          <div className="compare-matrix-wrap">
+            <table className="compare-matrix-table">
+              <thead>
+                <tr>
+                  <th className="compare-matrix-dim">Feature / Criteria</th>
+                  {selectedTools.map(tool => (
+                    <th key={tool.id}>
+                      <div className="compare-th-tool">
+                        <img src={tool.logo} alt={`${tool.name} logo`} />
+                        <div>
+                          <Link to={`/tool/${tool.slug}`} className="compare-th-name">
+                            {tool.name}
+                            {tool.verified && <BadgeCheck size={15} className="compare-verified-icon" />}
+                          </Link>
+                          <span className="compare-th-cat">{tool.category}</span>
+                        </div>
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>Summary</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>{tool.tagline}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Rating</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <span className="compare-rating-pill">
+                        <Star size={14} fill="#f59e0b" stroke="none" />
+                        <strong>{tool.rating}</strong> / 5.0
+                        <small>({tool.reviewsCount} reviews)</small>
+                      </span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Pricing Model</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <span className="compare-pricing-badge">{tool.pricingType}</span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Starting Price</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}><strong>{tool.startingPrice || '—'}</strong></td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Free Trial</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      {tool.freeTrial ? (
+                        <span className="compare-bool is-yes"><Check size={14} /> Yes</span>
+                      ) : (
+                        <span className="compare-bool is-no"><X size={14} /> No</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Key Features</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <ul className="compare-feature-list">
+                        {(tool.features || []).slice(0, 4).map((feat, idx) => (
+                          <li key={idx}><Check size={13} /> <span>{feat}</span></li>
+                        ))}
+                      </ul>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Best For</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>{tool.bestFor || '—'}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Limitations</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>{tool.notIdealFor || '—'}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Links</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <div className="compare-row-links">
+                        <Link to={`/tool/${tool.slug}`} className="btn btn-secondary btn-sm">
+                          View details
+                        </Link>
+                        {tool.websiteUrl && (
+                          <a
+                            href={tool.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-primary btn-sm"
+                          >
+                            Visit <ExternalLink size={13} />
+                          </a>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
-            <p style={{ fontSize: '0.875rem', color: '#94a3b8', lineHeight: '1.5', marginBottom: '1.5rem', flex: 1 }}>
-              {comp.summary}
-            </p>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#818cf8', fontWeight: '600', fontSize: '0.875rem', marginTop: 'auto' }}>
-              <span>View Full Matrix</span>
-              <ArrowRight size={15} />
-            </div>
-          </Link>
-        ))}
-      </div>
+      {/* Popular Comparisons */}
+      <section className="content-section">
+        <h2>Popular Comparisons</h2>
+        <p className="content-section-intro">
+          Click any popular matchup below to load it directly in the comparison table, or view its dedicated breakdown.
+        </p>
+        <div className="compare-popular-grid">
+          {comparisons.map(comp => {
+            const toolAObj = tools.find(t => t.name.toLowerCase() === comp.toolA.toLowerCase());
+            const toolBObj = tools.find(t => t.name.toLowerCase() === comp.toolB.toLowerCase());
+            return (
+              <div key={comp.id} className="compare-popular-card">
+                <div className="compare-popular-top">
+                  <span className="compare-popular-cat">{comp.category}</span>
+                  <span className="compare-popular-badge">{comp.badge}</span>
+                </div>
+                <div className="compare-popular-vs">
+                  <strong>{comp.toolA}</strong>
+                  <span>VS</span>
+                  <strong>{comp.toolB}</strong>
+                </div>
+                <p>{comp.summary}</p>
+                <div className="compare-popular-actions">
+                  {toolAObj && toolBObj && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => applyPreset(toolAObj.slug, toolBObj.slug)}
+                    >
+                      Compare here
+                    </button>
+                  )}
+                  <Link to={`/compare/${comp.slug}`} className="btn btn-secondary btn-sm">
+                    Full breakdown <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

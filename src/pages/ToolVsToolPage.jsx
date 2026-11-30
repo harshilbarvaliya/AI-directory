@@ -1,98 +1,156 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { GitCompare, ChevronRight, Check, X, Star, ExternalLink, ArrowRight } from 'lucide-react';
+import { GitCompare, ChevronRight, Check, X, Star, ExternalLink } from 'lucide-react';
 import Button from '../components/common/Button';
 import { comparisons, tools } from '../data/mockData';
 
 export default function ToolVsToolPage() {
-  const { compareSlug } = useParams();
-  const comp = comparisons.find(c => c.slug === compareSlug) || comparisons[0];
-  
+  const { compareSlug = '' } = useParams();
+  const comp = comparisons.find(c => c.slug === compareSlug);
+
+  const [slugA, slugB] = compareSlug.split('-vs-');
+  const toolA =
+    tools.find(t => t.slug === slugA) ||
+    (comp ? tools.find(t => t.name.toLowerCase() === comp.toolA.toLowerCase()) : null) ||
+    tools[0];
+  const toolB =
+    tools.find(t => t.slug === slugB) ||
+    (comp ? tools.find(t => t.name.toLowerCase() === comp.toolB.toLowerCase()) : null) ||
+    tools[1];
+
+  const titleA = comp?.toolA || toolA?.name || 'Tool A';
+  const titleB = comp?.toolB || toolB?.name || 'Tool B';
+
   return (
     <div className="page-wrapper container">
       {/* Breadcrumb */}
-      <div className="breadcrumb">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
-        <Link to="/compare">Compare Hub</Link>
+        <Link to="/compare">Compare</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
-        <span style={{ color: '#f8fafc' }}>{comp.toolA} vs {comp.toolB}</span>
-      </div>
+        <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{titleA} vs {titleB}</span>
+      </nav>
 
       {/* Comparison Hero */}
       <div className="page-hero page-feature-hero comparison-page-hero">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+        <div className="compare-kicker">
           <GitCompare size={14} />
           Direct Comparison Breakdown
         </div>
         <h1 className="page-hero-title">
-          {comp.toolA} <span className="text-gradient">vs</span> {comp.toolB}
+          {titleA} <span className="text-gradient">vs</span> {titleB}
         </h1>
         <p className="page-hero-desc">
-          {comp.summary}
+          {comp?.summary || `Compare ${titleA} and ${titleB} side by side across pricing, features, ratings, strengths and limitations.`}
         </p>
       </div>
 
-      {/* Comparison Matrix Table */}
-      <div
-        className="glass-card"
-        style={{
-          borderRadius: '20px',
-          overflow: 'hidden',
-          marginBottom: '3.5rem',
-          border: '1px solid rgba(255, 255, 255, 0.1)'
-        }}
-      >
-        <table className="data-table comparison-matrix">
-          <thead>
-            <tr style={{ background: 'rgba(255, 255, 255, 0.04)', borderBottom: '1px solid rgba(255, 255, 255, 0.1)' }}>
-              <th style={{ padding: '1.5rem', fontSize: '1rem', color: '#64748b', width: '30%' }}>Feature / Dimension</th>
-              <th style={{ padding: '1.5rem', fontSize: '1.25rem', color: '#ffffff', fontWeight: '700', width: '35%' }}>{comp.toolA}</th>
-              <th style={{ padding: '1.5rem', fontSize: '1.25rem', color: '#ffffff', fontWeight: '700', width: '35%' }}>{comp.toolB}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <td style={{ padding: '1.25rem 1.5rem', fontWeight: '600', color: '#cbd5e1' }}>Category</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#94a3b8' }}>{comp.category}</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#94a3b8' }}>{comp.category}</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <td style={{ padding: '1.25rem 1.5rem', fontWeight: '600', color: '#cbd5e1' }}>Overall Score</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#fbbf24', fontWeight: '700' }}>★ 4.9 / 5.0</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#fbbf24', fontWeight: '700' }}>★ 4.8 / 5.0</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <td style={{ padding: '1.25rem 1.5rem', fontWeight: '600', color: '#cbd5e1' }}>Pricing Model</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#cbd5e1' }}>Freemium (from $20/mo)</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#cbd5e1' }}>Freemium (from $10/mo)</td>
-            </tr>
-            <tr style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <td style={{ padding: '1.25rem 1.5rem', fontWeight: '600', color: '#cbd5e1' }}>Primary Advantage</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#34d399' }}>Full repo context & multi-file reasoning</td>
-              <td style={{ padding: '1.25rem 1.5rem', color: '#38bdf8' }}>Native IDE integration & ecosystem depth</td>
-            </tr>
-            <tr>
-              <td style={{ padding: '1.5rem', fontWeight: '600', color: '#cbd5e1' }}>Verdict Recommendation</td>
-              <td style={{ padding: '1.5rem' }}>
-                <span style={{ display: 'inline-block', padding: '0.4rem 0.85rem', borderRadius: '8px', background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8', fontWeight: '700', fontSize: '0.8125rem' }}>
-                  Best for Power Users
-                </span>
-              </td>
-              <td style={{ padding: '1.5rem' }}>
-                <span style={{ display: 'inline-block', padding: '0.4rem 0.85rem', borderRadius: '8px', background: 'rgba(6, 182, 212, 0.15)', color: '#22d3ee', fontWeight: '700', fontSize: '0.8125rem' }}>
-                  Best for Enterprise Teams
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      {/* Side-by-Side Matrix */}
+      <section className="compare-matrix-section" style={{ marginBottom: '2.5rem' }}>
+        <div className="compare-matrix-wrap">
+          <table className="compare-matrix-table">
+            <thead>
+              <tr>
+                <th className="compare-matrix-dim">Feature / Dimension</th>
+                {[toolA, toolB].map(tool => (
+                  <th key={tool.id}>
+                    <div className="compare-th-tool">
+                      <img src={tool.logo} alt={`${tool.name} logo`} />
+                      <div>
+                        <Link to={`/tool/${tool.slug}`} className="compare-th-name">{tool.name}</Link>
+                        <span className="compare-th-cat">{tool.category}</span>
+                      </div>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Summary</th>
+                <td>{toolA.tagline}</td>
+                <td>{toolB.tagline}</td>
+              </tr>
+              <tr>
+                <th>Rating</th>
+                {[toolA, toolB].map(tool => (
+                  <td key={tool.id}>
+                    <span className="compare-rating-pill">
+                      <Star size={14} fill="#f59e0b" stroke="none" />
+                      <strong>{tool.rating}</strong> / 5.0
+                      <small>({tool.reviewsCount} reviews)</small>
+                    </span>
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th>Pricing Model</th>
+                <td><span className="compare-pricing-badge">{toolA.pricingType}</span></td>
+                <td><span className="compare-pricing-badge">{toolB.pricingType}</span></td>
+              </tr>
+              <tr>
+                <th>Starting Price</th>
+                <td><strong>{toolA.startingPrice}</strong></td>
+                <td><strong>{toolB.startingPrice}</strong></td>
+              </tr>
+              <tr>
+                <th>Free Trial</th>
+                {[toolA, toolB].map(tool => (
+                  <td key={tool.id}>
+                    {tool.freeTrial ? (
+                      <span className="compare-bool is-yes"><Check size={14} /> Yes</span>
+                    ) : (
+                      <span className="compare-bool is-no"><X size={14} /> No</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th>Key Features</th>
+                {[toolA, toolB].map(tool => (
+                  <td key={tool.id}>
+                    <ul className="compare-feature-list">
+                      {(tool.features || []).slice(0, 4).map((feat, idx) => (
+                        <li key={idx}><Check size={13} /> <span>{feat}</span></li>
+                      ))}
+                    </ul>
+                  </td>
+                ))}
+              </tr>
+              <tr>
+                <th>Best For</th>
+                <td>{toolA.bestFor}</td>
+                <td>{toolB.bestFor}</td>
+              </tr>
+              <tr>
+                <th>Limitations</th>
+                <td>{toolA.notIdealFor}</td>
+                <td>{toolB.notIdealFor}</td>
+              </tr>
+              <tr>
+                <th>Links</th>
+                {[toolA, toolB].map(tool => (
+                  <td key={tool.id}>
+                    <div className="compare-row-links">
+                      <Link to={`/tool/${tool.slug}`} className="btn btn-secondary btn-sm">View details</Link>
+                      {tool.websiteUrl && (
+                        <a href={tool.websiteUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                          Visit <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      {/* Action CTA */}
       <div style={{ textAlign: 'center' }}>
-        <Button to="/compare" variant="outline" size="lg">
-          Explore Other Comparisons
+        <Button to={`/compare?tools=${toolA.slug},${toolB.slug}`} variant="primary" size="lg">
+          Customize Comparison on Compare Hub
         </Button>
       </div>
     </div>
