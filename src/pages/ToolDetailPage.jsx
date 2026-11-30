@@ -50,7 +50,7 @@ export default function ToolDetailPage() {
           <ChevronRight size={14} />
           <Link to="/tools">AI tools</Link>
           <ChevronRight size={14} />
-          <Link to={`/category/${tool.categorySlug}`}>{tool.category}</Link>
+          <Link to={`/categories/${tool.categorySlug}`}>{tool.category}</Link>
           <ChevronRight size={14} />
           <span>{tool.name}</span>
         </nav>
@@ -291,7 +291,7 @@ export default function ToolDetailPage() {
                 <span className="tool-profile-section-label">More options</span>
                 <h2>Similar tools to {tool.name}</h2>
               </div>
-              <Link to={`/category/${tool.categorySlug}`}>View the full category <ArrowRight size={16} /></Link>
+              <Link to={`/categories/${tool.categorySlug}`}>View the full category <ArrowRight size={16} /></Link>
             </div>
             <div className="tool-profile-related-grid">
               {relatedTools.map((relatedTool) => (

@@ -16,8 +16,8 @@ const homeFaq = [
 function breadcrumbSchema(pathname, currentName) {
   const parts = pathname.split('/').filter(Boolean);
   if (!parts.length) return null;
-  const parentNames = { tool: 'AI Tools', category: 'Categories', task: 'Tasks', compare: 'Compare', alternatives: 'Alternatives' };
-  const parentPaths = { tool: '/tools', category: '/categories', task: '/tasks', compare: '/compare', alternatives: '/alternatives' };
+  const parentNames = { tool: 'AI Tools', category: 'Categories', categories: 'Categories', task: 'Tasks', compare: 'Compare', alternatives: 'Alternatives' };
+  const parentPaths = { tool: '/tools', category: '/categories', categories: '/categories', task: '/tasks', compare: '/compare', alternatives: '/alternatives' };
   const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') }];
   const parent = parts[0];
   if (parts.length > 1 && parentNames[parent]) {
@@ -74,7 +74,7 @@ export default function StructuredData() {
       graph.push(itemList('All AI Tools', pathname, tools, 'SoftwareApplication', '/tool/'));
       currentName = 'All AI Tools';
     } else if (pathname === '/categories') {
-      graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/category/'));
+      graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
       currentName = 'AI Tool Categories';
     } else if (pathname === '/tasks') {
       graph.push(itemList('AI Tools by Task', pathname, tasks, 'CollectionPage', '/task/'));
@@ -99,7 +99,7 @@ export default function StructuredData() {
           offers: { '@type': 'Offer', price: numericPrice, priceCurrency: 'USD', url: tool.websiteUrl, availability: 'https://schema.org/OnlineOnly' }
         });
       }
-    } else if (pathname.startsWith('/category/')) {
+    } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
       const category = categories.find(entry => entry.slug === pathname.split('/')[2]);
       if (category) { currentName = category.name; graph.push(itemList(category.name, pathname, tools.filter(tool => tool.categorySlug === category.slug), 'SoftwareApplication', '/tool/')); }
     } else if (pathname.startsWith('/task/')) {

@@ -139,7 +139,7 @@ export default function CategoriesPage() {
                     <div className="category-directory-tasks">
                       {category.popularTasks.slice(0, 4).map(task => <span key={task}>{task}</span>)}
                     </div>
-                    <Link to={`/category/${category.slug}`}>
+                    <Link to={`/categories/${category.slug}`}>
                       Explore category <ArrowRight size={15} />
                     </Link>
                   </article>

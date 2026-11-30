@@ -22,7 +22,7 @@ export default function CategoryCard({ category }) {
 
   return (
     <Link
-      to={`/category/${category.slug}`}
+      to={`/categories/${category.slug}`}
       className="glass-card"
       style={{
         display: 'flex',

@@ -39,7 +39,7 @@ export default function Seo() {
     if (pathname.startsWith('/tool/')) {
       const tool = tools.find(x => x.slug === pathname.split('/')[2]);
       if (tool) seo = [`${tool.name}: Features, Pricing and Alternatives`, `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`];
-    } else if (pathname.startsWith('/category/')) {
+    } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
       const item = categories.find(x => x.slug === pathname.split('/')[2]);
       if (item) seo = [`Best ${item.name} AI Tools: Compare Features and Pricing`, `Explore ${item.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${item.name.toLowerCase()} tasks.`];
     } else if (pathname.startsWith('/task/')) {

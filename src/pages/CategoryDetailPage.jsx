@@ -12,13 +12,13 @@ export default function CategoryDetailPage() {
   return (
     <div className="page-wrapper container">
       {/* Breadcrumb */}
-      <div className="breadcrumb">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
-        <ChevronRight size={14} className="breadcrumb-separator" />
+        <span className="breadcrumb-separator" aria-hidden="true">/</span>
         <Link to="/categories">Categories</Link>
-        <ChevronRight size={14} className="breadcrumb-separator" />
-        <span style={{ color: '#f8fafc' }}>{category.name}</span>
-      </div>
+        <span className="breadcrumb-separator" aria-hidden="true">/</span>
+        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{category.name}</span>
+      </nav>
 
       {/* Category Hero */}
       <div className="page-feature-hero">
@@ -26,7 +26,7 @@ export default function CategoryDetailPage() {
           <Sparkles size={14} />
           Category Spotlight
         </div>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: '#ffffff', marginBottom: '0.75rem' }}>
+        <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
           Best {category.name} AI Tools
         </h1>
         <p style={{ fontSize: '1.0625rem', color: '#94a3b8', maxWidth: '780px', lineHeight: '1.6', marginBottom: '1.5rem' }}>
@@ -73,7 +73,7 @@ export default function CategoryDetailPage() {
         <div className="simple-panel"><h3>Alternatives</h3><p>Explore lower-cost, free, and specialist options.</p><Link className="btn btn-secondary btn-sm" to="/alternatives">Find alternatives</Link></div>
       </div></section>
       <section className="content-section"><h2>Frequently asked questions</h2><div className="simple-grid"><div className="simple-panel"><h3>How are tools ordered?</h3><p>Tools are ordered by relevance, listing completeness, freshness and editorial signals. Payment does not affect organic ranking.</p></div><div className="simple-panel"><h3>Are all tools verified?</h3><p>No. Verification appears only when ownership and listing details have been checked.</p></div></div></section>
-      <section className="content-section"><h2>Related categories</h2><div style={{display:'flex',gap:'.5rem',flexWrap:'wrap'}}>{categories.filter(c=>c.id!==category.id).slice(0,4).map(c=><Link className="btn btn-secondary btn-sm" to={`/category/${c.slug}`} key={c.id}>{c.name}</Link>)}</div></section>
+      <section className="content-section"><h2>Related categories</h2><div style={{display:'flex',gap:'.5rem',flexWrap:'wrap'}}>{categories.filter(c=>c.id!==category.id).slice(0,4).map(c=><Link className="btn btn-secondary btn-sm" to={`/categories/${c.slug}`} key={c.id}>{c.name}</Link>)}</div></section>
     </div>
   );
 }

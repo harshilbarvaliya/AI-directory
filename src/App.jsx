@@ -64,6 +64,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/tools" element={<ToolsPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
+        <Route path="/categories/:slug" element={<CategoryDetailPage />} />
         <Route path="/category/:slug" element={<CategoryDetailPage />} />
         <Route path="/tasks" element={<TasksPage />} />
         <Route path="/task/:slug" element={<TaskDetailPage />} />
