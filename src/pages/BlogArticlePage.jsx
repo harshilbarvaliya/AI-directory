@@ -64,15 +64,11 @@ export default function BlogArticlePage() {
         </nav>
 
         <header className="blog-minimal-header">
-          <span className="blog-category-pill">{article.category}</span>
           <h1>{article.title}</h1>
-          <p>{article.excerpt}</p>
           <div className="blog-minimal-meta">
             <span><UserRound size={14} /> {article.author}</span>
             <span>·</span>
             <time>{article.date}</time>
-            <span>·</span>
-            <span><Clock3 size={14} /> {article.readTime}</span>
           </div>
         </header>
 
