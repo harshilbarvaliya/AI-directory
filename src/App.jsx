@@ -115,14 +115,21 @@ export default function App() {
           element={
             <GenericInfoPage
               title="Get Verified Partner Badge"
-              tag="Trust & Authenticity"
-              subtitle="The Verified Badge signals to users and enterprise buyers that your product is actively maintained and has passed security and output tests."
+              tag="Trust & Authenticity • $10 One-Time"
+              subtitle="The Verified Badge ($10 one-time fee) signals to users and enterprise buyers that your product is actively maintained and has passed ownership and quality checks."
               content={
-                <p>
-                  Verified partners undergo technical evaluation, maintain active uptime, and provide transparent privacy terms. The badge appears beside your tool across search, comparisons, and category hubs.
-                </p>
+                <div>
+                  <p style={{ marginBottom: '1rem' }}>
+                    For a one-time fee of <strong>$10</strong>, verified partners undergo domain &amp; ownership evaluation, uptime checks, and privacy-policy review. Once approved, the blue Verified Badge appears beside your tool across search, comparisons, and category hubs.
+                  </p>
+                  <ul style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <li><strong>Price:</strong> $10 one-time verification fee</li>
+                    <li><strong>Includes:</strong> Official blue Verified Badge next to your tool name</li>
+                    <li><strong>Visibility:</strong> Displayed across category pages, comparisons, and tool profiles</li>
+                  </ul>
+                </div>
               }
-              ctaText="Submit for Verification"
+              ctaText="Get Verified Badge ($10)"
               ctaLink="/submit"
             />
           }
