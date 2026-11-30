@@ -2241,7 +2241,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 .directory-home .role-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb,var(--role-color) 55%,var(--home-border)); box-shadow:var(--home-shadow); }
 .directory-home .role-card:hover::before { transform:scale(1.28); background:color-mix(in srgb,var(--role-color) 16%,transparent); }
 .directory-home .role-index { justify-self:end; color:var(--home-faint); font-size:.68rem; font-weight:800; letter-spacing:.1em; }
-.directory-home .role-icon { grid-column:1; grid-row:1 / span 2; width:48px; height:48px; border:1px solid color-mix(in srgb,var(--role-color) 22%,transparent); border-radius:14px; background:color-mix(in srgb,var(--role-color) 10%,var(--home-surface)); color:var(--role-color); }
+.directory-home .role-icon { grid-column:1; grid-row:1 / span 2; display:flex !important; align-items:center; justify-content:center; width:48px; height:48px; border:1px solid color-mix(in srgb,var(--role-color) 22%,transparent); border-radius:14px; background:color-mix(in srgb,var(--role-color) 10%,var(--home-surface)); color:var(--role-color); }
 .directory-home .role-content { grid-column:2; grid-row:2; align-self:start; display:flex; flex-direction:column; gap:.42rem; }
 .directory-home .role-card strong { color:var(--home-text) !important; font-size:1rem; line-height:1.2; }
 .directory-home .role-card small { color:var(--home-muted); font-size:.78rem; line-height:1.55; }
