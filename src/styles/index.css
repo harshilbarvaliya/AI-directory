@@ -4297,15 +4297,30 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   font-size: 0.84rem;
   color: var(--text-muted);
 }
+.compare-slot-select-wrap {
+  position: relative;
+  width: 100%;
+}
 .compare-slot-select {
   width: 100%;
-  padding: 0.55rem 0.75rem;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.6rem 2.25rem 0.6rem 0.85rem;
   border: 1px solid var(--border-medium);
   border-radius: 10px;
   background: var(--bg-card);
   color: var(--text-primary);
   font-size: 0.84rem;
   font-weight: 600;
+  cursor: pointer;
+}
+.compare-slot-select-icon {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
 }
 .compare-vs-swap {
   display: inline-flex;

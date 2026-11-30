@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Check,
+  ChevronDown,
   ExternalLink,
   GitCompare,
   Plus,
@@ -126,23 +127,26 @@ export default function CompareHubPage() {
                     <div className="compare-slot-empty">Choose an AI tool</div>
                   )}
 
-                  <select
-                    className="compare-slot-select"
-                    value={slug}
-                    onChange={e => updateSlot(index, e.target.value)}
-                    aria-label={`Select tool ${index + 1}`}
-                  >
-                    <option value="">-- Select a tool --</option>
-                    {tools.map(item => (
-                      <option
-                        key={item.id}
-                        value={item.slug}
-                        disabled={selectedSlugs.some((s, idx) => idx !== index && s === item.slug)}
-                      >
-                        {item.name} ({item.pricingType})
-                      </option>
-                    ))}
-                  </select>
+                  <div className="compare-slot-select-wrap">
+                    <select
+                      className="compare-slot-select"
+                      value={slug}
+                      onChange={e => updateSlot(index, e.target.value)}
+                      aria-label={`Select tool ${index + 1}`}
+                    >
+                      <option value="">-- Select a tool --</option>
+                      {tools.map(item => (
+                        <option
+                          key={item.id}
+                          value={item.slug}
+                          disabled={selectedSlugs.some((s, idx) => idx !== index && s === item.slug)}
+                        >
+                          {item.name} ({item.pricingType})
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} className="compare-slot-select-icon" aria-hidden="true" />
+                  </div>
                 </div>
 
                 {index === 0 && (
