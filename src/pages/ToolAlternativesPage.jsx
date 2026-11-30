@@ -1,14 +1,77 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Zap, ChevronRight, ArrowRight } from 'lucide-react';
+import { Zap, ChevronRight, ArrowRight, Search, RefreshCw } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import { tools } from '../data/mockData';
 
 export default function ToolAlternativesPage() {
   const { slug } = useParams();
+  const [query, setQuery] = useState('');
+  const [reason, setReason] = useState('More features');
+
+  if (!slug) {
+    const normalized = query.trim().toLowerCase();
+    const visibleTools = tools.filter(t => (
+      !normalized ||
+      t.name.toLowerCase().includes(normalized) ||
+      t.category.toLowerCase().includes(normalized) ||
+      t.tagline.toLowerCase().includes(normalized)
+    ));
+
+    return (
+      <div className="page-wrapper container">
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/">Home</Link>
+          <ChevronRight size={14} className="breadcrumb-separator" />
+          <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>Alternatives</span>
+        </nav>
+
+        <div className="page-hero">
+          <div className="alt-hub-kicker">
+            <RefreshCw size={14} />
+            Tool Alternatives Directory
+          </div>
+          <h1 className="page-hero-title">Find AI Tool Alternatives</h1>
+          <p className="page-hero-desc">
+            Pick any AI product below to explore free, lower-cost, or more capable alternatives tailored to your workflow.
+          </p>
+          <label className="alt-hub-search">
+            <Search size={17} />
+            <input
+              type="search"
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search tool to find alternatives (e.g. ChatGPT, Cursor, Canva)..."
+              aria-label="Search tool for alternatives"
+            />
+            <span>{visibleTools.length} tools</span>
+          </label>
+        </div>
+
+        <div className="alt-hub-grid">
+          {visibleTools.map(tool => (
+            <Link to={`/alternatives/${tool.slug}`} key={tool.id} className="alt-hub-card">
+              <div className="alt-hub-card-top">
+                <img src={tool.logo} alt={`${tool.name} logo`} loading="lazy" decoding="async" />
+                <div>
+                  <h3>{tool.name}</h3>
+                  <small>{tool.category}</small>
+                </div>
+                <span className="alt-hub-badge">{tool.pricingType}</span>
+              </div>
+              <p>{tool.tagline}</p>
+              <span className="alt-hub-cta">
+                View {tool.name} alternatives <ArrowRight size={14} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   const targetTool = tools.find(t => t.slug === slug) || tools[0];
   const alternatives = tools.filter(t => t.id !== targetTool.id);
-  const [reason, setReason] = useState('More features');
   const rankedAlternatives = [...alternatives].sort((a, b) => {
     if (reason === 'Free option') return Number(['Free','Freemium'].includes(b.pricingType)) - Number(['Free','Freemium'].includes(a.pricingType));
     if (reason === 'Lower price') return (parseFloat(a.startingPrice.replace(/[^0-9.]/g, '')) || 0) - (parseFloat(b.startingPrice.replace(/[^0-9.]/g, '')) || 0);
