@@ -62,7 +62,7 @@ export default function SearchResultsPage() {
           <p style={{ color: '#94a3b8', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
             We couldn't find exact tools matching your selection. Try searching by broader terms like "Code", "Writing", or "Free".
           </p>
-          <Link to="/tools" className="btn btn-primary btn-sm">
+          <Link to="/categories" className="btn btn-primary btn-sm">
             Browse All Tools
           </Link>
         </div>

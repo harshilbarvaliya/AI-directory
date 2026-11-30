@@ -18,7 +18,7 @@ const sectionGroups = {
     title: 'Find the right AI tool from every angle',
     description: 'Move from a broad search to a practical shortlist using tasks, pricing and side-by-side comparisons.',
     links: [
-      { title: 'Browse by task', description: 'Start with the job you need to complete.', to: '/tasks', icon: ListChecks },
+      { title: 'Browse categories', description: 'Explore AI tools by capability and workflow.', to: '/categories', icon: ListChecks },
       { title: 'Compare your shortlist', description: 'Review features, pricing and product fit together.', to: '/compare', icon: GitCompareArrows },
       { title: 'Explore free options', description: 'Find free and freemium tools before paying.', to: '/free-ai-tools', icon: Tags }
     ]
@@ -39,7 +39,7 @@ const sectionGroups = {
     description: 'Review recent launches, current offers and our independent evaluation standards in one place.',
     links: [
       { title: 'New AI launches', description: 'See recently added and updated products.', to: '/launches', icon: Rocket },
-      { title: 'Current AI deals', description: 'Check clearly labelled offers and discounts.', to: '/deals', icon: Tags },
+      { title: 'Free AI tools', description: 'Compare tools with free plans and open-source options.', to: '/free-ai-tools', icon: Tags },
       { title: 'Editorial reviews', description: 'Read practical product assessments and limitations.', to: '/reviews', icon: BadgeCheck }
     ]
   },
@@ -87,7 +87,6 @@ function getSectionGroup(pathname) {
   ) return sectionGroups.comparison;
 
   if (
-    pathname.startsWith('/deals') ||
     pathname.startsWith('/launches') ||
     pathname.startsWith('/reviews') ||
     pathname.startsWith('/blog')

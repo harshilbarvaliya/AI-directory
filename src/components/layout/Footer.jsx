@@ -4,8 +4,8 @@ import { ArrowRight, Github, Linkedin, ShieldCheck, Sparkles, Twitter } from 'lu
 import { defaultFooterCta } from '../../data/footerCta';
 
 const groups = [
-  { title: 'Discover', links: [['All AI Tools','/tools'],['Categories','/categories'],['Tasks & Use Cases','/tasks'],['Industries','/industries'],['Free AI Tools','/free-ai-tools'],['Trending AI Tools','/trending'],['New Releases','/new']] },
-  { title: 'Resources', links: [['Compare Hub','/compare'],['Tool Alternatives','/alternatives'],['AI Matchmaker Finder','/ai-finder'],['Editorial Reviews','/reviews'],['Exclusive AI Deals','/deals'],['Blog & Growth Guides','/blog'],['AI Launches','/launches']] },
+  { title: 'Discover', links: [['Categories','/categories'],['Industries','/industries'],['Free AI Tools','/free-ai-tools'],['Trending AI Tools','/trending'],['New Releases','/new']] },
+  { title: 'Resources', links: [['Compare Hub','/compare'],['Tool Alternatives','/alternatives'],['AI Matchmaker Finder','/ai-finder'],['Editorial Reviews','/reviews'],['Blog & Growth Guides','/blog'],['AI Launches','/launches']] },
   { title: 'For Founders', links: [['Submit AI Tool','/submit'],['Founder Pricing & Plans','/pricing'],['Promote Your Tool','/promote'],['Get Verified Badge','/verified'],['Claim Existing Listing','/claim'],['Advertise / Sponsor','/advertise'],['Founder Dashboard','/founder/dashboard']] },
   { title: 'Trust & Integrity', links: [['About AI Directory','/about'],['How Rankings Work','/ranking-methodology'],['Review Methodology','/review-methodology'],['Sponsored Content Policy','/sponsored-policy'],['Contact & Support','/contact']] },
   { title: 'Legal & Policy', links: [['Terms of Service','/terms'],['Privacy Policy','/privacy'],['Cookie Policy','/cookies'],['Refund Policy','/refund-policy'],['Community & UGC Guidelines','/community-guidelines']] }
@@ -140,7 +140,7 @@ export default function Footer({ cta = defaultFooterCta }) {
               <g className="footer-network-packet footer-network-packet-4"><circle cx="1174" cy="529" r="5" /><circle cx="1174" cy="529" r="11" /></g>
             </svg>
             {[1, 2, 3, 4, 5].map(index => <span className={`footer-worker-activity worker-activity-${index}`} key={index}><i /><b /></span>)}
-            <Link to="/tools" className="footer-image-action"><Sparkles size={15} /> Explore all AI tools</Link>
+            <Link to="/categories" className="footer-image-action"><Sparkles size={15} /> Explore all categories</Link>
           </div>
         </div>
       </div>

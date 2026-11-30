@@ -174,7 +174,7 @@ export default function HomePage() {
           <p>Discover AI software for writing, coding, marketing, design and research. Compare features, pricing, free plans and practical limitations before you choose.</p>
           <SearchBar className="home-hero-search" placeholder="Search AI tools by name, task or category..." showChips={false} />
           <div className="hero-simple-actions">
-            <Button to="/tools" variant="primary" size="lg" icon={ArrowRight} iconPosition="right">Browse AI tools</Button>
+            <Button to="/categories" variant="primary" size="lg" icon={ArrowRight} iconPosition="right">Browse categories</Button>
           </div>
         </div>
       </section>
@@ -246,7 +246,7 @@ export default function HomePage() {
               <h2>Popular AI tools for work</h2>
               <p>Explore widely used AI software for professional work, creative projects and growing businesses.</p>
             </div>
-            <Link to="/tools">View all <ArrowRight size={17} /></Link>
+            <Link to="/categories">View all <ArrowRight size={17} /></Link>
           </div>
           <div className="popular-tools-grid">
             {popularTools.map(tool => (
@@ -284,7 +284,7 @@ export default function HomePage() {
 
       <section className="section directory-section home-pricing-browse-section" id="pricing">
         <div className="container">
-          <SectionHeader label="Plans and pricing" title="Find AI tools for your budget" description="Compare free, freemium, paid and trial options before choosing a software plan." to="/tools" action="View all tools" />
+          <SectionHeader label="Plans and pricing" title="Find AI tools for your budget" description="Compare free, freemium, paid and trial options before choosing a software plan." to="/free-ai-tools" action="View free tools" />
           <div className="home-pricing-browse-grid">
             {pricingOptions.map(option => {
               const Icon = option.icon;
@@ -372,7 +372,7 @@ export default function HomePage() {
 
       <section className="section directory-section home-tasks-section">
         <div className="container">
-          <SectionHeader label="Start with your goal" title="What do you want to achieve?" description="Choose a task to compare AI tools designed for that type of work." to="/tasks" action="View all tasks" />
+          <SectionHeader label="Start with your goal" title="What do you want to achieve?" description="Choose a task to compare AI tools designed for that type of work." />
           <div className="grid-tasks home-task-grid">
             {tasks.map(task => <TaskCard key={task.id} task={task} />)}
           </div>
@@ -401,7 +401,7 @@ export default function HomePage() {
           <SectionHeader label="Deals and launches" title="New AI launches and current software deals" description="Discover recently launched products and review current offers. Eligibility and availability may vary by region." />
           <div className="home-fresh-grid">
             <article className="home-fresh-panel home-deals-panel">
-              <header><span><BadgePercent size={18} /> Latest AI deals</span><Link to="/deals">View all <ArrowRight size={15} /></Link></header>
+              <header><span><BadgePercent size={18} /> Latest AI deals</span></header>
               <div className="home-fresh-list">
                 {deals.slice(0, 3).map(deal => (
                   <Link to={`/tool/${deal.toolSlug}`} key={deal.id}>

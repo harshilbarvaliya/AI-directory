@@ -15,7 +15,7 @@ export default function LoginPage() {
       return;
     }
     localStorage.setItem('ai-directory-session', JSON.stringify({ name: account.name, email: account.email, role: account.role }));
-    navigate(account.role === 'founder' ? '/founder/dashboard' : '/tools');
+    navigate(account.role === 'founder' ? '/founder/dashboard' : '/categories');
   };
   return (
     <div className="page-wrapper container" style={{ maxWidth: '440px', paddingTop: '3.5rem' }}>

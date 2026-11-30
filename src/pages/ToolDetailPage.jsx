@@ -48,7 +48,7 @@ export default function ToolDetailPage() {
         <nav className="tool-profile-breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
           <ChevronRight size={14} />
-          <Link to="/tools">AI tools</Link>
+          <Link to="/categories">Categories</Link>
           <ChevronRight size={14} />
           <Link to={`/categories/${tool.categorySlug}`}>{tool.category}</Link>
           <ChevronRight size={14} />

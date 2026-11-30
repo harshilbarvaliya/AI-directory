@@ -17,7 +17,7 @@ function breadcrumbSchema(pathname, currentName) {
   const parts = pathname.split('/').filter(Boolean);
   if (!parts.length) return null;
   const parentNames = { tool: 'AI Tools', category: 'Categories', categories: 'Categories', task: 'Tasks', compare: 'Compare', alternatives: 'Alternatives' };
-  const parentPaths = { tool: '/tools', category: '/categories', categories: '/categories', task: '/tasks', compare: '/compare', alternatives: '/alternatives' };
+  const parentPaths = { tool: '/categories', category: '/categories', categories: '/categories', compare: '/compare', alternatives: '/alternatives' };
   const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') }];
   const parent = parts[0];
   if (parts.length > 1 && parentNames[parent]) {
@@ -70,15 +70,9 @@ export default function StructuredData() {
         }
       );
       currentName = 'AI Directory';
-    } else if (pathname === '/tools') {
-      graph.push(itemList('All AI Tools', pathname, tools, 'SoftwareApplication', '/tool/'));
-      currentName = 'All AI Tools';
     } else if (pathname === '/categories') {
       graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
       currentName = 'AI Tool Categories';
-    } else if (pathname === '/tasks') {
-      graph.push(itemList('AI Tools by Task', pathname, tasks, 'CollectionPage', '/task/'));
-      currentName = 'AI Tools by Task';
     } else if (pathname === '/compare') {
       graph.push(itemList('AI Tool Comparisons', pathname, comparisons, 'WebPage', '/compare/'));
       currentName = 'AI Tool Comparisons';
@@ -102,9 +96,6 @@ export default function StructuredData() {
     } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
       const category = categories.find(entry => entry.slug === pathname.split('/')[2]);
       if (category) { currentName = category.name; graph.push(itemList(category.name, pathname, tools.filter(tool => tool.categorySlug === category.slug), 'SoftwareApplication', '/tool/')); }
-    } else if (pathname.startsWith('/task/')) {
-      const task = tasks.find(entry => entry.slug === pathname.split('/')[2]);
-      if (task) { currentName = task.name; graph.push(itemList(task.name, pathname, tools.filter(tool => tool.tasks?.includes(task.name)), 'SoftwareApplication', '/tool/')); }
     }
 
     const breadcrumb = breadcrumbSchema(pathname, currentName);

@@ -8,13 +8,10 @@ Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml
 ## Primary public sections
 
 - [Home](https://harshilbarvaliya.github.io/AI-directory/): Tool discovery, popular tasks, categories, comparisons, deals, and founder submission entry points.
-- [All AI Tools](https://harshilbarvaliya.github.io/AI-directory/tools): Searchable and filterable tool directory.
 - [Categories](https://harshilbarvaliya.github.io/AI-directory/categories): Browse AI tools by product category.
-- [Tasks](https://harshilbarvaliya.github.io/AI-directory/tasks): Browse tools by use case and job to be done.
 - [Compare](https://harshilbarvaliya.github.io/AI-directory/compare): Side-by-side AI tool comparisons.
 - [Alternatives](https://harshilbarvaliya.github.io/AI-directory/alternatives): Free, budget, and specialist alternatives to popular tools.
 - [AI Finder](https://harshilbarvaliya.github.io/AI-directory/ai-finder): Development-stage tool recommendation interface.
-- [Deals](https://harshilbarvaliya.github.io/AI-directory/deals): Clearly disclosed AI product offers.
 - [Submit a Tool](https://harshilbarvaliya.github.io/AI-directory/submit): Founder submission information and plans.
 
 ## Trust and editorial policies

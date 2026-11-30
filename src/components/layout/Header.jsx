@@ -24,9 +24,7 @@ import {
 } from 'lucide-react';
 
 const discoverPrimary = [
-  { to: '/tools', label: 'All AI tools', description: 'Search the complete directory', icon: Layers, tone: 'indigo' },
-  { to: '/categories', label: 'Browse categories', description: 'Explore tools by capability', icon: LayoutGrid, tone: 'violet' },
-  { to: '/tasks', label: 'Browse by task', description: 'Find tools for a specific job', icon: Zap, tone: 'cyan' }
+  { to: '/categories', label: 'Browse categories', description: 'Explore tools by capability', icon: LayoutGrid, tone: 'violet' }
 ];
 
 const discoverQuick = [
@@ -52,7 +50,7 @@ export default function Header() {
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
-  const isDiscoverActive = ['/tools', '/categories', '/category', '/tasks', '/task', '/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
+  const isDiscoverActive = ['/categories', '/category', '/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
   const isCompareActive = location.pathname.startsWith('/compare') || location.pathname.startsWith('/alternative');
 
   const toggleTheme = () => {
@@ -201,7 +199,6 @@ export default function Header() {
           <Link to="/ai-finder" className={`premium-finder-link${location.pathname === '/ai-finder' ? ' is-active' : ''}`}>
             <WandSparkles size={15} /> AI Finder
           </Link>
-          <Link to="/deals" className={`premium-nav-link${location.pathname === '/deals' ? ' is-active' : ''}`}>Deals</Link>
           <Link to="/blog" className={`premium-nav-link${location.pathname.startsWith('/blog') ? ' is-active' : ''}`}>Guides</Link>
         </nav>
 
@@ -230,9 +227,7 @@ export default function Header() {
             <div className="premium-mobile-columns">
               <div>
                 <span>Discover</span>
-                <Link to="/tools">All AI tools</Link>
                 <Link to="/categories">Categories</Link>
-                <Link to="/tasks">Tasks & use cases</Link>
                 <Link to="/free-ai-tools">Free AI tools</Link>
                 <Link to="/launches">New launches</Link>
               </div>
@@ -241,7 +236,6 @@ export default function Header() {
                 <Link to="/compare">Compare tools</Link>
                 <Link to="/alternatives">Alternatives</Link>
                 <Link to="/ai-finder">AI Finder</Link>
-                <Link to="/deals">AI deals</Link>
                 <Link to="/reviews">Expert reviews</Link>
                 <Link to="/blog">Guides & insights</Link>
               </div>

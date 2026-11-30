@@ -5,17 +5,13 @@ import Layout from './components/layout/Layout';
 // Every page is split into its own production chunk so the first visit only
 // downloads the route the visitor actually opens.
 const HomePage = lazy(() => import('./pages/HomePage'));
-const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
 const CategoryDetailPage = lazy(() => import('./pages/CategoryDetailPage'));
-const TasksPage = lazy(() => import('./pages/TasksPage'));
-const TaskDetailPage = lazy(() => import('./pages/TaskDetailPage'));
 const ToolDetailPage = lazy(() => import('./pages/ToolDetailPage'));
 const CompareHubPage = lazy(() => import('./pages/CompareHubPage'));
 const ToolVsToolPage = lazy(() => import('./pages/ToolVsToolPage'));
 const ToolAlternativesPage = lazy(() => import('./pages/ToolAlternativesPage'));
 const AiFinderPage = lazy(() => import('./pages/AiFinderPage'));
-const DealsPage = lazy(() => import('./pages/DealsPage'));
 const LaunchesPage = lazy(() => import('./pages/LaunchesPage'));
 const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
@@ -62,17 +58,14 @@ export default function App() {
       <Routes>
         {/* Core & Discovery */}
         <Route path="/" element={<HomePage />} />
-        <Route path="/tools" element={<ToolsPage />} />
         <Route path="/categories" element={<CategoriesPage />} />
         <Route path="/categories/:slug" element={<CategoryDetailPage />} />
         <Route path="/category/:slug" element={<CategoryDetailPage />} />
-        <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/task/:slug" element={<TaskDetailPage />} />
         <Route path="/tool/:slug" element={<ToolDetailPage />} />
         <Route path="/free-ai-tools" element={<FreeToolsPage />} />
         <Route path="/trending" element={<TrendingPage />} />
         <Route path="/new" element={<NewToolsPage />} />
-        <Route path="/industries" element={<GenericInfoPage title="AI Tools by Industry" tag="Planned after MVP" subtitle="Industry-specific buying guides are prepared as a later roadmap feature." content={<p>For launch, browse tools by category or task. Industry-specific stacks will be added after the P0 directory is live.</p>} ctaText="Browse by task" ctaLink="/tasks" />} />
+        <Route path="/industries" element={<GenericInfoPage title="AI Tools by Industry" tag="Planned after MVP" subtitle="Industry-specific buying guides are prepared as a later roadmap feature." content={<p>For launch, browse tools by category. Industry-specific stacks will be added after the P0 directory is live.</p>} ctaText="Browse categories" ctaLink="/categories" />} />
         <Route path="/stack-builder" element={<GenericInfoPage title="AI Stack Builder" tag="Architecture prepared" subtitle="Multi-tool workflow recommendations are intentionally deferred until after the core directory launch." content={<p>The planned experience will combine role, task and budget inputs. No recommendation engine or fabricated result is presented yet.</p>} ctaText="Use AI Finder preview" ctaLink="/ai-finder" />} />
         <Route path="/search" element={<SearchResultsPage />} />
 
@@ -86,8 +79,7 @@ export default function App() {
         {/* AI Finder */}
         <Route path="/ai-finder" element={<AiFinderPage />} />
 
-        {/* Growth, Deals, Launches & Reviews */}
-        <Route path="/deals" element={<DealsPage />} />
+        {/* Growth, Launches & Reviews */}
         <Route path="/launches" element={<LaunchesPage />} />
         <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/blog" element={<BlogPage />} />
@@ -117,7 +109,7 @@ export default function App() {
                 </p>
               }
               ctaText="Browse Directory to Claim"
-              ctaLink="/tools"
+              ctaLink="/categories"
             />
           }
         />

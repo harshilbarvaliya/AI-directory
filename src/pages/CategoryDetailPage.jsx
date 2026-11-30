@@ -63,11 +63,11 @@ export default function CategoryDetailPage() {
           <Sparkles size={26} />
           <h3>This category is open for new listings</h3>
           <p>We have not published a reviewed product in this category yet. Browse the full directory or submit a relevant tool for consideration.</p>
-          <div><Link className="btn btn-secondary" to="/tools">Browse all tools</Link><Link className="btn btn-primary" to="/submit">Submit a tool</Link></div>
+          <div><Link className="btn btn-secondary" to="/categories">Browse categories</Link><Link className="btn btn-primary" to="/submit">Submit a tool</Link></div>
         </div>
       )}
       <section className="content-section"><h2>Browse and compare</h2><div className="simple-grid">
-        <div className="simple-panel"><h3>Filters</h3><p>Refine by free, freemium, paid, free trial, or verified status from the full directory.</p><Link className="btn btn-secondary btn-sm" to={`/tools`}>Open filters</Link></div>
+        <div className="simple-panel"><h3>Filters</h3><p>Explore free, freemium, and popular AI software across categories.</p><Link className="btn btn-secondary btn-sm" to="/categories">All categories</Link></div>
         <div className="simple-panel"><h3>Featured tools</h3><p>Promotional placements appear separately and always carry a visible Sponsored label.</p></div>
         <div className="simple-panel"><h3>Compare options</h3><p>Review pricing, core features, and ideal users side by side.</p><Link className="btn btn-secondary btn-sm" to="/compare">View comparisons</Link></div>
         <div className="simple-panel"><h3>Alternatives</h3><p>Explore lower-cost, free, and specialist options.</p><Link className="btn btn-secondary btn-sm" to="/alternatives">Find alternatives</Link></div>

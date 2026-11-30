@@ -20,7 +20,7 @@ export default function NotFoundPage() {
         <Button to="/" variant="primary" size="lg" icon={Home} iconPosition="left">
           Return to Homepage
         </Button>
-        <Button to="/tools" variant="secondary" size="lg" icon={Layers} iconPosition="left">
+        <Button to="/categories" variant="secondary" size="lg" icon={Layers} iconPosition="left">
           Browse Directory
         </Button>
       </div>
