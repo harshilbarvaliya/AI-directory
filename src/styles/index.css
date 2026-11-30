@@ -618,7 +618,7 @@ p { color: var(--text-secondary) !important; }
 [style*="background: rgba(255, 255, 255, 0.0"], [style*="background: #07080c"],
 [style*="background: #0a0c14"] { background: #ffffff !important; }
 [style*="border: 1px solid rgba(255, 255, 255"] { border-color: var(--border-subtle) !important; }
-header { background: rgba(255,255,255,.96) !important; border-color: var(--border-subtle) !important; backdrop-filter: blur(10px) !important; }
+header.premium-site-header { background: rgba(255,255,255,.96) !important; border-color: var(--border-subtle) !important; backdrop-filter: blur(10px) !important; }
 footer { background: #ffffff !important; border-color: var(--border-subtle) !important; }
 .glass-card { background: #fff; backdrop-filter: none; border-color: var(--border-subtle); box-shadow: var(--shadow-sm); }
 .glass-card:hover { transform: none; box-shadow: var(--shadow-md); border-color: var(--border-medium); }
@@ -912,9 +912,9 @@ input, select, textarea { background: #fff !important; color: #0f172a !important
 [data-theme="dark"] [style*="color: #f8fafc"],
 [data-theme="dark"] [style*="color: #ffffff"],
 [data-theme="dark"] [style*="color: #cbd5e1"] { color:#cbd5e1 !important; }
-[data-theme="dark"] header { background:rgba(9,10,15,.94) !important; border-color:var(--border-subtle) !important; }
-[data-theme="dark"] header nav>div>button,
-[data-theme="dark"] header nav>a { color:#cbd5e1 !important; }
+[data-theme="dark"] header.premium-site-header { background:rgba(9,10,15,.94) !important; border-color:var(--border-subtle) !important; }
+[data-theme="dark"] header.premium-site-header nav>div>button,
+[data-theme="dark"] header.premium-site-header nav>a { color:#cbd5e1 !important; }
 [data-theme="dark"] footer { background:#07080c !important; border-color:var(--border-subtle) !important; }
 [data-theme="dark"] .glass-card,
 [data-theme="dark"] .simple-panel { background:var(--bg-card) !important; border-color:var(--border-subtle) !important; box-shadow:var(--shadow-sm); }
@@ -1010,9 +1010,9 @@ body::before,.home-orb { display:none !important; }
 .how-panel { border-radius:14px; }
 .how-steps>div { border-radius:8px; }
 .founder-cta { padding:3.5rem 0; }
-header { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-header .brand-mark { background:var(--accent-primary) !important; box-shadow:none !important; }
-header [style*="backdrop-filter"],header [style*="backdropFilter"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:0 8px 20px rgba(0,0,0,.12) !important; }
+header.premium-site-header { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+header.premium-site-header .brand-mark { background:var(--accent-primary) !important; box-shadow:none !important; }
+header.premium-site-header [style*="backdrop-filter"],header.premium-site-header [style*="backdropFilter"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; box-shadow:0 8px 20px rgba(0,0,0,.12) !important; }
 footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 .grid-pricing>.glass-card { background:var(--bg-card) !important; box-shadow:none !important; }
 .btn { border-radius:8px; }
