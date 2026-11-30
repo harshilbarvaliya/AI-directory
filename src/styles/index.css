@@ -5105,6 +5105,9 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   overflow: hidden;
   border: 1px solid var(--border-medium);
 }
+.blog-minimal-cover .blog-visual.is-large {
+  min-height: 440px;
+}
 .blog-minimal-section {
   scroll-margin-top: 6.75rem;
 }
