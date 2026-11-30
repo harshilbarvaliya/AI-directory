@@ -4954,7 +4954,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   padding-bottom: 5rem;
 }
 .blog-minimal-shell {
-  max-width: 1080px !important;
+  max-width: 1260px !important;
 }
 .blog-minimal-topbar {
   display: flex;
@@ -5018,7 +5018,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 .blog-minimal-layout {
   display: grid;
   grid-template-columns: 205px minmax(0, 1fr) 235px;
-  gap: 1.5rem;
+  gap: 1.75rem;
   align-items: start;
 }
 .blog-minimal-left,
