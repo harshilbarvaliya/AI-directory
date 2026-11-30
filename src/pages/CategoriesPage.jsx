@@ -67,6 +67,51 @@ const iconMap = {
   Languages
 };
 
+const categoryGroups = [
+  {
+    id: 'text-writing',
+    label: 'Text & Writing',
+    icon: FileText,
+    color: '#8b5cf6',
+    slugs: ['content-writing', 'ai-detection-content', 'translation-localisation', 'presentations']
+  },
+  {
+    id: 'code-engineering',
+    label: 'Code & Engineering',
+    icon: Code2,
+    color: '#6366f1',
+    slugs: ['coding-dev', 'website-app-builders', 'automation-ai-agents', 'ai-security-governance']
+  },
+  {
+    id: 'media-creative',
+    label: 'Image, Video & Audio',
+    icon: Image,
+    color: '#ec4899',
+    slugs: ['image-design', 'design-branding', 'photo-editing-avatars', 'video-voice', 'audio-music', '3d-gaming']
+  },
+  {
+    id: 'marketing-growth',
+    label: 'Marketing & Growth',
+    icon: TrendingUp,
+    color: '#10b981',
+    slugs: ['marketing-seo', 'social-media', 'email-outreach', 'ecommerce']
+  },
+  {
+    id: 'business-ops',
+    label: 'Business & Productivity',
+    icon: Compass,
+    color: '#06b6d4',
+    slugs: ['productivity-search', 'meetings-transcription', 'data-analytics', 'customer-support', 'chatbots-ai-assistants', 'business-hr', 'finance-accounting', 'legal-contracts']
+  },
+  {
+    id: 'learning-lifestyle',
+    label: 'Education & Specialized',
+    icon: GraduationCap,
+    color: '#f59e0b',
+    slugs: ['education-learning', 'healthcare-wellness', 'lifestyle-entertainment']
+  }
+];
+
 export default function CategoriesPage() {
   const [query, setQuery] = useState('');
   const normalizedQuery = query.trim().toLowerCase();
@@ -83,66 +128,78 @@ export default function CategoriesPage() {
     category.popularTasks.some(task => task.toLowerCase().includes(normalizedQuery))
   ));
 
+  const groupedSections = useMemo(() => {
+    const bySlug = new Map(visibleCategories.map(cat => [cat.slug, cat]));
+    const used = new Set();
+    const sections = categoryGroups
+      .map(group => {
+        const items = group.slugs.map(slug => bySlug.get(slug)).filter(Boolean);
+        items.forEach(item => used.add(item.slug));
+        return { ...group, items };
+      })
+      .filter(group => group.items.length > 0);
+
+    const remaining = visibleCategories.filter(cat => !used.has(cat.slug));
+    if (remaining.length > 0) {
+      sections.push({ id: 'other', label: 'Other', icon: Layers3, color: '#64748b', items: remaining });
+    }
+    return sections;
+  }, [visibleCategories]);
+
   return (
     <div className="categories-directory-page">
-      <section className="categories-directory-hero">
+      <section className="categories-minimal-hero">
         <div className="container">
-          <span className="categories-hero-kicker"><Layers3 size={16} /> Browse the complete taxonomy</span>
-          <h1>Explore AI tools by <span>category and workflow.</span></h1>
-          <p>Start with the kind of work you need to complete, then compare relevant tools, pricing models and practical limitations.</p>
-          <label className="categories-search-box">
-            <Search size={19} />
+          <h1>Explore AI tool categories</h1>
+          <p>Browse {categories.length} focused AI software categories grouped by workflow and capability.</p>
+          <label className="categories-minimal-search">
+            <Search size={17} />
             <input
               type="search"
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder="Search categories or capabilities"
+              placeholder="Search categories or capabilities..."
               aria-label="Search categories"
             />
             <span>{visibleCategories.length} categories</span>
           </label>
-          <div className="categories-hero-facts">
-            <span><Sparkles size={14} /> {categories.length} focused categories</span>
-            <span>{tools.length} published tools</span>
-            <span>New listings reviewed continuously</span>
-          </div>
         </div>
       </section>
 
-      <section className="categories-directory-library" aria-labelledby="categories-library-title">
+      <section className="categories-minimal-library" aria-label="AI tool categories">
         <div className="container">
-          <header className="categories-directory-heading">
-            <div>
-              <span>All AI software categories</span>
-              <h2 id="categories-library-title">Find the right starting point</h2>
-            </div>
-            <p>Each category groups related capabilities together. Tool counts only include products currently published in this directory.</p>
-          </header>
-
-          {visibleCategories.length > 0 ? (
-            <div className="categories-directory-grid">
-              {visibleCategories.map((category, index) => {
-                const Icon = iconMap[category.icon] || Layers3;
-                const publishedCount = category.publishedTools.length;
+          {groupedSections.length > 0 ? (
+            <div className="categories-minimal-groups">
+              {groupedSections.map(group => {
+                const GroupIcon = group.icon;
                 return (
-                  <article className="category-directory-card" style={{ '--category-color': category.color }} key={category.id}>
-                    <header>
-                      <span className="category-directory-icon"><Icon size={21} /></span>
-                      <div>
-                        <small>{String(index + 1).padStart(2, '0')}</small>
-                        <h3>{category.name}</h3>
-                      </div>
-                      <span className="category-directory-count">{publishedCount ? `${publishedCount} listed` : 'Open'}</span>
-                    </header>
-                    <div className="category-directory-accent" />
-                    <p>{category.description}</p>
-                    <div className="category-directory-tasks">
-                      {category.popularTasks.slice(0, 4).map(task => <span key={task}>{task}</span>)}
+                  <div className="categories-minimal-group" key={group.id}>
+                    <h2 className="categories-minimal-group-title">
+                      <span className="categories-minimal-group-icon" style={{ color: group.color }}>
+                        <GroupIcon size={17} />
+                      </span>
+                      {group.label}
+                    </h2>
+                    <div className="categories-minimal-grid">
+                      {group.items.map(category => {
+                        const publishedCount = category.publishedTools.length;
+                        return (
+                          <Link
+                            to={`/categories/${category.slug}`}
+                            className="category-minimal-card"
+                            key={category.id}
+                          >
+                            <h3>{category.name}</h3>
+                            <p>{category.description}</p>
+                            <div className="category-minimal-card-footer">
+                              <span>{publishedCount ? `${publishedCount} ${publishedCount === 1 ? 'tool' : 'tools'}` : 'Open'}</span>
+                              <ArrowRight size={14} />
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
-                    <Link to={`/categories/${category.slug}`}>
-                      Explore category <ArrowRight size={15} />
-                    </Link>
-                  </article>
+                  </div>
                 );
               })}
             </div>
@@ -154,20 +211,6 @@ export default function CategoriesPage() {
               <button type="button" onClick={() => setQuery('')}>Show all categories</button>
             </div>
           )}
-        </div>
-      </section>
-
-      <section className="categories-choice-guide">
-        <div className="container categories-choice-guide-inner">
-          <div>
-            <span>Need a faster route?</span>
-            <h2>Start with your task, budget or shortlist.</h2>
-          </div>
-          <div className="categories-choice-links">
-            <Link to="/tasks"><strong>Browse by task</strong><span>Choose the outcome you need first.</span><ArrowRight size={16} /></Link>
-            <Link to="/free-ai-tools"><strong>Explore free tools</strong><span>Check free and freemium options.</span><ArrowRight size={16} /></Link>
-            <Link to="/compare"><strong>Compare products</strong><span>Review features and pricing together.</span><ArrowRight size={16} /></Link>
-          </div>
         </div>
       </section>
     </div>
