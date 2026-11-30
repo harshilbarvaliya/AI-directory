@@ -4,12 +4,14 @@ import Footer from './Footer';
 import Seo from '../common/Seo';
 import StructuredData from '../common/StructuredData';
 import PageSupportSection from '../common/PageSupportSection';
+import PageBreadcrumb, { hasCustomBreadcrumb } from '../common/PageBreadcrumb';
 import { useLocation } from 'react-router-dom';
 import { getFooterCta } from '../../data/footerCta';
 
 export default function Layout({ children }) {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
+  const showGlobalBreadcrumb = !hasCustomBreadcrumb(pathname);
   const footerCta = getFooterCta(pathname);
   const pointerFrame = React.useRef(null);
   const [effectMode, setEffectMode] = React.useState(() => ({
@@ -78,7 +80,7 @@ export default function Layout({ children }) {
       <StructuredData />
       {!isAdmin && <Header />}
       <main
-        className={`site-main-canvas${isAdmin ? '' : ' site-global-effects-zone public-site-main'}`}
+        className={`site-main-canvas${isAdmin ? '' : ' site-global-effects-zone public-site-main'}${showGlobalBreadcrumb ? ' has-global-breadcrumb' : ''}`}
         data-route={pathname}
         style={{ flex: 1, width: '100%' }}
         onPointerMove={handlePointerMove}
@@ -107,6 +109,7 @@ export default function Layout({ children }) {
             )}
           </div>
         )}
+        <PageBreadcrumb pathname={pathname} />
         {children}
         {!isAdmin && <PageSupportSection pathname={pathname} />}
       </main>
