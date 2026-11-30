@@ -36,6 +36,7 @@ const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
 const CookiesPage = lazy(() => import('./pages/CookiesPage'));
 const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
+const IndustriesPage = lazy(() => import('./pages/IndustriesPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const GenericInfoPage = lazy(() => import('./pages/GenericInfoPage'));
@@ -65,7 +66,7 @@ export default function App() {
         <Route path="/free-ai-tools" element={<FreeToolsPage />} />
         <Route path="/trending" element={<TrendingPage />} />
         <Route path="/new" element={<NewToolsPage />} />
-        <Route path="/industries" element={<GenericInfoPage title="AI Tools by Industry" tag="Planned after MVP" subtitle="Industry-specific buying guides are prepared as a later roadmap feature." content={<p>For launch, browse tools by category. Industry-specific stacks will be added after the P0 directory is live.</p>} ctaText="Browse categories" ctaLink="/categories" />} />
+        <Route path="/industries" element={<IndustriesPage />} />
         <Route path="/stack-builder" element={<GenericInfoPage title="AI Stack Builder" tag="Architecture prepared" subtitle="Multi-tool workflow recommendations are intentionally deferred until after the core directory launch." content={<p>The planned experience will combine role, task and budget inputs. No recommendation engine or fabricated result is presented yet.</p>} ctaText="Use AI Finder preview" ctaLink="/ai-finder" />} />
         <Route path="/search" element={<SearchResultsPage />} />
 
