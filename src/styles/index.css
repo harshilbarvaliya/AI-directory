@@ -466,7 +466,7 @@ img {
 
 .page-wrapper {
   min-height: calc(100vh - 80px);
-  padding-top: 2rem;
+  padding-top: 7rem;
   padding-bottom: 5rem;
 }
 
@@ -994,7 +994,7 @@ input, select, textarea { background: #fff !important; color: #0f172a !important
   --shadow-glow-cyan:none;
 }
 body::before,.home-orb { display:none !important; }
-.home-hero { padding-top:5rem; padding-bottom:4rem; }
+.home-hero { padding-top:8.5rem; padding-bottom:4rem; }
 .home-hero h1 { max-width:800px; font-size:clamp(2.5rem,5vw,4.25rem); letter-spacing:-.045em; }
 .text-gradient,.text-gradient-warm,
 [data-theme="dark"] .text-gradient,
@@ -1812,8 +1812,9 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 /* Category directory panels inspired by a compact catalog overview */
 .home-category-explorer-section { background:linear-gradient(180deg,var(--bg-subtle),color-mix(in srgb,var(--accent-primary) 5%,var(--bg-subtle))) !important; }
 .home-category-explorer-head { max-width:760px; margin:0 auto 3rem; text-align:center; }
-.home-category-explorer-head::before,.home-category-explorer-head::after { content:''; display:inline-block; width:110px; height:1px; margin:0 1rem .25rem; background:var(--border-medium); }
-.home-category-explorer-head>span { color:var(--accent-primary); font-size:.65rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+.home-category-explorer-head::before,.home-category-explorer-head::after { display:none; }
+.home-category-explorer-head>span { display:inline-flex; align-items:center; justify-content:center; gap:.9rem; color:var(--accent-primary); font-size:.65rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase; }
+.home-category-explorer-head>span::before,.home-category-explorer-head>span::after { content:''; display:inline-block; width:90px; height:1px; background:var(--border-medium); }
 .home-category-explorer-head h2 { margin:.85rem 0 .55rem; font-size:clamp(2rem,4vw,3.15rem); line-height:1.05; letter-spacing:-.05em; }
 .home-category-explorer-head p { max-width:650px; margin:0 auto; color:var(--text-secondary); font-size:.86rem; line-height:1.6; }
 .home-category-explorer { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.15rem; border:0; }
@@ -1846,7 +1847,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   .home-category-explorer { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:560px) {
-  .home-category-explorer-head::before,.home-category-explorer-head::after { width:42px; margin-right:.55rem; margin-left:.55rem; }
+  .home-category-explorer-head>span::before,.home-category-explorer-head>span::after { width:36px; }
   .home-category-explorer { grid-template-columns:1fr; }
   .home-category-panel { height:370px; }
 }
@@ -1934,7 +1935,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 
 /* Category catalog */
 .directory-home .home-category-explorer-section { background:var(--home-soft) !important; }
-.directory-home .home-category-explorer-head::before,.directory-home .home-category-explorer-head::after { background:var(--home-border); }
+.directory-home .home-category-explorer-head>span::before,.directory-home .home-category-explorer-head>span::after { background:var(--home-border); }
 .directory-home .home-category-explorer-head>span { color:var(--home-accent); }
 .directory-home .home-category-explorer-head h2 { color:var(--home-text) !important; }
 .directory-home .home-category-explorer-head p { color:var(--home-muted) !important; }
@@ -2619,7 +2620,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   position:relative;
   z-index:1;
   min-height:100vh;
-  padding:1.5rem 0 6rem;
+  padding:6.75rem 0 6rem;
   overflow:hidden;
   background:
     radial-gradient(circle at 3% 15%,rgba(129,140,248,.13),transparent 20rem),
@@ -3633,11 +3634,20 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 /* Final Option A shell: keep a continuous background behind the floating bar. */
 .premium-site-header.header-variant-a,
 .premium-site-header.header-variant-a.is-scrolled {
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
   padding-bottom:8px;
   border-bottom:0 !important;
   background:transparent !important;
   box-shadow:none !important;
   backdrop-filter:none !important;
+  pointer-events:none;
+}
+.premium-site-header.header-variant-a .premium-header-inner,
+.premium-site-header.header-variant-a .premium-mobile-menu {
+  pointer-events:auto;
 }
 [data-theme="dark"] .premium-site-header.header-variant-a,
 [data-theme="dark"] .premium-site-header.header-variant-a.is-scrolled {
@@ -3659,7 +3669,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 
 /* Premium editorial blog */
 .blog-page,.blog-detail-page { position:relative; z-index:1; background:var(--bg-main); }
-.blog-hero { padding:clamp(3.5rem,7vw,6.5rem) 0 clamp(4rem,7vw,6rem); background:radial-gradient(circle at 12% 22%,rgba(99,102,241,.14),transparent 34%),radial-gradient(circle at 90% 35%,rgba(6,182,212,.1),transparent 28%),var(--bg-main); }
+.blog-hero { padding:clamp(6.5rem,8vw,8.5rem) 0 clamp(4rem,7vw,6rem); background:radial-gradient(circle at 12% 22%,rgba(99,102,241,.14),transparent 34%),radial-gradient(circle at 90% 35%,rgba(6,182,212,.1),transparent 28%),var(--bg-main); }
 .blog-hero-shell { display:grid; grid-template-columns:minmax(0,.9fr) minmax(460px,1.1fr); align-items:center; gap:clamp(2.5rem,6vw,6rem); }
 .blog-eyebrow { display:inline-flex; align-items:center; gap:.45rem; color:var(--accent-primary); font-size:.7rem; font-weight:850; letter-spacing:.11em; text-transform:uppercase; }
 .blog-hero-copy h1 { max-width:680px; margin:1rem 0 1.1rem; font-size:clamp(2.65rem,5.2vw,5.2rem); line-height:.98; letter-spacing:-.065em; }
@@ -4020,7 +4030,7 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 
 /* Minimal grouped categories page */
 .categories-minimal-hero {
-  padding: 2.75rem 0 2rem;
+  padding: 7.5rem 0 2rem;
   text-align: center;
   background:
     radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.1), transparent 32%),
