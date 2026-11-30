@@ -133,7 +133,7 @@ export default function ToolsPage() {
       {/* Tools Grid */}
       <div className="grid-tools">
         {filteredTools.map(tool => (
-          <ToolCard key={tool.id} tool={tool} />
+          <ToolCard key={tool.id} tool={tool} variant="minimal" />
         ))}
       </div>
 
