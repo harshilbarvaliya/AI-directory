@@ -116,16 +116,16 @@ export default function App() {
             <GenericInfoPage
               title="Get Verified Partner Badge"
               tag="Trust & Authenticity • $10 One-Time"
-              subtitle="The Verified Badge ($10 one-time fee) signals to users and enterprise buyers that your product is actively maintained and has passed ownership and quality checks."
+              subtitle="The Verified Badge ($10 one-time fee) is granted only after our team verifies your documentation, domain ownership, and product details."
               content={
                 <div>
                   <p style={{ marginBottom: '1rem' }}>
-                    For a one-time fee of <strong>$10</strong>, verified partners undergo domain &amp; ownership evaluation, uptime checks, and privacy-policy review. Once approved, the blue Verified Badge appears beside your tool across search, comparisons, and category hubs.
+                    For a one-time fee of <strong>$10</strong>, our editorial team thoroughly verifies your official documentation, domain ownership, live product functionality, pricing accuracy, and privacy terms before granting the Verified Tool badge.
                   </p>
                   <ul style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     <li><strong>Price:</strong> $10 one-time verification fee</li>
-                    <li><strong>Includes:</strong> Official blue Verified Badge next to your tool name</li>
-                    <li><strong>Visibility:</strong> Displayed across category pages, comparisons, and tool profiles</li>
+                    <li><strong>What we verify:</strong> Official documentation, domain ownership, active uptime, pricing, and privacy policy</li>
+                    <li><strong>Includes:</strong> Official blue Verified Badge next to your tool name across category pages, comparisons, and tool profiles</li>
                   </ul>
                 </div>
               }
