@@ -4537,3 +4537,59 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
     justify-self: center;
   }
 }
+
+
+/* Additional comparison use-case chips & quick verdict cards */
+.compare-task-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.compare-task-chips span {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.compare-muted-text {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.compare-verdict-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.compare-verdict-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border-medium);
+  border-radius: 14px;
+  background: var(--bg-card);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+}
+.compare-verdict-card span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent-primary);
+}
+.compare-verdict-card strong {
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+.compare-verdict-card small {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+@media (max-width: 767px) {
+  .compare-verdict-grid { grid-template-columns: 1fr; }
+}

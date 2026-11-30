@@ -211,6 +211,20 @@ export default function CompareHubPage() {
                   ))}
                 </tr>
                 <tr>
+                  <th>Use Cases & Tasks</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <div className="compare-task-chips">
+                        {(tool.tasks && tool.tasks.length > 0) ? (
+                          tool.tasks.map((task, idx) => <span key={idx}>{task}</span>)
+                        ) : (
+                          <span>{tool.category}</span>
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
                   <th>Rating</th>
                   {selectedTools.map(tool => (
                     <td key={tool.id}>
@@ -247,6 +261,35 @@ export default function CompareHubPage() {
                       )}
                     </td>
                   ))}
+                </tr>
+                <tr>
+                  <th>Verification</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      {tool.verified ? (
+                        <span className="compare-bool is-yes"><BadgeCheck size={14} /> Verified Listing</span>
+                      ) : (
+                        <span className="compare-muted-text">Standard Listing</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Directory Highlights</th>
+                  {selectedTools.map(tool => {
+                    const tags = [
+                      tool.featured && 'Featured',
+                      tool.trending && 'Trending',
+                      tool.new && 'New Release'
+                    ].filter(Boolean);
+                    return (
+                      <td key={tool.id}>
+                        <div className="compare-task-chips">
+                          {tags.length > 0 ? tags.map(t => <span key={t}>{t}</span>) : <span>Established</span>}
+                        </div>
+                      </td>
+                    );
+                  })}
                 </tr>
                 <tr>
                   <th>Key Features</th>
@@ -297,6 +340,32 @@ export default function CompareHubPage() {
               </tbody>
             </table>
           </div>
+
+          {/* Auto-computed Quick Verdict */}
+          {(() => {
+            const topRated = [...selectedTools].sort((a, b) => b.rating - a.rating)[0];
+            const mostReviewed = [...selectedTools].sort((a, b) => b.reviewsCount - a.reviewsCount)[0];
+            const freeOption = selectedTools.find(t => t.pricingType === 'Free') || selectedTools.find(t => t.pricingType === 'Freemium');
+            return (
+              <div className="compare-verdict-grid">
+                <div className="compare-verdict-card">
+                  <span>Highest Rated</span>
+                  <strong>{topRated.name}</strong>
+                  <small>Rated {topRated.rating}/5.0 across {topRated.reviewsCount} reviews</small>
+                </div>
+                <div className="compare-verdict-card">
+                  <span>Most Reviewed</span>
+                  <strong>{mostReviewed.name}</strong>
+                  <small>{mostReviewed.reviewsCount} user & editorial reviews</small>
+                </div>
+                <div className="compare-verdict-card">
+                  <span>Best Free Access</span>
+                  <strong>{freeOption ? freeOption.name : 'Paid Plans Only'}</strong>
+                  <small>{freeOption ? `${freeOption.pricingType} • Starts at ${freeOption.startingPrice}` : 'Check free trials before subscribing'}</small>
+                </div>
+              </div>
+            );
+          })()}
         </section>
       )}
 
@@ -339,6 +408,28 @@ export default function CompareHubPage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* How to Compare Guide */}
+      <section className="content-section">
+        <h2>How to choose between AI tools</h2>
+        <p className="content-section-intro">
+          Use this checklist to make a confident decision before committing to a paid plan or team rollout.
+        </p>
+        <div className="simple-grid">
+          <div className="simple-panel">
+            <h3>1. Test the exact same use case</h3>
+            <p>Run the same prompt, codebase, or content brief through both tools to compare real output quality, speed, and editing effort.</p>
+          </div>
+          <div className="simple-panel">
+            <h3>2. Check usage limits &amp; pricing</h3>
+            <p>Look beyond the starting monthly price—check token caps, seat pricing, export limits, and whether free tiers cover your workflow.</p>
+          </div>
+          <div className="simple-panel">
+            <h3>3. Verify privacy &amp; team fit</h3>
+            <p>Confirm data-retention policies, commercial usage rights, integrations, and whether the tool matches your team’s technical level.</p>
+          </div>
         </div>
       </section>
     </div>

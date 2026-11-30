@@ -73,6 +73,20 @@ export default function ToolVsToolPage() {
                 <td>{toolB.tagline}</td>
               </tr>
               <tr>
+                <th>Use Cases & Tasks</th>
+                {[toolA, toolB].map(tool => (
+                  <td key={tool.id}>
+                    <div className="compare-task-chips">
+                      {(tool.tasks && tool.tasks.length > 0) ? (
+                        tool.tasks.map((task, idx) => <span key={idx}>{task}</span>)
+                      ) : (
+                        <span>{tool.category}</span>
+                      )}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+              <tr>
                 <th>Rating</th>
                 {[toolA, toolB].map(tool => (
                   <td key={tool.id}>
