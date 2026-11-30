@@ -204,6 +204,9 @@ export default function CompareHubPage() {
                 </tr>
               </thead>
               <tbody>
+                <tr className="compare-group-row">
+                  <th colSpan={selectedTools.length + 1}>Overview &amp; Positioning</th>
+                </tr>
                 <tr>
                   <th>Summary</th>
                   {selectedTools.map(tool => (
@@ -211,7 +214,32 @@ export default function CompareHubPage() {
                   ))}
                 </tr>
                 <tr>
-                  <th>Use Cases & Tasks</th>
+                  <th>Category</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <Link to={`/categories/${tool.categorySlug}`} className="compare-inline-link">
+                        {tool.category}
+                      </Link>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Official Website</th>
+                  {selectedTools.map(tool => {
+                    const domain = tool.websiteUrl ? tool.websiteUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '—';
+                    return (
+                      <td key={tool.id}>
+                        {tool.websiteUrl ? (
+                          <a href={tool.websiteUrl} target="_blank" rel="noopener noreferrer" className="compare-inline-link">
+                            {domain} <ExternalLink size={12} />
+                          </a>
+                        ) : '—'}
+                      </td>
+                    );
+                  })}
+                </tr>
+                <tr>
+                  <th>Use Cases &amp; Tasks</th>
                   {selectedTools.map(tool => (
                     <td key={tool.id}>
                       <div className="compare-task-chips">
@@ -223,6 +251,9 @@ export default function CompareHubPage() {
                       </div>
                     </td>
                   ))}
+                </tr>
+                <tr className="compare-group-row">
+                  <th colSpan={selectedTools.length + 1}>Ratings &amp; Trust</th>
                 </tr>
                 <tr>
                   <th>Rating</th>
@@ -237,28 +268,10 @@ export default function CompareHubPage() {
                   ))}
                 </tr>
                 <tr>
-                  <th>Pricing Model</th>
+                  <th>Review Volume</th>
                   {selectedTools.map(tool => (
                     <td key={tool.id}>
-                      <span className="compare-pricing-badge">{tool.pricingType}</span>
-                    </td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>Starting Price</th>
-                  {selectedTools.map(tool => (
-                    <td key={tool.id}><strong>{tool.startingPrice || '—'}</strong></td>
-                  ))}
-                </tr>
-                <tr>
-                  <th>Free Trial</th>
-                  {selectedTools.map(tool => (
-                    <td key={tool.id}>
-                      {tool.freeTrial ? (
-                        <span className="compare-bool is-yes"><Check size={14} /> Yes</span>
-                      ) : (
-                        <span className="compare-bool is-no"><X size={14} /> No</span>
-                      )}
+                      <strong>{tool.reviewsCount.toLocaleString()}</strong> user &amp; editorial reviews
                     </td>
                   ))}
                 </tr>
@@ -291,12 +304,59 @@ export default function CompareHubPage() {
                     );
                   })}
                 </tr>
+                <tr className="compare-group-row">
+                  <th colSpan={selectedTools.length + 1}>Pricing &amp; Access</th>
+                </tr>
                 <tr>
-                  <th>Key Features</th>
+                  <th>Pricing Model</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <span className="compare-pricing-badge">{tool.pricingType}</span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Starting Price</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}><strong>{tool.startingPrice || '—'}</strong></td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Free Plan Included</th>
+                  {selectedTools.map(tool => {
+                    const hasFree = tool.pricingType === 'Free' || tool.pricingType === 'Freemium';
+                    return (
+                      <td key={tool.id}>
+                        {hasFree ? (
+                          <span className="compare-bool is-yes"><Check size={14} /> Yes ({tool.pricingType})</span>
+                        ) : (
+                          <span className="compare-bool is-no"><X size={14} /> Paid Only</span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+                <tr>
+                  <th>Free Trial</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      {tool.freeTrial ? (
+                        <span className="compare-bool is-yes"><Check size={14} /> Yes</span>
+                      ) : (
+                        <span className="compare-bool is-no"><X size={14} /> No</span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr className="compare-group-row">
+                  <th colSpan={selectedTools.length + 1}>Capabilities, Fit &amp; Limitations</th>
+                </tr>
+                <tr>
+                  <th>Core Features</th>
                   {selectedTools.map(tool => (
                     <td key={tool.id}>
                       <ul className="compare-feature-list">
-                        {(tool.features || []).slice(0, 4).map((feat, idx) => (
+                        {(tool.features || []).map((feat, idx) => (
                           <li key={idx}><Check size={13} /> <span>{feat}</span></li>
                         ))}
                       </ul>
@@ -313,6 +373,16 @@ export default function CompareHubPage() {
                   <th>Limitations</th>
                   {selectedTools.map(tool => (
                     <td key={tool.id}>{tool.notIdealFor || '—'}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <th>Alternatives</th>
+                  {selectedTools.map(tool => (
+                    <td key={tool.id}>
+                      <Link to={`/alternatives/${tool.slug}`} className="compare-inline-link">
+                        Explore {tool.name} alternatives <ArrowRight size={12} />
+                      </Link>
+                    </td>
                   ))}
                 </tr>
                 <tr>

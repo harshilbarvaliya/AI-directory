@@ -4593,3 +4593,26 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
 @media (max-width: 767px) {
   .compare-verdict-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Grouped comparison table rows & inline links */
+.compare-group-row th {
+  padding: 0.65rem 1.25rem !important;
+  background: var(--bg-elevated) !important;
+  color: var(--accent-primary) !important;
+  font-size: 0.7rem !important;
+  font-weight: 850 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.compare-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent-primary);
+  font-weight: 650;
+  text-decoration: none;
+}
+.compare-inline-link:hover {
+  text-decoration: underline;
+}
