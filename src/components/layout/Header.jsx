@@ -147,6 +147,7 @@ export default function Header() {
         </Link>
 
         <nav className="premium-desktop-nav" ref={navRef} aria-label="Primary navigation">
+          <Link to="/categories" className={`premium-nav-link${location.pathname.startsWith('/categor') ? ' is-active' : ''}`}>Categories</Link>
           <div
             className="premium-nav-group"
             onMouseEnter={() => handleMenuEnter('discover')}
@@ -199,7 +200,7 @@ export default function Header() {
           <Link to="/ai-finder" className={`premium-finder-link${location.pathname === '/ai-finder' ? ' is-active' : ''}`}>
             <WandSparkles size={15} /> AI Finder
           </Link>
-          <Link to="/blog" className={`premium-nav-link${location.pathname.startsWith('/blog') ? ' is-active' : ''}`}>Guides</Link>
+          <Link to="/blog" className={`premium-nav-link${location.pathname.startsWith('/blog') ? ' is-active' : ''}`}>Blog</Link>
         </nav>
 
         <div className="premium-header-actions">
@@ -237,7 +238,7 @@ export default function Header() {
                 <Link to="/alternatives">Alternatives</Link>
                 <Link to="/ai-finder">AI Finder</Link>
                 <Link to="/reviews">Expert reviews</Link>
-                <Link to="/blog">Guides & insights</Link>
+                <Link to="/blog">Blog</Link>
               </div>
             </div>
             <div className="premium-mobile-actions">

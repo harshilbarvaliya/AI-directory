@@ -73,42 +73,103 @@ const categoryGroups = [
     label: 'Text & Writing',
     icon: FileText,
     color: '#8b5cf6',
-    slugs: ['content-writing', 'ai-detection-content', 'translation-localisation', 'presentations']
+    slugs: [
+      'content-writing',
+      'copywriting',
+      'paraphraser',
+      'prompts',
+      'story-teller',
+      'summarizer',
+      'ai-detection-content',
+      'humanize-ai-content',
+      'translation-localisation',
+      'presentations'
+    ]
   },
   {
     id: 'code-engineering',
     label: 'Code & Engineering',
     icon: Code2,
     color: '#6366f1',
-    slugs: ['coding-dev', 'website-app-builders', 'automation-ai-agents', 'ai-security-governance']
+    slugs: [
+      'coding-dev',
+      'website-app-builders',
+      'low-code-no-code',
+      'spreadsheets-sql',
+      'automation-ai-agents',
+      'ai-security-governance'
+    ]
   },
   {
     id: 'media-creative',
     label: 'Image, Video & Audio',
     icon: Image,
     color: '#ec4899',
-    slugs: ['image-design', 'design-branding', 'photo-editing-avatars', 'video-voice', 'audio-music', '3d-gaming']
+    slugs: [
+      'image-design',
+      'design-branding',
+      'logo-generator',
+      'photo-editing-avatars',
+      'anime-generator',
+      'face-swap',
+      'video-voice',
+      'video-editing',
+      'personalized-videos',
+      'video-enhancer',
+      'audio-music',
+      'text-to-speech',
+      '3d-gaming'
+    ]
   },
   {
     id: 'marketing-growth',
-    label: 'Marketing & Growth',
+    label: 'Marketing, Sales & E-Commerce',
     icon: TrendingUp,
     color: '#10b981',
-    slugs: ['marketing-seo', 'social-media', 'email-outreach', 'ecommerce']
+    slugs: [
+      'marketing-seo',
+      'social-media',
+      'email-outreach',
+      'sales-tools',
+      'ecommerce',
+      'fashion'
+    ]
   },
   {
     id: 'business-ops',
     label: 'Business & Productivity',
     icon: Compass,
     color: '#06b6d4',
-    slugs: ['productivity-search', 'meetings-transcription', 'data-analytics', 'customer-support', 'chatbots-ai-assistants', 'business-hr', 'finance-accounting', 'legal-contracts']
+    slugs: [
+      'productivity-search',
+      'meetings-transcription',
+      'data-analytics',
+      'customer-support',
+      'chatbots-ai-assistants',
+      'business-hr',
+      'finance-accounting',
+      'legal-contracts',
+      'real-estate',
+      'startup-tools',
+      'resume-career'
+    ]
   },
   {
     id: 'learning-lifestyle',
-    label: 'Education & Specialized',
+    label: 'Education, Lifestyle & More',
     icon: GraduationCap,
     color: '#f59e0b',
-    slugs: ['education-learning', 'healthcare-wellness', 'lifestyle-entertainment']
+    slugs: [
+      'education-learning',
+      'healthcare-wellness',
+      'lifestyle-entertainment',
+      'travel',
+      'fitness-nutrition',
+      'gift-ideas',
+      'life-assistant',
+      'fun-gaming',
+      'resources-directories'
+    ]
   }
 ];
 

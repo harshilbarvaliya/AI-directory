@@ -290,6 +290,266 @@ export const categories = [
     count: 0,
     description: "Translation, dubbing, transcription and localisation workflows for global teams.",
     popularTasks: ["Translation", "Website localisation", "Dubbing", "Subtitle translation"]
+  },
+  {
+    id: "copywriting",
+    name: "Copywriting",
+    slug: "copywriting",
+    icon: "FileText",
+    color: "#8b5cf6",
+    count: 0,
+    description: "Sales copy, ad headlines, landing pages and high-converting marketing text.",
+    popularTasks: ["Ad copy", "Landing pages", "Product descriptions", "Sales emails"]
+  },
+  {
+    id: "paraphraser",
+    name: "Paraphraser",
+    slug: "paraphraser",
+    icon: "FileText",
+    color: "#7c3aed",
+    count: 0,
+    description: "Rewrite, rephrase and simplify sentences while preserving original meaning.",
+    popularTasks: ["Sentence rewriting", "Tone adjustment", "Clarity editing", "Academic rephrasing"]
+  },
+  {
+    id: "prompts",
+    name: "Prompts & Prompt Libraries",
+    slug: "prompts",
+    icon: "Sparkles",
+    color: "#6366f1",
+    count: 0,
+    description: "Prompt generators, optimizers and curated prompt templates for AI models.",
+    popularTasks: ["Prompt optimization", "Midjourney prompts", "System prompts", "Prompt templates"]
+  },
+  {
+    id: "story-teller",
+    name: "Storytelling",
+    slug: "story-teller",
+    icon: "FileText",
+    color: "#a855f7",
+    count: 0,
+    description: "Creative fiction, scripts, character arcs and narrative generation.",
+    popularTasks: ["Story writing", "Scriptwriting", "Worldbuilding", "Dialogue generation"]
+  },
+  {
+    id: "summarizer",
+    name: "Summarizer",
+    slug: "summarizer",
+    icon: "FileText",
+    color: "#0ea5e9",
+    count: 0,
+    description: "Condense articles, PDFs, reports and long documents into key takeaways.",
+    popularTasks: ["PDF summary", "Article takeaways", "YouTube summary", "Book notes"]
+  },
+  {
+    id: "humanize-ai-content",
+    name: "Humanize AI Content",
+    slug: "humanize-ai-content",
+    icon: "ShieldCheck",
+    color: "#10b981",
+    count: 0,
+    description: "Refine AI-generated text for natural tone, flow and human readability.",
+    popularTasks: ["Tone polishing", "Natural phrasing", "Readability", "Draft editing"]
+  },
+  {
+    id: "low-code-no-code",
+    name: "Low-Code / No-Code",
+    slug: "low-code-no-code",
+    icon: "Workflow",
+    color: "#4f46e5",
+    count: 0,
+    description: "Visual app builders, workflow canvases and no-code AI product tools.",
+    popularTasks: ["Visual builders", "No-code apps", "Internal tools", "Rapid prototyping"]
+  },
+  {
+    id: "spreadsheets-sql",
+    name: "Spreadsheets & SQL",
+    slug: "spreadsheets-sql",
+    icon: "ChartNoAxesCombined",
+    color: "#0284c7",
+    count: 0,
+    description: "AI formula generators, spreadsheet automation and natural-language SQL queries.",
+    popularTasks: ["Excel formulas", "SQL generation", "Google Sheets AI", "Query optimization"]
+  },
+  {
+    id: "logo-generator",
+    name: "Logo Generator",
+    slug: "logo-generator",
+    icon: "Palette",
+    color: "#ec4899",
+    count: 0,
+    description: "Generate brand logos, icons, wordmarks and vector identity concepts.",
+    popularTasks: ["Brand logos", "Icon design", "Monograms", "Vector marks"]
+  },
+  {
+    id: "anime-generator",
+    name: "Anime & Cartoon Generator",
+    slug: "anime-generator",
+    icon: "Image",
+    color: "#f43f5e",
+    count: 0,
+    description: "Create anime characters, stylized illustrations and cartoon portraits.",
+    popularTasks: ["Anime art", "Character sheets", "Cartoon avatars", "Manga panels"]
+  },
+  {
+    id: "face-swap",
+    name: "AI Face Swap",
+    slug: "face-swap",
+    icon: "ScanFace",
+    color: "#db2777",
+    count: 0,
+    description: "Face replacement and portrait styling for photos and creative media.",
+    popularTasks: ["Portrait swaps", "Creative mockups", "Studio headshots", "Photo retouching"]
+  },
+  {
+    id: "text-to-speech",
+    name: "Text to Speech & Voice",
+    slug: "text-to-speech",
+    icon: "Mic2",
+    color: "#f97316",
+    count: 0,
+    description: "Natural voice synthesis, narration, dubbing and voice cloning.",
+    popularTasks: ["Voiceovers", "Narration", "Voice cloning", "Multilingual speech"]
+  },
+  {
+    id: "video-editing",
+    name: "Video Editing",
+    slug: "video-editing",
+    icon: "Video",
+    color: "#e11d48",
+    count: 0,
+    description: "Automated cuts, captions, B-roll, background removal and timeline editing.",
+    popularTasks: ["Auto captions", "Silence removal", "Clip repurposing", "Color & audio"]
+  },
+  {
+    id: "personalized-videos",
+    name: "Personalized Videos",
+    slug: "personalized-videos",
+    icon: "Video",
+    color: "#be123c",
+    count: 0,
+    description: "Scale custom outreach and onboarding videos with AI avatars.",
+    popularTasks: ["Sales outreach", "Custom onboarding", "Avatar videos", "Dynamic variables"]
+  },
+  {
+    id: "video-enhancer",
+    name: "Video Enhancer",
+    slug: "video-enhancer",
+    icon: "Video",
+    color: "#fb7185",
+    count: 0,
+    description: "Upscale resolution, sharpen footage, stabilize and restore video quality.",
+    popularTasks: ["4K upscaling", "Noise reduction", "Frame interpolation", "Restoration"]
+  },
+  {
+    id: "real-estate",
+    name: "Real Estate",
+    slug: "real-estate",
+    icon: "Compass",
+    color: "#0d9488",
+    count: 0,
+    description: "Property descriptions, virtual staging, valuation and lead follow-up.",
+    popularTasks: ["Virtual staging", "Listing copy", "Floor plans", "Lead qualification"]
+  },
+  {
+    id: "sales-tools",
+    name: "Sales & CRM",
+    slug: "sales-tools",
+    icon: "TrendingUp",
+    color: "#16a34a",
+    count: 0,
+    description: "Lead enrichment, call coaching, pipeline automation and deal intelligence.",
+    popularTasks: ["Lead scoring", "Call summaries", "CRM updates", "Sales playbooks"]
+  },
+  {
+    id: "startup-tools",
+    name: "Startup Tools",
+    slug: "startup-tools",
+    icon: "Sparkles",
+    color: "#4f46e5",
+    count: 0,
+    description: "Idea validation, pitch decks, MVP planning and founder operations.",
+    popularTasks: ["Idea validation", "Pitch decks", "Business plans", "Market sizing"]
+  },
+  {
+    id: "resume-career",
+    name: "Resume & Career",
+    slug: "resume-career",
+    icon: "UsersRound",
+    color: "#2563eb",
+    count: 0,
+    description: "Resume builders, cover letters, interview prep and job-search assistants.",
+    popularTasks: ["ATS resumes", "Cover letters", "Mock interviews", "LinkedIn optimization"]
+  },
+  {
+    id: "fashion",
+    name: "Fashion & Virtual Try-On",
+    slug: "fashion",
+    icon: "ShoppingBag",
+    color: "#ec4899",
+    count: 0,
+    description: "Outfit styling, virtual try-on and apparel design generation.",
+    popularTasks: ["Virtual try-on", "Outfit ideas", "Apparel mockups", "Lookbooks"]
+  },
+  {
+    id: "travel",
+    name: "Travel & Trip Planning",
+    slug: "travel",
+    icon: "Compass",
+    color: "#0ea5e9",
+    count: 0,
+    description: "Custom itineraries, flight/hotel discovery and local travel guides.",
+    popularTasks: ["Trip itineraries", "Destination guides", "Budget planning", "Packing lists"]
+  },
+  {
+    id: "fitness-nutrition",
+    name: "Fitness & Meal Planning",
+    slug: "fitness-nutrition",
+    icon: "HeartPulse",
+    color: "#10b981",
+    count: 0,
+    description: "Workout routines, nutrition tracking and personalized meal plans.",
+    popularTasks: ["Workout plans", "Meal prep", "Calorie tracking", "Habit coaching"]
+  },
+  {
+    id: "gift-ideas",
+    name: "Gift Ideas",
+    slug: "gift-ideas",
+    icon: "Heart",
+    color: "#f43f5e",
+    count: 0,
+    description: "Personalized gift recommendations for occasions and interests.",
+    popularTasks: ["Birthday gifts", "Custom recommendations", "Occasion ideas", "Wishlists"]
+  },
+  {
+    id: "life-assistant",
+    name: "Life & Personal Assistant",
+    slug: "life-assistant",
+    icon: "MessageSquare",
+    color: "#8b5cf6",
+    count: 0,
+    description: "Daily scheduling, habit tracking, reminders and personal organization.",
+    popularTasks: ["Daily planning", "Reminders", "Personal notes", "Goal tracking"]
+  },
+  {
+    id: "fun-gaming",
+    name: "Fun & Entertainment",
+    slug: "fun-gaming",
+    icon: "Gamepad2",
+    color: "#f59e0b",
+    count: 0,
+    description: "Interactive stories, quizzes, memes and casual creative AI tools.",
+    popularTasks: ["Interactive games", "Meme makers", "Trivia & quizzes", "Creative fun"]
+  },
+  {
+    id: "resources-directories",
+    name: "AI Resources & Communities",
+    slug: "resources-directories",
+    icon: "Layers",
+    color: "#64748b",
+    count: 0,
+    description: "Curated AI datasets, open-source hubs, newsletters and learning resources.",
+    popularTasks: ["Datasets", "Open-source models", "AI newsletters", "Tutorials"]
   }
 ];
 
