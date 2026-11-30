@@ -5235,3 +5235,97 @@ footer [style*="linear-gradient"] { background:var(--bg-elevated) !important; }
   .blog-minimal-left { position: static; }
   .blog-minimal-right { grid-template-columns: 1fr; }
 }
+
+
+/* Minimal AI Finder Matchmaker panel */
+.finder-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--accent-primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+.finder-panel {
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 2.5rem;
+  border: 1px solid var(--border-medium);
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+.finder-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.5rem;
+}
+.finder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.finder-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.finder-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.finder-pill {
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border-medium);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.finder-pill:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+.finder-pill.is-active {
+  border-color: var(--accent-primary);
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--accent-primary);
+}
+.finder-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+.finder-count {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+.finder-count strong {
+  color: var(--text-primary);
+}
+.finder-results-header {
+  margin-bottom: 1.25rem;
+}
+.finder-results-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 750;
+  color: var(--text-primary);
+}
+@media (max-width: 900px) {
+  .finder-grid { grid-template-columns: 1fr; gap: 1.15rem; }
+}
