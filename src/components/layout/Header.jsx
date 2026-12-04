@@ -155,10 +155,10 @@ export default function Header() {
   return (
     <header className={`premium-site-header header-variant-a${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container premium-header-inner">
-        <Link to="/" className="premium-brand" aria-label="AI Directory home" onClick={closeMenu}>
+        <Link to="/" className="premium-brand" aria-label="Online AI Tools Directory home" onClick={closeMenu}>
           <span className="premium-brand-mark"><Sparkles size={20} /></span>
           <span className="premium-brand-copy">
-            <strong>AI<span>Directory</span></strong>
+            <strong>Online AI <span>Tools Directory</span></strong>
             <small>Independent AI reviews</small>
           </span>
         </Link>

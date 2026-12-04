@@ -468,7 +468,7 @@ export default function HomePage() {
         <div className="container home-about-directory">
           <div className="home-about-heading">
             <span className="directory-eyebrow">About the directory</span>
-            <h2>What is AI Directory?</h2>
+            <h2>What is Online AI Tools Directory?</h2>
             <p className="home-about-kicker">A practical way for professionals and businesses to compare AI software.</p>
             <div className="home-about-highlights">
               <div><ShieldCheck size={20} /><span><strong>Independent by design</strong><small>Paid promotion never changes organic results.</small></span></div>
@@ -477,7 +477,7 @@ export default function HomePage() {
           </div>
           <div className="home-about-copy">
             <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
-            <p>AI Directory is an independent discovery and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
+            <p>Online AI Tools Directory is an independent discovery and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
             <p>Listings are grouped by task, category, role and pricing model. Product details may come from official sources or founder submissions; hands-on editorial conclusions are published separately and only when supported by direct testing.</p>
             <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
             <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>

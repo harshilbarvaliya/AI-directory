@@ -7,7 +7,7 @@ const sections = [
     id: 'what-are-cookies',
     title: '1. What Cookies & Storage We Use',
     paragraphs: [
-      'AI Directory uses minimal browser storage and cookies to keep the site fast, functional, and tailored to your display preferences.'
+      'Online AI Tools Directory uses minimal browser storage and cookies to keep the site fast, functional, and tailored to your display preferences.'
     ]
   },
   {
@@ -41,7 +41,7 @@ export default function CookiesPage() {
       icon={Cookie}
       kicker="Compliance & Privacy"
       title="Cookie Policy"
-      subtitle="How AI Directory uses essential storage, preferences, and lightweight analytics cookies."
+      subtitle="How Online AI Tools Directory uses essential storage, preferences, and lightweight analytics cookies."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

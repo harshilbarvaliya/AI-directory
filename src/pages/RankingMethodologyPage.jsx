@@ -47,7 +47,7 @@ export default function RankingMethodologyPage() {
       icon={ShieldCheck}
       kicker="Editorial Trust"
       title="How Rankings Work"
-      subtitle="A transparent breakdown of the signals, verification checks, and editorial firewall behind AI Directory rankings."
+      subtitle="A transparent breakdown of the signals, verification checks, and editorial firewall behind Online AI Tools Directory rankings."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

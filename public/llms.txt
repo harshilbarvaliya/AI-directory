@@ -1,6 +1,6 @@
-# AI Directory
+# Online AI Tools Directory
 
-> AI Directory is a discovery and comparison website for finding AI tools by category, workflow, pricing, features, and intended use case.
+> Online AI Tools Directory is a discovery and comparison website for finding AI tools by category, workflow, pricing, features, and intended use case.
 
 Canonical site: https://harshilbarvaliya.github.io/AI-directory/
 Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml

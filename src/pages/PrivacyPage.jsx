@@ -7,7 +7,7 @@ const sections = [
     id: 'data-collected',
     title: '1. Information We Collect',
     paragraphs: [
-      'We collect only the information needed to operate AI Directory, respond to inquiries, and manage tool submissions.'
+      'We collect only the information needed to operate Online AI Tools Directory, respond to inquiries, and manage tool submissions.'
     ],
     bullets: [
       { label: 'Account & submission details', text: 'Name, email address, product details, and URLs submitted through signup, contact, or listing forms.' },
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
       icon={Lock}
       kicker="Privacy & Security"
       title="Privacy Policy"
-      subtitle="How AI Directory collects, uses, and protects your account, submission, and browsing data."
+      subtitle="How Online AI Tools Directory collects, uses, and protects your account, submission, and browsing data."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

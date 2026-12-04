@@ -9,7 +9,7 @@ export default function AboutPage() {
           <Sparkles size={14} />
           Our Mission
         </div>
-        <h1 className="page-hero-title">About AI Directory</h1>
+        <h1 className="page-hero-title">About Online AI Tools Directory</h1>
         <p className="page-hero-desc">
           Building the most trusted discovery, comparison, and decision engine for modern artificial intelligence software.
         </p>
@@ -19,10 +19,10 @@ export default function AboutPage() {
         <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Target size={20} style={{ color: 'var(--accent-primary)' }} />
-            Why We Built AI Directory
+            Why We Built Online AI Tools Directory
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', lineHeight: '1.6' }}>
-            With thousands of generative AI apps and agentic tools launching every month, finding genuine software that delivers measurable value has become noisy and frustrating. AI Directory cut through marketing hype by testing tools against real benchmarks, clarifying pricing models, and establishing transparent editorial reviews.
+            With thousands of generative AI apps and agentic tools launching every month, finding genuine software that delivers measurable value has become noisy and frustrating. Online AI Tools Directory cuts through marketing hype by testing tools against real benchmarks, clarifying pricing models, and establishing transparent editorial reviews.
           </p>
         </div>
 

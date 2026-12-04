@@ -55,7 +55,7 @@ const sectionGroups = {
   },
   trust: {
     eyebrow: 'Trust and transparency',
-    title: 'See how AI Directory stays useful and independent',
+    title: 'See how Online AI Tools Directory stays useful and independent',
     description: 'Our ranking, review and sponsorship policies explain what influences a listing—and what never does.',
     links: [
       { title: 'Ranking methodology', description: 'Understand how organic directory order is determined.', to: '/ranking-methodology', icon: ListChecks },

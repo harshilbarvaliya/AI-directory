@@ -40,7 +40,7 @@ export default function BlogPage() {
       <section className="blog-hero" aria-labelledby="blog-title">
         <div className="container blog-hero-shell">
           <div className="blog-hero-copy">
-            <span className="blog-eyebrow"><BookOpen size={15} /> AI Directory editorial</span>
+            <span className="blog-eyebrow"><BookOpen size={15} /> Online AI Tools Directory editorial</span>
             <h1 id="blog-title">Practical AI guidance for <span>better software choices.</span></h1>
             <p>Independent buying guides, clear comparisons and useful workflows for people choosing AI software in the UK, US and beyond.</p>
 

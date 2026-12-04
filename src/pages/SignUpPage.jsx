@@ -26,7 +26,7 @@ export default function SignUpPage() {
             <Sparkles size={22} />
           </div>
           <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>Create Your Account</h1>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Join AI Directory to save tools, track stacks, or list products.</p>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Join Online AI Tools Directory to save tools, track stacks, or list products.</p>
         </div>
 
         {/* Role Selector */}

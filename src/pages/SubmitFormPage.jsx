@@ -142,7 +142,7 @@ export default function SubmitFormPage() {
           Submit Your AI Product
         </h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>
-          Complete the 8-step product profile to be indexed in the AI Directory.
+          Complete the 8-step product profile to be indexed in the Online AI Tools Directory.
         </p>
       </div>
 

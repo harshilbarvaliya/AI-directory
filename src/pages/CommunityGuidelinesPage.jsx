@@ -44,7 +44,7 @@ export default function CommunityGuidelinesPage() {
       icon={Users}
       kicker="Authentic Feedback"
       title="Community & Review Guidelines"
-      subtitle="Standards for submitting honest reviews, founder updates, and constructive feedback on AI Directory."
+      subtitle="Standards for submitting honest reviews, founder updates, and constructive feedback on Online AI Tools Directory."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

@@ -51,7 +51,7 @@ export default function StructuredData() {
 
     async function updateSchema() {
       const graph = [];
-      let currentName = pathname.split('/').filter(Boolean).pop()?.replaceAll('-', ' ') || 'AI Directory';
+      let currentName = pathname.split('/').filter(Boolean).pop()?.replaceAll('-', ' ') || 'Online AI Tools Directory';
 
       if (pathname === '/industries' || pathname.startsWith('/industries/')) {
         const { industriesMeta } = await import('../../data/industriesData');
@@ -77,8 +77,8 @@ export default function StructuredData() {
         const { tools, categories, comparisons } = await import('../../data/mockData');
         if (pathname === '/') {
           graph.push(
-            { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'AI Directory', url: absolute('/'), description: 'An independent directory for professionals and businesses discovering and comparing AI software.' },
-            { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'AI Directory', url: absolute('/'), publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'en' },
+            { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'Online AI Tools Directory', url: absolute('/'), description: 'An independent directory for professionals and businesses discovering and comparing AI software.' },
+            { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'Online AI Tools Directory', url: absolute('/'), publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'en' },
             {
               '@type': 'ItemList',
               name: 'Featured AI tools',
@@ -93,7 +93,7 @@ export default function StructuredData() {
               mainEntity: homeFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } }))
             }
           );
-          currentName = 'AI Directory';
+          currentName = 'Online AI Tools Directory';
         } else if (pathname === '/categories') {
           graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
           currentName = 'AI Tool Categories';

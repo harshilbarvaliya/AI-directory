@@ -33,7 +33,7 @@ export default function BlogVisual({ article, large = false }) {
       <span className="blog-visual-orb blog-visual-orb-one" />
       <span className="blog-visual-orb blog-visual-orb-two" />
       <div className="blog-visual-copy">
-        <span><Sparkles size={13} /> AI Directory guide</span>
+        <span><Sparkles size={13} /> Online AI Tools Directory guide</span>
         <strong>{article.title}</strong>
       </div>
       <div className="blog-visual-stage">

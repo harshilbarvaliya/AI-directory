@@ -7,7 +7,7 @@ const sections = [
     id: 'labeling',
     title: '1. Clear Labeling & Visual Separation',
     paragraphs: [
-      'Every promotional slot, featured listing, and sponsored placement on AI Directory is clearly labeled with a "Sponsored" or "Featured" badge. We never disguise paid advertising as organic editorial recommendations.',
+      'Every promotional slot, featured listing, and sponsored placement on Online AI Tools Directory is clearly labeled with a "Sponsored" or "Featured" badge. We never disguise paid advertising as organic editorial recommendations.',
       'Promotional cards are visually separated from organic search results, category rankings, and comparison tables so visitors can always distinguish paid visibility from editorial merit.'
     ]
   },
@@ -23,7 +23,7 @@ const sections = [
     id: 'affiliate-disclosure',
     title: '3. Affiliate Links & Referral Commissions',
     paragraphs: [
-      'Some outbound links to AI software providers may include affiliate referral parameters. If you subscribe or purchase a paid plan through one of those links, AI Directory may earn a commission at no extra cost to you.',
+      'Some outbound links to AI software providers may include affiliate referral parameters. If you subscribe or purchase a paid plan through one of those links, Online AI Tools Directory may earn a commission at no extra cost to you.',
       'Affiliate availability never determines whether a tool is listed, recommended, or prioritized in comparisons.'
     ]
   },
@@ -47,7 +47,7 @@ export default function SponsoredPolicyPage() {
       icon={Tag}
       kicker="Full Disclosure"
       title="Sponsored Content Policy"
-      subtitle="Clear rules on paid placements, affiliate commissions, and editorial independence across AI Directory."
+      subtitle="Clear rules on paid placements, affiliate commissions, and editorial independence across Online AI Tools Directory."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

@@ -7,14 +7,14 @@ const sections = [
     id: 'acceptance',
     title: '1. Acceptance of Terms',
     paragraphs: [
-      'By accessing or using AI Directory, you agree to be bound by these Terms of Service and all applicable laws. If you do not agree with any part of these terms, please discontinue use of the site.'
+      'By accessing or using Online AI Tools Directory, you agree to be bound by these Terms of Service and all applicable laws. If you do not agree with any part of these terms, please discontinue use of the site.'
     ]
   },
   {
     id: 'directory-information',
     title: '2. Informational Purpose & Third-Party Links',
     paragraphs: [
-      'AI Directory provides software overviews, comparisons, and links to third-party AI tools for informational purposes. Pricing, free-plan limits, and features are set by each software provider and may change at any time.',
+      'Online AI Tools Directory provides software overviews, comparisons, and links to third-party AI tools for informational purposes. Pricing, free-plan limits, and features are set by each software provider and may change at any time.',
       'Always confirm final subscription terms, commercial usage rights, and privacy policies directly on the provider’s official website.'
     ]
   },
@@ -45,7 +45,7 @@ export default function TermsPage() {
       icon={FileText}
       kicker="Legal"
       title="Terms of Service"
-      subtitle="The rules and responsibilities governing your use of AI Directory, tool submissions, and listed resources."
+      subtitle="The rules and responsibilities governing your use of Online AI Tools Directory, tool submissions, and listed resources."
       updatedAt="Last updated: November 2026"
       sections={sections}
     />

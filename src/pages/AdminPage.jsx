@@ -33,7 +33,7 @@ export default function AdminPage() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link to="/" className="admin-brand"><span>AI</span>Directory <small>Admin</small></Link>
+        <Link to="/" className="admin-brand"><span>Online AI</span> Tools Directory <small>Admin</small></Link>
         <nav aria-label="Admin navigation">
           {navItems.map(([label, Icon]) => (
             <button

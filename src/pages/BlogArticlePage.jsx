@@ -128,7 +128,7 @@ export default function BlogArticlePage() {
               </p>
               <div className="blog-callout">
                 <strong>Editorial reminder</strong>
-                <p>AI Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.</p>
+                <p>Online AI Tools Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.</p>
               </div>
             </section>
 
@@ -153,7 +153,7 @@ export default function BlogArticlePage() {
               </div>
               <div>
                 <strong>{article.author}</strong>
-                <p>Independent AI Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.</p>
+                <p>Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.</p>
               </div>
             </section>
           </div>
