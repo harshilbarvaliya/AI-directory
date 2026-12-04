@@ -48,7 +48,7 @@ export default function PricingCard({ plan }) {
 
       {/* Price */}
       <div style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'baseline', gap: '0.375rem' }}>
-        <span style={{ fontSize: '2.25rem', fontWeight: '800', fontFamily: 'Outfit, Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+        <span style={{ fontSize: '2.25rem', fontWeight: '800', fontFamily: 'Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
           {plan.price}
         </span>
         <span style={{ fontSize: '0.84375rem', color: 'var(--text-muted)' }}>
