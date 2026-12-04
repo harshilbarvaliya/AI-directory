@@ -85,6 +85,7 @@
 }
 
 html {
+  font-size: 17px;
   scroll-behavior: smooth;
   color-scheme: dark;
 }
@@ -5755,8 +5756,14 @@ main .page-hero-title {
   letter-spacing: -0.02em;
 }
 .directory-home .home-hero h1 {
-  font-size: clamp(2.5rem, 4.8vw, 4.1rem) !important;
+  font-size: clamp(40px, 4.8vw, 65.6px) !important;
   line-height: 1.12 !important;
+}
+.directory-home .home-hero p {
+  font-size: clamp(16px, 2vw, 19.2px);
+}
+.directory-home .home-hero .btn-lg {
+  font-size: 16px;
 }
 .directory-home .home-category-explorer-head h2,
 .directory-home .directory-section-head h2,
