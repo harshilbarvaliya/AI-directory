@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://harshilbarvaliya.github.io/AI-directory';
+const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 
 const staticSeo = {
   '/': ['Find and Compare AI Tools for Work | Online AI Tools Directory', 'Compare AI software for coding, writing, marketing, design, research and business. Explore features, pricing, free plans and practical limitations.'],
@@ -98,19 +98,10 @@ export default function Seo() {
       seo ||= ['Online AI Tools Directory', 'Discover and compare AI tools by task, category, features and pricing.'];
       const [title, description] = seo;
       const canonicalUrl = `${SITE}${pathname === '/' ? '/' : pathname}`;
-      const isNoIndex =
-        pathname.startsWith('/admin') ||
-        pathname.startsWith('/login') ||
-        pathname.startsWith('/signup') ||
-        pathname.startsWith('/forgot-password') ||
-        pathname.startsWith('/reset-password') ||
-        pathname.startsWith('/submit/new') ||
-        pathname.startsWith('/submit/success') ||
-        pathname === '/search' ||
-        pathname === '/404';
+      // Site-wide noindex, nofollow while domain/launch setup is in progress
       document.title = title;
       setMeta('meta[name="description"]', 'name', 'description').content = description;
-      setMeta('meta[name="robots"]', 'name', 'robots').content = isNoIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+      setMeta('meta[name="robots"]', 'name', 'robots').content = 'noindex, nofollow';
       setMeta('meta[property="og:title"]', 'property', 'og:title').content = title;
       setMeta('meta[property="og:description"]', 'property', 'og:description').content = description;
       setMeta('meta[property="og:type"]', 'property', 'og:type').content = 'website';

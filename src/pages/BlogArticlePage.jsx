@@ -31,7 +31,7 @@ export default function BlogArticlePage() {
 
   const handleCopyLink = () => {
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href).catch(() => {});
+      navigator.clipboard.writeText(window.location.href).catch(() => { });
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);

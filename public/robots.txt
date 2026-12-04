@@ -11,4 +11,4 @@ Disallow: /submit/new
 Disallow: /submit/success
 Disallow: /search
 
-Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml
+Sitemap: https://onlineaitoolsdirectory.com/sitemap.xml

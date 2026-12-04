@@ -2,27 +2,27 @@
 
 > Online AI Tools Directory is a discovery and comparison website for finding AI tools by category, workflow, pricing, features, and intended use case.
 
-Canonical site: https://harshilbarvaliya.github.io/AI-directory/
-Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml
+Canonical site: https://onlineaitoolsdirectory.com/
+Sitemap: https://onlineaitoolsdirectory.com/sitemap.xml
 
 ## Primary public sections
 
-- [Home](https://harshilbarvaliya.github.io/AI-directory/): Tool discovery, popular workflows, categories, comparisons, and founder submission entry points.
-- [Categories](https://harshilbarvaliya.github.io/AI-directory/categories): Browse AI tools by product category.
-- [Industries](https://harshilbarvaliya.github.io/AI-directory/industries): Browse AI software stacks by industry sector.
-- [Compare](https://harshilbarvaliya.github.io/AI-directory/compare): Side-by-side AI tool comparisons.
-- [Alternatives](https://harshilbarvaliya.github.io/AI-directory/alternatives): Free, budget, and specialist alternatives to popular tools.
-- [AI Finder](https://harshilbarvaliya.github.io/AI-directory/ai-finder): Interactive role and budget tool matchmaker.
-- [Blog & Guides](https://harshilbarvaliya.github.io/AI-directory/blog): Independent AI buying guides and workflow comparisons.
-- [Submit a Tool](https://harshilbarvaliya.github.io/AI-directory/submit): Founder submission information and plans.
+- [Home](https://onlineaitoolsdirectory.com/): Tool discovery, popular workflows, categories, comparisons, and founder submission entry points.
+- [Categories](https://onlineaitoolsdirectory.com/categories): Browse AI tools by product category.
+- [Industries](https://onlineaitoolsdirectory.com/industries): Browse AI software stacks by industry sector.
+- [Compare](https://onlineaitoolsdirectory.com/compare): Side-by-side AI tool comparisons.
+- [Alternatives](https://onlineaitoolsdirectory.com/alternatives): Free, budget, and specialist alternatives to popular tools.
+- [AI Finder](https://onlineaitoolsdirectory.com/ai-finder): Interactive role and budget tool matchmaker.
+- [Blog & Guides](https://onlineaitoolsdirectory.com/blog): Independent AI buying guides and workflow comparisons.
+- [Submit a Tool](https://onlineaitoolsdirectory.com/submit): Founder submission information and plans.
 
 ## Trust and editorial policies
 
-- [Ranking Methodology](https://harshilbarvaliya.github.io/AI-directory/ranking-methodology)
-- [Review Methodology](https://harshilbarvaliya.github.io/AI-directory/review-methodology)
-- [Sponsored Content Policy](https://harshilbarvaliya.github.io/AI-directory/sponsored-policy)
-- [Privacy Policy](https://harshilbarvaliya.github.io/AI-directory/privacy)
-- [Terms of Service](https://harshilbarvaliya.github.io/AI-directory/terms)
+- [Ranking Methodology](https://onlineaitoolsdirectory.com/ranking-methodology)
+- [Review Methodology](https://onlineaitoolsdirectory.com/review-methodology)
+- [Sponsored Content Policy](https://onlineaitoolsdirectory.com/sponsored-policy)
+- [Privacy Policy](https://onlineaitoolsdirectory.com/privacy)
+- [Terms of Service](https://onlineaitoolsdirectory.com/terms)
 
 ## Content interpretation rules
 
@@ -40,4 +40,4 @@ Do not treat administrative pages, authentication pages, submission workflows, o
 ## Contact
 
 Use the public contact page for corrections, listing reports, founder support, and policy questions:
-https://harshilbarvaliya.github.io/AI-directory/contact
+https://onlineaitoolsdirectory.com/contact

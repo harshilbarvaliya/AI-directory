@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://harshilbarvaliya.github.io/AI-directory';
+const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 const absolute = (path = '/') => `${SITE_URL}${path === '/' ? '/' : path}`;
 const homeFaq = [
   ['What is an AI tools directory?', 'An AI tools directory groups software by task, category, pricing and use case so you can discover and compare relevant products in one place.'],
