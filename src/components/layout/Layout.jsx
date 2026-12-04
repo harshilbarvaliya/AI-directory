@@ -9,7 +9,7 @@ import { useLocation } from 'react-router-dom';
 import { getFooterCta } from '../../data/footerCta';
 
 export default function Layout({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
   const showGlobalBreadcrumb = !hasCustomBreadcrumb(pathname);
   const footerCta = getFooterCta(pathname);
@@ -20,6 +20,17 @@ export default function Layout({ children }) {
   }));
   const bandCount = effectMode.compact ? 2 : 4;
   const bubblesPerBand = effectMode.compact ? 3 : 6;
+
+  React.useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, hash]);
 
   React.useEffect(() => {
     const compactQuery = window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)');
