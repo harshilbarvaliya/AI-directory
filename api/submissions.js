@@ -1,0 +1,72 @@
+import { ensureSchema, getSql } from './_lib/db.js';
+import { getSessionUser } from './_lib/auth.js';
+import { readBody, sendJson } from './_lib/http.js';
+
+export default async function handler(req, res) {
+  try {
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    if (req.method === 'GET') {
+      const user = await getSessionUser(req);
+      if (!user || user.role !== 'admin') {
+        return sendJson(res, 403, { error: 'Admin access required.' });
+      }
+      const rows = await sql`
+        SELECT id, tool_name, website_url, primary_category, pricing_model, starting_price,
+               founder_name, founder_email, selected_plan, status, created_at
+        FROM submissions
+        ORDER BY created_at DESC
+        LIMIT 100
+      `;
+      return sendJson(res, 200, { submissions: rows });
+    }
+
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      const toolName = String(body.toolName || '').trim();
+      const websiteUrl = String(body.websiteUrl || '').trim();
+      const tagline = String(body.tagline || '').trim();
+      const logoUrl = String(body.logoUrl || '').trim();
+      const primaryCategory = String(body.primaryCategory || '').trim();
+      const tasks = Array.isArray(body.tasks) ? body.tasks : [];
+      const shortDesc = String(body.shortDesc || '').trim();
+      const keyFeatures = String(body.keyFeatures || '').trim();
+      const bestFor = String(body.bestFor || '').trim();
+      const notIdealFor = String(body.notIdealFor || '').trim();
+      const pricingModel = String(body.pricingModel || 'Freemium').trim();
+      const startingPrice = String(body.startingPrice || '').trim();
+      const freeTrial = Boolean(body.freeTrial);
+      const screenshotUrl = String(body.screenshotUrl || '').trim();
+      const videoUrl = String(body.videoUrl || '').trim();
+      const founderName = String(body.founderName || '').trim();
+      const founderEmail = String(body.founderEmail || '').trim().toLowerCase();
+      const selectedPlan = String(body.selectedPlan || 'free-listing').trim();
+
+      if (!toolName || !websiteUrl || !tagline || !logoUrl || !shortDesc || !keyFeatures || !bestFor || !startingPrice || !screenshotUrl || !founderName || !founderEmail) {
+        return sendJson(res, 400, { error: 'Missing required submission fields.' });
+      }
+
+      const inserted = await sql`
+        INSERT INTO submissions (
+          tool_name, website_url, tagline, logo_url, primary_category, tasks,
+          short_desc, key_features, best_for, not_ideal_for, pricing_model,
+          starting_price, free_trial, screenshot_url, video_url,
+          founder_name, founder_email, selected_plan
+        )
+        VALUES (
+          ${toolName}, ${websiteUrl}, ${tagline}, ${logoUrl}, ${primaryCategory}, ${JSON.stringify(tasks)}::jsonb,
+          ${shortDesc}, ${keyFeatures}, ${bestFor}, ${notIdealFor}, ${pricingModel},
+          ${startingPrice}, ${freeTrial}, ${screenshotUrl}, ${videoUrl},
+          ${founderName}, ${founderEmail}, ${selectedPlan}
+        )
+        RETURNING id, tool_name, status, created_at
+      `;
+      return sendJson(res, 201, { submission: inserted[0] });
+    }
+
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || 'Submission request failed.' });
+  }
+}

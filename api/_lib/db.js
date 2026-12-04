@@ -1,0 +1,72 @@
+import { neon } from '@neondatabase/serverless';
+
+let schemaInitialized = false;
+
+export function getSql() {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error('DATABASE_URL environment variable is not configured.');
+  }
+  return neon(url);
+}
+
+export async function ensureSchema(sql) {
+  if (schemaInitialized) return;
+  await sql`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'user',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS submissions (
+      id SERIAL PRIMARY KEY,
+      tool_name TEXT NOT NULL,
+      website_url TEXT NOT NULL,
+      tagline TEXT NOT NULL,
+      logo_url TEXT NOT NULL,
+      primary_category TEXT NOT NULL,
+      tasks JSONB NOT NULL DEFAULT '[]'::jsonb,
+      short_desc TEXT NOT NULL,
+      key_features TEXT NOT NULL,
+      best_for TEXT NOT NULL,
+      not_ideal_for TEXT DEFAULT '',
+      pricing_model TEXT NOT NULL,
+      starting_price TEXT NOT NULL,
+      free_trial BOOLEAN NOT NULL DEFAULT TRUE,
+      screenshot_url TEXT NOT NULL,
+      video_url TEXT DEFAULT '',
+      founder_name TEXT NOT NULL,
+      founder_email TEXT NOT NULL,
+      selected_plan TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Pending review',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS tool_flags (
+      tool_id TEXT PRIMARY KEY,
+      published BOOLEAN NOT NULL DEFAULT TRUE,
+      verified BOOLEAN NOT NULL DEFAULT FALSE,
+      sponsored BOOLEAN NOT NULL DEFAULT FALSE,
+      featured BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS contact_messages (
+      id SERIAL PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      message TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'New',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  schemaInitialized = true;
+}

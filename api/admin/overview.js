@@ -1,0 +1,54 @@
+import { ensureSchema, getSql } from '../_lib/db.js';
+import { getSessionUser } from '../_lib/auth.js';
+import { sendJson } from '../_lib/http.js';
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const user = await getSessionUser(req);
+    if (!user || user.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Admin access required.' });
+    }
+
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    const [submissions, users, toolFlags, messages] = await Promise.all([
+      sql`
+        SELECT id, tool_name, website_url, primary_category, founder_name, founder_email,
+               selected_plan, status, created_at
+        FROM submissions
+        ORDER BY created_at DESC
+        LIMIT 100
+      `,
+      sql`
+        SELECT id, name, email, role, created_at
+        FROM users
+        ORDER BY created_at DESC
+        LIMIT 100
+      `,
+      sql`
+        SELECT tool_id, published, verified, sponsored, featured, updated_at
+        FROM tool_flags
+      `,
+      sql`
+        SELECT id, name, email, subject, message, status, created_at
+        FROM contact_messages
+        ORDER BY created_at DESC
+        LIMIT 100
+      `
+    ]);
+
+    return sendJson(res, 200, {
+      submissions,
+      users,
+      toolFlags,
+      messages
+    });
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || 'Failed to load admin overview.' });
+  }
+}

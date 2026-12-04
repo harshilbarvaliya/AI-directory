@@ -1,22 +1,36 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Lock, Mail, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
+import { apiFetch, setLocalSession } from '../utils/api';
 
 export default function LoginPage() {
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
-  const signIn = (event) => {
+
+  const signIn = async (event) => {
     event.preventDefault();
+    setError('');
+    setSubmitting(true);
     const data = new FormData(event.currentTarget);
-    const account = JSON.parse(localStorage.getItem('ai-directory-account') || 'null');
-    if (!account || account.email !== data.get('email').toLowerCase() || account.password !== data.get('password')) {
-      setError('Email or password is incorrect. Create an account first if you are new.');
-      return;
+    const email = String(data.get('email') || '').trim().toLowerCase();
+    const password = String(data.get('password') || '');
+
+    try {
+      const result = await apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      setLocalSession(result.user);
+      navigate(result.user?.role === 'admin' ? '/admin' : '/categories');
+    } catch (err) {
+      setError(err.message || 'Email or password is incorrect.');
+    } finally {
+      setSubmitting(false);
     }
-    localStorage.setItem('ai-directory-session', JSON.stringify({ name: account.name, email: account.email, role: account.role }));
-    navigate('/categories');
   };
+
   return (
     <div className="page-wrapper container" style={{ maxWidth: '440px', paddingTop: '3.5rem' }}>
       <div className="glass-card" style={{ padding: '2.5rem', borderRadius: '24px', border: '1px solid var(--border-subtle)' }}>
@@ -42,8 +56,8 @@ export default function LoginPage() {
             <input name="password" type="password" required placeholder="••••••••" style={inputStyle} />
           </div>
 
-          <Button type="submit" variant="primary" size="lg" style={{ width: '100%', marginTop: '0.5rem' }}>
-            Sign In
+          <Button type="submit" variant="primary" size="lg" disabled={submitting} style={{ width: '100%', marginTop: '0.5rem' }}>
+            {submitting ? 'Signing In...' : 'Sign In'}
           </Button>
         </form>
 

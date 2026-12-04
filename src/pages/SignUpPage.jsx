@@ -1,21 +1,37 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
+import { apiFetch, setLocalSession } from '../utils/api';
 
 export default function SignUpPage() {
   const [role, setRole] = useState('user');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
-  const createAccount = (event) => {
+
+  const createAccount = async (event) => {
     event.preventDefault();
+    setError('');
     const data = new FormData(event.currentTarget);
-    const password = data.get('password');
+    const name = String(data.get('name') || '').trim();
+    const email = String(data.get('email') || '').trim().toLowerCase();
+    const password = String(data.get('password') || '');
     if (password.length < 6) return setError('Password must contain at least 6 characters.');
-    const account = { name: data.get('name'), email: data.get('email').toLowerCase(), password, role };
-    localStorage.setItem('ai-directory-account', JSON.stringify(account));
-    localStorage.setItem('ai-directory-session', JSON.stringify({ name: account.name, email: account.email, role }));
-    navigate('/categories');
+
+    setSubmitting(true);
+    try {
+      const result = await apiFetch('/api/auth/signup', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, password, role })
+      });
+      setLocalSession(result.user);
+      navigate('/categories');
+    } catch (err) {
+      setError(err.message || 'Unable to create account.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -80,8 +96,8 @@ export default function SignUpPage() {
             <input name="password" type="password" minLength={6} required placeholder="••••••••" style={inputStyle} />
           </div>
 
-          <Button type="submit" variant="primary" size="lg" style={{ width: '100%', marginTop: '0.5rem' }}>
-            Create Free Account
+          <Button type="submit" variant="primary" size="lg" disabled={submitting} style={{ width: '100%', marginTop: '0.5rem' }}>
+            {submitting ? 'Creating Account...' : 'Create Free Account'}
           </Button>
         </form>
 

@@ -11,9 +11,35 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import Button from '../components/common/Button';
+import { apiFetch } from '../utils/api';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    const data = new FormData(e.currentTarget);
+    try {
+      await apiFetch('/api/contact', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: String(data.get('name') || '').trim(),
+          email: String(data.get('email') || '').trim(),
+          subject: String(data.get('subject') || 'General Inquiry'),
+          message: String(data.get('message') || '').trim()
+        })
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message || 'Unable to send message right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="page-wrapper container">
@@ -73,28 +99,23 @@ export default function ContactPage() {
               </button>
             </div>
           ) : (
-            <form
-              className="contact-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setSubmitted(true);
-              }}
-            >
+            <form className="contact-form" onSubmit={handleSubmit}>
+              {error && <p role="alert" style={{ color: '#e11d48', fontSize: '0.875rem', margin: 0 }}>{error}</p>}
               <div className="contact-form-row">
                 <label className="contact-field">
                   <span>Your Name</span>
-                  <input type="text" required placeholder="Jane Doe" />
+                  <input name="name" type="text" required placeholder="Jane Doe" />
                 </label>
                 <label className="contact-field">
                   <span>Email Address</span>
-                  <input type="email" required placeholder="jane@company.com" />
+                  <input name="email" type="email" required placeholder="jane@company.com" />
                 </label>
               </div>
 
               <label className="contact-field">
                 <span>Subject / Department</span>
                 <div className="contact-select-wrap">
-                  <select defaultValue="General Inquiry">
+                  <select name="subject" defaultValue="General Inquiry">
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Founder / Submission Support">Founder / Submission Support</option>
                     <option value="Advertising / Sponsorship">Advertising / Sponsorship</option>
@@ -106,11 +127,11 @@ export default function ContactPage() {
 
               <label className="contact-field">
                 <span>Message</span>
-                <textarea rows={5} required placeholder="How can our editorial team help you?" />
+                <textarea name="message" rows={5} required placeholder="How can our editorial team help you?" />
               </label>
 
-              <Button type="submit" variant="primary" size="lg" icon={Send} iconPosition="right" style={{ width: '100%' }}>
-                Send Message
+              <Button type="submit" variant="primary" size="lg" disabled={submitting} icon={Send} iconPosition="right" style={{ width: '100%' }}>
+                {submitting ? 'Sending...' : 'Send Message'}
               </Button>
             </form>
           )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { prefetchRoute } from '../../utils/prefetch';
+import { apiFetch, setLocalSession } from '../../utils/api';
 import {
   BookOpen,
   ChevronDown,
@@ -109,11 +110,27 @@ export default function Header() {
   useEffect(() => {
     const syncSession = () => setSession(readSession());
     window.addEventListener('storage', syncSession);
+    apiFetch('/api/auth/me')
+      .then((res) => {
+        if (res?.user) {
+          setLocalSession(res.user);
+          setSession(res.user);
+        } else {
+          setLocalSession(null);
+          setSession(null);
+        }
+      })
+      .catch(() => {});
     return () => window.removeEventListener('storage', syncSession);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('ai-directory-session');
+  const handleLogout = async () => {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Clear local session even if offline
+    }
+    setLocalSession(null);
     setSession(null);
     setMobileMenuOpen(false);
   };

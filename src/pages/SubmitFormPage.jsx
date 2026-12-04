@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import { categories, tasks, founderPricingPlans } from '../data/mockData';
+import { apiFetch } from '../utils/api';
 
 function isValidUrl(value) {
   try {
@@ -27,6 +28,7 @@ export default function SubmitFormPage() {
 
   const [step, setStep] = useState(1);
   const [stepError, setStepError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     toolName: '',
     websiteUrl: '',
@@ -117,7 +119,7 @@ export default function SubmitFormPage() {
     setStep(nextStep);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     for (let s = 1; s <= 8; s += 1) {
       const err = validateStep(s);
@@ -127,7 +129,19 @@ export default function SubmitFormPage() {
         return;
       }
     }
-    navigate('/submit/success');
+    setSubmitting(true);
+    setStepError('');
+    try {
+      await apiFetch('/api/submissions', {
+        method: 'POST',
+        body: JSON.stringify(formData)
+      });
+      navigate('/submit/success');
+    } catch (err) {
+      setStepError(err.message || 'Could not submit right now. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -587,9 +601,9 @@ export default function SubmitFormPage() {
               size="md"
               icon={Rocket}
               iconPosition="right"
-              disabled={!formData.consentTerms}
+              disabled={!formData.consentTerms || submitting}
             >
-              Submit Tool for Review
+              {submitting ? 'Submitting...' : 'Submit Tool for Review'}
             </Button>
           )}
         </div>
