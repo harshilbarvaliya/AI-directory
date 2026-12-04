@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { prefetchRoute } from '../../utils/prefetch';
 import {
   BookOpen,
   ChevronDown,
   Flame,
   GitCompare,
-  Layers,
-  LayoutGrid,
+  LogOut,
   Menu,
   Moon,
   Plus,
@@ -19,9 +19,16 @@ import {
   Tag,
   User,
   WandSparkles,
-  X,
-  Zap
+  X
 } from 'lucide-react';
+
+function readSession() {
+  try {
+    return JSON.parse(localStorage.getItem('ai-directory-session') || 'null');
+  } catch {
+    return null;
+  }
+}
 
 const discoverQuick = [
   { to: '/free-ai-tools', label: 'Free tools', icon: Tag },
@@ -40,6 +47,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  const [session, setSession] = useState(readSession);
   const scrollFrame = useRef(null);
   const scrolledRef = useRef(false);
   const navRef = useRef(null);
@@ -95,7 +103,20 @@ export default function Header() {
   useEffect(() => {
     setMobileMenuOpen(false);
     closeMenu();
+    setSession(readSession());
   }, [location.pathname]);
+
+  useEffect(() => {
+    const syncSession = () => setSession(readSession());
+    window.addEventListener('storage', syncSession);
+    return () => window.removeEventListener('storage', syncSession);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('ai-directory-session');
+    setSession(null);
+    setMobileMenuOpen(false);
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -143,7 +164,7 @@ export default function Header() {
         </Link>
 
         <nav className="premium-desktop-nav" ref={navRef} aria-label="Primary navigation">
-          <Link to="/categories" className={`premium-nav-link${location.pathname.startsWith('/categor') ? ' is-active' : ''}`}>Categories</Link>
+          <Link to="/categories" onMouseEnter={() => prefetchRoute('/categories')} onFocus={() => prefetchRoute('/categories')} className={`premium-nav-link${location.pathname.startsWith('/categor') ? ' is-active' : ''}`}>Categories</Link>
           <div
             className="premium-nav-group"
             onMouseEnter={() => handleMenuEnter('discover')}
@@ -155,7 +176,7 @@ export default function Header() {
               <div id="discover-menu" className="premium-nav-dropdown premium-discover-menu">
                 <div className="premium-menu-quick">
                   {discoverQuick.map(({ to, label, icon: Icon }) => (
-                    <Link to={to} key={to} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
+                    <Link to={to} key={to} onMouseEnter={() => prefetchRoute(to)} onFocus={() => prefetchRoute(to)} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
                   ))}
                 </div>
               </div>
@@ -173,29 +194,35 @@ export default function Header() {
               <div id="compare-menu" className="premium-nav-dropdown premium-compare-menu">
                 <div className="premium-menu-quick">
                   {compareLinks.map(({ to, label, icon: Icon }) => (
-                    <Link to={to} key={to} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
+                    <Link to={to} key={to} onMouseEnter={() => prefetchRoute(to)} onFocus={() => prefetchRoute(to)} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
                   ))}
-                  <Link to="/reviews" onClick={closeMenu}><BookOpen size={15} /><span>Expert reviews</span></Link>
+                  <Link to="/reviews" onMouseEnter={() => prefetchRoute('/reviews')} onFocus={() => prefetchRoute('/reviews')} onClick={closeMenu}><BookOpen size={15} /><span>Expert reviews</span></Link>
                 </div>
               </div>
             )}
           </div>
 
-          <Link to="/ai-finder" className={`premium-finder-link${location.pathname === '/ai-finder' ? ' is-active' : ''}`}>
+          <Link to="/ai-finder" onMouseEnter={() => prefetchRoute('/ai-finder')} onFocus={() => prefetchRoute('/ai-finder')} className={`premium-finder-link${location.pathname === '/ai-finder' ? ' is-active' : ''}`}>
             <WandSparkles size={15} /> AI Finder
           </Link>
-          <Link to="/blog" className={`premium-nav-link${location.pathname.startsWith('/blog') ? ' is-active' : ''}`}>Blog</Link>
+          <Link to="/blog" onMouseEnter={() => prefetchRoute('/blog')} onFocus={() => prefetchRoute('/blog')} className={`premium-nav-link${location.pathname.startsWith('/blog') ? ' is-active' : ''}`}>Blog</Link>
         </nav>
 
         <div className="premium-header-actions">
-          <Link to="/search" className="premium-search-link" aria-label="Search AI tools">
+          <Link to="/search" onMouseEnter={() => prefetchRoute('/search')} onFocus={() => prefetchRoute('/search')} className="premium-search-link" aria-label="Search AI tools">
             <Search size={17} /><span>Search</span>
           </Link>
           <button type="button" className="premium-theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Use ${theme === 'dark' ? 'light' : 'dark'} mode`}>
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <Link to="/login" className="premium-login-link"><User size={16} /><span>Login</span></Link>
-          <Link to="/submit" className="premium-submit-link"><Plus size={16} /><span>Submit tool</span></Link>
+          {session ? (
+            <button type="button" className="premium-login-link" onClick={handleLogout} title={`Signed in as ${session.name || session.email}`}>
+              <LogOut size={16} /><span>Logout</span>
+            </button>
+          ) : (
+            <Link to="/login" onMouseEnter={() => prefetchRoute('/login')} onFocus={() => prefetchRoute('/login')} className="premium-login-link"><User size={16} /><span>Login</span></Link>
+          )}
+          <Link to="/submit" onMouseEnter={() => prefetchRoute('/submit')} onFocus={() => prefetchRoute('/submit')} className="premium-submit-link"><Plus size={16} /><span>Submit tool</span></Link>
           <button type="button" className="premium-mobile-toggle" onClick={() => setMobileMenuOpen(value => !value)} aria-expanded={mobileMenuOpen} aria-label="Toggle navigation menu">
             {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -213,7 +240,10 @@ export default function Header() {
               <div>
                 <span>Discover</span>
                 <Link to="/categories">Categories</Link>
+                <Link to="/industries">Industries</Link>
                 <Link to="/free-ai-tools">Free AI tools</Link>
+                <Link to="/trending">Trending</Link>
+                <Link to="/new">New releases</Link>
                 <Link to="/launches">New launches</Link>
               </div>
               <div>
@@ -226,23 +256,16 @@ export default function Header() {
               </div>
             </div>
             <div className="premium-mobile-actions">
-              <Link to="/login"><User size={16} />Login</Link>
+              {session ? (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout ({session.name || 'Account'})</button>
+              ) : (
+                <Link to="/login"><User size={16} />Login</Link>
+              )}
               <Link to="/submit"><Plus size={16} />Submit your tool</Link>
             </div>
           </div>
         </div>
       )}
     </header>
-  );
-}
-
-function MenuCard({ item, onSelect }) {
-  const Icon = item.icon;
-  return (
-    <Link to={item.to} className="premium-menu-card" onClick={onSelect}>
-      <span className={`premium-menu-icon is-${item.tone}`}><Icon size={17} /></span>
-      <span><strong>{item.label}</strong><small>{item.description}</small></span>
-      <ChevronDown className="premium-menu-arrow" size={14} />
-    </Link>
   );
 }

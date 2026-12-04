@@ -57,9 +57,9 @@ export default function SearchResultsPage() {
         </div>
       ) : (
         <div className="glass-card" style={{ padding: '3.5rem 2rem', textAlign: 'center', borderRadius: '20px', maxWidth: '600px', margin: '0 auto' }}>
-          <Sparkles size={36} style={{ color: '#818cf8', margin: '0 auto 1rem' }} />
-          <h3 style={{ fontSize: '1.25rem', color: '#ffffff', marginBottom: '0.5rem' }}>No direct matches found</h3>
-          <p style={{ color: '#94a3b8', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
+          <Sparkles size={36} style={{ color: 'var(--accent-primary)', margin: '0 auto 1rem' }} />
+          <h3 style={{ fontSize: '1.25rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>No direct matches found</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
             We couldn't find exact tools matching your selection. Try searching by broader terms like "Code", "Writing", or "Free".
           </p>
           <Link to="/categories" className="btn btn-primary btn-sm">

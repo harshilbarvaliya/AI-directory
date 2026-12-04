@@ -24,18 +24,18 @@ export default function FounderPricingPage() {
       </div>
 
       {/* Comparison Rules */}
-      <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-        <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1rem' }}>
-          Monetization & Integrity Standards
+      <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px', border: '1px solid var(--border-subtle)' }}>
+        <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem' }}>
+          Monetization &amp; Integrity Standards
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
           <div>
-            <h4 style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#34d399', marginBottom: '0.25rem' }}>What Money Buys</h4>
-            <p style={{ fontSize: '0.8125rem', color: '#94a3b8', lineHeight: '1.5' }}>Expedited 48h review queues, labeled featured banners, newsletter slots, and telemetry access.</p>
+            <h4 style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#059669', marginBottom: '0.25rem' }}>What Money Buys</h4>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>Expedited 48h review queues, labeled featured banners, newsletter slots, and telemetry access.</p>
           </div>
           <div>
-            <h4 style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#fb7185', marginBottom: '0.25rem' }}>What Money Never Buys</h4>
-            <p style={{ fontSize: '0.8125rem', color: '#94a3b8', lineHeight: '1.5' }}>Artificially high organic rankings, fabricated review scores, or dishonest comparison verdicts.</p>
+            <h4 style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#e11d48', marginBottom: '0.25rem' }}>What Money Never Buys</h4>
+            <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>Artificially high organic rankings, fabricated review scores, or dishonest comparison verdicts.</p>
           </div>
         </div>
       </div>

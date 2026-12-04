@@ -1,12 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { 
-  Rocket, ChevronRight, CheckCircle2, AlertCircle, 
-  Layers, DollarSign, Image as ImageIcon, User, ShieldCheck, 
-  ArrowLeft, ArrowRight 
+import {
+  Rocket, CheckCircle2, AlertCircle,
+  ArrowLeft, ArrowRight
 } from 'lucide-react';
 import Button from '../components/common/Button';
 import { categories, tasks, founderPricingPlans } from '../data/mockData';
+
+function isValidUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
 
 export default function SubmitFormPage() {
   const [searchParams] = useSearchParams();
@@ -14,6 +26,7 @@ export default function SubmitFormPage() {
   const initialPlan = searchParams.get('plan') || 'free-listing';
 
   const [step, setStep] = useState(1);
+  const [stepError, setStepError] = useState('');
   const [formData, setFormData] = useState({
     toolName: '',
     websiteUrl: '',
@@ -39,6 +52,7 @@ export default function SubmitFormPage() {
 
   const updateField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    if (stepError) setStepError('');
   };
 
   const toggleTask = (taskName) => {
@@ -49,11 +63,70 @@ export default function SubmitFormPage() {
         tasks: exists ? prev.tasks.filter(t => t !== taskName) : [...prev.tasks, taskName]
       };
     });
+    if (stepError) setStepError('');
+  };
+
+  const validateStep = (targetStep) => {
+    if (targetStep === 1) {
+      if (!formData.toolName.trim()) return 'Please enter the tool name.';
+      if (!isValidUrl(formData.websiteUrl.trim())) return 'Please enter a valid official website URL (https://...).';
+      if (!formData.tagline.trim()) return 'Please enter a one-line tagline.';
+      if (!isValidUrl(formData.logoUrl.trim())) return 'Please enter a valid square logo image URL (https://...).';
+    }
+    if (targetStep === 2) {
+      if (!formData.primaryCategory) return 'Please select a primary category.';
+      if (formData.tasks.length === 0) return 'Please select at least one associated task or workflow.';
+    }
+    if (targetStep === 3) {
+      if (!formData.shortDesc.trim()) return 'Please provide a short product description.';
+      if (!formData.keyFeatures.trim()) return 'Please list at least one key feature.';
+      if (!formData.bestFor.trim()) return 'Please specify who this product is best for.';
+    }
+    if (targetStep === 4) {
+      if (!formData.startingPrice.trim()) return 'Please enter the starting price (e.g. $20/mo or Free).';
+    }
+    if (targetStep === 5) {
+      if (!isValidUrl(formData.screenshotUrl.trim())) return 'Please enter a valid product screenshot URL (https://...).';
+      if (formData.videoUrl.trim() && !isValidUrl(formData.videoUrl.trim())) return 'Demo video URL must start with http:// or https://.';
+    }
+    if (targetStep === 6) {
+      if (!formData.founderName.trim()) return 'Please enter the founder or company legal entity name.';
+      if (!isValidEmail(formData.founderEmail.trim())) return 'Please enter a valid official contact email address.';
+    }
+    if (targetStep === 8) {
+      if (!formData.consentTerms) return 'Please confirm authorization and agree to the Terms of Service.';
+    }
+    return '';
+  };
+
+  const goToStep = (nextStep) => {
+    if (nextStep <= step) {
+      setStepError('');
+      setStep(nextStep);
+      return;
+    }
+    for (let s = step; s < nextStep; s += 1) {
+      const err = validateStep(s);
+      if (err) {
+        setStep(s);
+        setStepError(err);
+        return;
+      }
+    }
+    setStepError('');
+    setStep(nextStep);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Simulate submission and redirect to success
+    for (let s = 1; s <= 8; s += 1) {
+      const err = validateStep(s);
+      if (err) {
+        setStep(s);
+        setStepError(err);
+        return;
+      }
+    }
     navigate('/submit/success');
   };
 
@@ -61,14 +134,14 @@ export default function SubmitFormPage() {
     <div className="page-wrapper container" style={{ maxWidth: '840px' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-primary)', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
           <Rocket size={14} />
           Multi-Step Submission Engine
         </div>
-        <h1 style={{ fontSize: '2.25rem', fontWeight: '800', color: '#ffffff', marginBottom: '0.5rem' }}>
+        <h1 style={{ fontSize: '2.25rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
           Submit Your AI Product
         </h1>
-        <p style={{ color: '#94a3b8', fontSize: '0.9375rem' }}>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>
           Complete the 8-step product profile to be indexed in the AI Directory.
         </p>
       </div>
@@ -85,16 +158,20 @@ export default function SubmitFormPage() {
           { num: 7, label: 'Plan' },
           { num: 8, label: 'Review' }
         ].map((s) => (
-          <div
+          <button
+            type="button"
             key={s.num}
-            onClick={() => setStep(s.num)}
+            onClick={() => goToStep(s.num)}
             style={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               gap: '0.35rem',
               cursor: 'pointer',
-              minWidth: '60px'
+              minWidth: '60px',
+              background: 'transparent',
+              border: 'none',
+              padding: 0
             }}
           >
             <div
@@ -107,27 +184,48 @@ export default function SubmitFormPage() {
                 justifyContent: 'center',
                 fontSize: '0.8125rem',
                 fontWeight: '700',
-                background: step === s.num ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : step > s.num ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.06)',
-                color: step === s.num ? '#ffffff' : step > s.num ? '#34d399' : '#64748b',
-                border: `1px solid ${step === s.num ? '#818cf8' : step > s.num ? '#10b981' : 'rgba(255, 255, 255, 0.1)'}`
+                background: step === s.num ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : step > s.num ? 'rgba(16, 185, 129, 0.16)' : 'var(--bg-elevated)',
+                color: step === s.num ? '#ffffff' : step > s.num ? '#059669' : 'var(--text-muted)',
+                border: `1px solid ${step === s.num ? '#6366f1' : step > s.num ? '#10b981' : 'var(--border-medium)'}`
               }}
             >
               {step > s.num ? <CheckCircle2 size={16} /> : s.num}
             </div>
-            <span style={{ fontSize: '0.6875rem', fontWeight: '600', color: step === s.num ? '#f8fafc' : '#64748b' }}>
+            <span style={{ fontSize: '0.6875rem', fontWeight: '600', color: step === s.num ? 'var(--text-primary)' : 'var(--text-muted)' }}>
               {s.label}
             </span>
-          </div>
+          </button>
         ))}
       </div>
 
       {/* Form Container */}
-      <form onSubmit={handleSubmit} className="glass-card" style={{ padding: '2.5rem', borderRadius: '24px', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
-        
+      <form onSubmit={handleSubmit} className="glass-card" style={{ padding: '2.5rem', borderRadius: '24px', border: '1px solid var(--border-subtle)' }}>
+        {stepError && (
+          <div
+            role="alert"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              padding: '0.75rem 1rem',
+              borderRadius: '10px',
+              background: 'rgba(225, 29, 72, 0.08)',
+              border: '1px solid rgba(225, 29, 72, 0.25)',
+              color: '#e11d48',
+              fontSize: '0.875rem',
+              fontWeight: 600,
+              marginBottom: '1.25rem'
+            }}
+          >
+            <AlertCircle size={16} />
+            <span>{stepError}</span>
+          </div>
+        )}
+
         {/* Step 1: Basics */}
         {step === 1 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>1. Tool Basics</h2>
+            <h2 style={headingStyle}>1. Tool Basics</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Tool Name *</label>
@@ -180,7 +278,7 @@ export default function SubmitFormPage() {
         {/* Step 2: Classification */}
         {step === 2 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>2. Classification & Use Cases</h2>
+            <h2 style={headingStyle}>2. Classification &amp; Use Cases</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Primary Category *</label>
@@ -196,32 +294,34 @@ export default function SubmitFormPage() {
               </div>
 
               <div>
-                <label style={labelStyle}>Associated Tasks & Workflows (Select all that apply) *</label>
+                <label style={labelStyle}>Associated Tasks &amp; Workflows (Select all that apply) *</label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.625rem', marginTop: '0.5rem' }}>
                   {tasks.map(t => {
                     const selected = formData.tasks.includes(t.name);
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={t.id}
                         onClick={() => toggleTask(t.name)}
                         style={{
                           padding: '0.625rem 0.875rem',
                           borderRadius: '10px',
-                          border: `1px solid ${selected ? '#6366f1' : 'rgba(255, 255, 255, 0.08)'}`,
-                          background: selected ? 'rgba(99, 102, 241, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-                          color: selected ? '#ffffff' : '#94a3b8',
+                          border: `1px solid ${selected ? 'var(--accent-primary)' : 'var(--border-medium)'}`,
+                          background: selected ? 'rgba(99, 102, 241, 0.14)' : 'var(--bg-elevated)',
+                          color: selected ? 'var(--text-primary)' : 'var(--text-secondary)',
                           fontSize: '0.8125rem',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '0.5rem'
+                          gap: '0.5rem',
+                          textAlign: 'left'
                         }}
                       >
-                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', border: `1px solid ${selected ? '#818cf8' : 'rgba(255, 255, 255, 0.2)'}`, background: selected ? '#6366f1' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <div style={{ width: '16px', height: '16px', borderRadius: '4px', border: `1px solid ${selected ? '#6366f1' : 'var(--border-medium)'}`, background: selected ? '#6366f1' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                           {selected && <CheckCircle2 size={12} style={{ color: '#ffffff' }} />}
                         </div>
                         <span>{t.name}</span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
@@ -233,7 +333,7 @@ export default function SubmitFormPage() {
         {/* Step 3: Product Description */}
         {step === 3 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>3. Product Details</h2>
+            <h2 style={headingStyle}>3. Product Details</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Short Description (2-3 sentences) *</label>
@@ -257,7 +357,7 @@ export default function SubmitFormPage() {
                   style={inputStyle}
                 />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
                 <div>
                   <label style={labelStyle}>Best For *</label>
                   <input
@@ -287,7 +387,7 @@ export default function SubmitFormPage() {
         {/* Step 4: Pricing */}
         {step === 4 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>4. Pricing & Licensing</h2>
+            <h2 style={headingStyle}>4. Pricing &amp; Licensing</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Pricing Model *</label>
@@ -323,7 +423,7 @@ export default function SubmitFormPage() {
                   onChange={(e) => updateField('freeTrial', e.target.checked)}
                   style={{ width: '18px', height: '18px', accentColor: '#6366f1' }}
                 />
-                <label htmlFor="freeTrial" style={{ fontSize: '0.875rem', color: '#cbd5e1', cursor: 'pointer' }}>
+                <label htmlFor="freeTrial" style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                   Offers a Free Trial / No Credit Card evaluation
                 </label>
               </div>
@@ -334,7 +434,7 @@ export default function SubmitFormPage() {
         {/* Step 5: Media */}
         {step === 5 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>5. Screenshots & Demo Video</h2>
+            <h2 style={headingStyle}>5. Screenshots &amp; Demo Video</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Product Screenshot URL *</label>
@@ -364,7 +464,7 @@ export default function SubmitFormPage() {
         {/* Step 6: Founder */}
         {step === 6 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>6. Founder & Contact Information</h2>
+            <h2 style={headingStyle}>6. Founder &amp; Contact Information</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <label style={labelStyle}>Founder / Company Legal Entity Name *</label>
@@ -395,28 +495,30 @@ export default function SubmitFormPage() {
         {/* Step 7: Promotion Plan */}
         {step === 7 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>7. Select Submission Plan</h2>
+            <h2 style={headingStyle}>7. Select Submission Plan</h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
               {founderPricingPlans.slice(0, 4).map(p => {
                 const selected = formData.selectedPlan === p.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={p.id}
                     onClick={() => updateField('selectedPlan', p.id)}
                     style={{
                       padding: '1.25rem',
                       borderRadius: '14px',
-                      border: `1px solid ${selected ? '#6366f1' : 'rgba(255, 255, 255, 0.08)'}`,
-                      background: selected ? 'rgba(99, 102, 241, 0.12)' : 'rgba(255, 255, 255, 0.02)',
+                      border: `1px solid ${selected ? 'var(--accent-primary)' : 'var(--border-medium)'}`,
+                      background: selected ? 'rgba(99, 102, 241, 0.12)' : 'var(--bg-elevated)',
                       cursor: 'pointer',
                       display: 'flex',
-                      flexDirection: 'column'
+                      flexDirection: 'column',
+                      textAlign: 'left'
                     }}
                   >
-                    <span style={{ fontSize: '0.9375rem', fontWeight: '700', color: '#ffffff' }}>{p.name}</span>
-                    <span style={{ fontSize: '1.25rem', fontWeight: '800', color: '#818cf8', margin: '0.25rem 0' }}>{p.price}</span>
-                    <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{p.period}</span>
-                  </div>
+                    <span style={{ fontSize: '0.9375rem', fontWeight: '700', color: 'var(--text-primary)' }}>{p.name}</span>
+                    <span style={{ fontSize: '1.25rem', fontWeight: '800', color: 'var(--accent-primary)', margin: '0.25rem 0' }}>{p.price}</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{p.period}</span>
+                  </button>
                 );
               })}
             </div>
@@ -426,10 +528,10 @@ export default function SubmitFormPage() {
         {/* Step 8: Review & Submit */}
         {step === 8 && (
           <div>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1.5rem' }}>8. Review & Final Confirmation</h2>
-            
-            <div style={{ padding: '1.25rem', borderRadius: '14px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', marginBottom: '1.5rem' }}>
-              <div style={{ fontSize: '0.875rem', color: '#cbd5e1', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <h2 style={headingStyle}>8. Review &amp; Final Confirmation</h2>
+
+            <div style={{ padding: '1.25rem', borderRadius: '14px', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', marginBottom: '1.5rem' }}>
+              <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <div><strong>Tool Name:</strong> {formData.toolName || 'Not provided'}</div>
                 <div><strong>Website:</strong> {formData.websiteUrl || 'Not provided'}</div>
                 <div><strong>Category:</strong> {formData.primaryCategory}</div>
@@ -447,19 +549,19 @@ export default function SubmitFormPage() {
                 onChange={(e) => updateField('consentTerms', e.target.checked)}
                 style={{ width: '18px', height: '18px', accentColor: '#6366f1', marginTop: '2px' }}
               />
-              <label htmlFor="consent" style={{ fontSize: '0.8125rem', color: '#94a3b8', lineHeight: '1.5' }}>
-                I confirm that I am an authorized representative of this software and that all information provided is accurate. I agree to the <Link to="/terms" style={{ color: '#818cf8' }}>Terms of Service</Link> and <Link to="/sponsored-policy" style={{ color: '#818cf8' }}>Sponsored Content Policy</Link>.
+              <label htmlFor="consent" style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: '1.5' }}>
+                I confirm that I am an authorized representative of this software and that all information provided is accurate. I agree to the <Link to="/terms" style={{ color: 'var(--accent-primary)' }}>Terms of Service</Link> and <Link to="/sponsored-policy" style={{ color: 'var(--accent-primary)' }}>Sponsored Content Policy</Link>.
               </label>
             </div>
           </div>
         )}
 
         {/* Navigation Buttons */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '2rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)' }}>
           {step > 1 ? (
             <button
               type="button"
-              onClick={() => setStep(step - 1)}
+              onClick={() => goToStep(step - 1)}
               className="btn btn-secondary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
             >
@@ -471,7 +573,7 @@ export default function SubmitFormPage() {
           {step < 8 ? (
             <button
               type="button"
-              onClick={() => setStep(step + 1)}
+              onClick={() => goToStep(step + 1)}
               className="btn btn-primary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}
             >
@@ -497,21 +599,28 @@ export default function SubmitFormPage() {
   );
 }
 
+const headingStyle = {
+  fontSize: '1.25rem',
+  fontWeight: '700',
+  color: 'var(--text-primary)',
+  marginBottom: '1.5rem'
+};
+
 const labelStyle = {
   display: 'block',
   fontSize: '0.8125rem',
   fontWeight: '600',
-  color: '#cbd5e1',
+  color: 'var(--text-secondary)',
   marginBottom: '0.35rem'
 };
 
 const inputStyle = {
   width: '100%',
-  background: 'rgba(15, 18, 28, 0.8)',
-  border: '1px solid rgba(255, 255, 255, 0.12)',
+  background: 'var(--bg-card)',
+  border: '1px solid var(--border-medium)',
   borderRadius: '10px',
   padding: '0.625rem 0.875rem',
-  color: '#ffffff',
+  color: 'var(--text-primary)',
   fontSize: '0.875rem',
   outline: 'none'
 };

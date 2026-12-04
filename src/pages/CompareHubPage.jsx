@@ -137,6 +137,11 @@ export default function CompareHubPage() {
   const [selectedSlugs, setSelectedSlugs] = useState(initialSlugs);
   const [showComparison, setShowComparison] = useState(hasUrlTools);
 
+  useEffect(() => {
+    setSelectedSlugs(initialSlugs);
+    setShowComparison(hasUrlTools);
+  }, [initialSlugs, hasUrlTools]);
+
   const selectedTools = useMemo(
     () => selectedSlugs.map(slug => tools.find(t => t.slug === slug)).filter(Boolean),
     [selectedSlugs]
@@ -173,15 +178,24 @@ export default function CompareHubPage() {
     if (selectedSlugs.length <= 2) return;
     const updated = selectedSlugs.filter((_, idx) => idx !== index);
     setSelectedSlugs(updated);
-    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+    const valid = updated.filter(Boolean);
+    if (showComparison && valid.length >= 2) {
+      setSearchParams({ tools: valid.join(',') }, { replace: true });
+    } else if (showComparison) {
+      setShowComparison(false);
+      setSearchParams({}, { replace: true });
+    }
   };
 
   const swapFirstTwo = () => {
-    if (selectedSlugs.length < 2) return;
+    if (selectedSlugs.length < 2 || (!selectedSlugs[0] && !selectedSlugs[1])) return;
     const updated = [...selectedSlugs];
     [updated[0], updated[1]] = [updated[1], updated[0]];
     setSelectedSlugs(updated);
-    setSearchParams({ tools: updated.filter(Boolean).join(',') }, { replace: true });
+    const valid = updated.filter(Boolean);
+    if (showComparison && valid.length >= 2) {
+      setSearchParams({ tools: valid.join(',') }, { replace: true });
+    }
   };
 
   const applyPreset = (slugA, slugB) => {
@@ -255,6 +269,7 @@ export default function CompareHubPage() {
                     type="button"
                     className="compare-vs-swap"
                     onClick={swapFirstTwo}
+                    disabled={!selectedSlugs[0] && !selectedSlugs[1]}
                     title="Swap Tool 1 and Tool 2"
                     aria-label="Swap Tool 1 and Tool 2"
                   >
@@ -557,8 +572,8 @@ export default function CompareHubPage() {
         </p>
         <div className="compare-popular-grid">
           {comparisons.map(comp => {
-            const toolAObj = tools.find(t => t.name.toLowerCase() === comp.toolA.toLowerCase());
-            const toolBObj = tools.find(t => t.name.toLowerCase() === comp.toolB.toLowerCase());
+            const toolAObj = tools.find(t => t.slug === comp.toolASlug || t.name.toLowerCase() === comp.toolA.toLowerCase());
+            const toolBObj = tools.find(t => t.slug === comp.toolBSlug || t.name.toLowerCase() === comp.toolB.toLowerCase());
             return (
               <div key={comp.id} className="compare-popular-card">
                 <div className="compare-popular-top">

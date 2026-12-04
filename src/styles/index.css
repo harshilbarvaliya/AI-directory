@@ -5807,3 +5807,39 @@ main .page-hero-title {
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+.tool-profile-page .tool-profile-founder-card h3 {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .admin-shell h1,
+[data-theme="dark"] .admin-shell h2,
+[data-theme="dark"] .admin-shell h3,
+[data-theme="dark"] .admin-shell h4,
+[data-theme="dark"] .admin-shell strong {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+}
+[data-theme="dark"] .admin-shell p {
+  color: #475569 !important;
+}
+[data-theme="dark"] .admin-shell input,
+[data-theme="dark"] .admin-shell select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Defer off-screen layout and paint work for below-the-fold sections */
+.directory-home .directory-section:nth-of-type(n+4),
+.classic-footer,
+.categories-minimal-group,
+.blog-library {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}

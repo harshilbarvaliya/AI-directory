@@ -56,55 +56,72 @@ export default function HomePage() {
   useEffect(() => {
     const pointerQuery = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
     if (!pointerQuery.matches) return undefined;
-    const sections = document.querySelectorAll('.home-page.directory-home section:not(.interactive-hero)');
+    let cancelled = false;
+    let effectsObserver = null;
     const cleanups = [];
-    const effectsObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        entry.target.classList.toggle('effects-in-view', entry.isIntersecting);
-      });
-    }, { rootMargin: '260px 0px' });
-    sections.forEach(section => {
-      section.classList.add('section-jelly-zone');
-      effectsObserver.observe(section);
-      const field = document.createElement('div');
-      field.className = 'section-clone-field';
-      field.setAttribute('aria-hidden', 'true');
-      for (let index = 1; index <= 5; index += 1) {
-        const clone = document.createElement('span');
-        clone.className = `section-clone section-clone-${index}`;
-        field.appendChild(clone);
-      }
-      section.prepend(field);
-      let pointerFrame = null;
-      const move = event => {
-        const clientX = event.clientX;
-        const clientY = event.clientY;
-        if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
-        pointerFrame = window.requestAnimationFrame(() => {
-          const rect = section.getBoundingClientRect();
-          section.style.setProperty('--section-mouse-x', `${clientX - rect.left}px`);
-          section.style.setProperty('--section-mouse-y', `${clientY - rect.top}px`);
-          section.classList.add('section-pointer-active');
-          pointerFrame = null;
+
+    const setupEffects = () => {
+      if (cancelled) return;
+      const sections = document.querySelectorAll('.home-page.directory-home section:not(.interactive-hero)');
+      effectsObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          entry.target.classList.toggle('effects-in-view', entry.isIntersecting);
         });
-      };
-      const leave = () => {
-        if (pointerFrame) {
-          window.cancelAnimationFrame(pointerFrame);
-          pointerFrame = null;
+      }, { rootMargin: '260px 0px' });
+      sections.forEach(section => {
+        section.classList.add('section-jelly-zone');
+        effectsObserver.observe(section);
+        const field = document.createElement('div');
+        field.className = 'section-clone-field';
+        field.setAttribute('aria-hidden', 'true');
+        for (let index = 1; index <= 5; index += 1) {
+          const clone = document.createElement('span');
+          clone.className = `section-clone section-clone-${index}`;
+          field.appendChild(clone);
         }
-        section.classList.remove('section-pointer-active');
-      };
-      section.addEventListener('pointermove', move, { passive: true });
-      section.addEventListener('pointerleave', leave);
-      cleanups.push(() => {
-        section.removeEventListener('pointermove', move);
-        section.removeEventListener('pointerleave', leave);
-        field.remove();
+        section.prepend(field);
+        let pointerFrame = null;
+        const move = event => {
+          const clientX = event.clientX;
+          const clientY = event.clientY;
+          if (pointerFrame) window.cancelAnimationFrame(pointerFrame);
+          pointerFrame = window.requestAnimationFrame(() => {
+            const rect = section.getBoundingClientRect();
+            section.style.setProperty('--section-mouse-x', `${clientX - rect.left}px`);
+            section.style.setProperty('--section-mouse-y', `${clientY - rect.top}px`);
+            section.classList.add('section-pointer-active');
+            pointerFrame = null;
+          });
+        };
+        const leave = () => {
+          if (pointerFrame) {
+            window.cancelAnimationFrame(pointerFrame);
+            pointerFrame = null;
+          }
+          section.classList.remove('section-pointer-active');
+        };
+        section.addEventListener('pointermove', move, { passive: true });
+        section.addEventListener('pointerleave', leave);
+        cleanups.push(() => {
+          section.removeEventListener('pointermove', move);
+          section.removeEventListener('pointerleave', leave);
+          field.remove();
+        });
       });
-    });
+    };
+
+    const idleHandle = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(setupEffects, { timeout: 600 })
+      : window.setTimeout(setupEffects, 180);
+
     return () => {
-      effectsObserver.disconnect();
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleHandle);
+      } else {
+        window.clearTimeout(idleHandle);
+      }
+      effectsObserver?.disconnect();
       cleanups.forEach(cleanup => cleanup());
     };
   }, []);
@@ -146,8 +163,9 @@ export default function HomePage() {
     const hero = heroRef.current;
     if (!hero) return;
     hero.classList.remove('hero-clicked');
-    void hero.offsetWidth;
-    hero.classList.add('hero-clicked');
+    window.requestAnimationFrame(() => {
+      hero.classList.add('hero-clicked');
+    });
   };
 
   return (
@@ -185,7 +203,7 @@ export default function HomePage() {
             <div className="home-tool-marquee-group">
               {marqueeTools.map(tool => (
                 <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                  <img src={tool.logo} alt="" loading="lazy" decoding="async" />
+                  <img src={tool.logo} alt="" width="24" height="24" loading="lazy" decoding="async" />
                   <span>{tool.name}</span>
                 </Link>
               ))}
@@ -193,7 +211,7 @@ export default function HomePage() {
             <div className="home-tool-marquee-group" aria-hidden="true">
               {marqueeTools.map(tool => (
                 <span className="home-tool-marquee-copy" key={`copy-${tool.id}`}>
-                  <img src={tool.logo} alt="" loading="lazy" decoding="async" />
+                  <img src={tool.logo} alt="" width="24" height="24" loading="lazy" decoding="async" />
                   <span>{tool.name}</span>
                 </span>
               ))}
@@ -223,7 +241,7 @@ export default function HomePage() {
                   <div className={`home-category-panel-list ${matches.length ? '' : 'is-empty'}`}>
                     {matches.length ? matches.map(tool => (
                       <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                        <img src={tool.logo} alt="" loading="lazy" decoding="async" />
+                        <img src={tool.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
                         <span>{tool.name}</span>
                         <ArrowRight size={12} />
                       </Link>
@@ -255,8 +273,11 @@ export default function HomePage() {
                   <img
                     src={getWebsitePreview(tool.websiteUrl)}
                     alt={`${tool.name} website preview`}
+                    width="800"
+                    height="450"
                     loading="lazy"
                     decoding="async"
+                    fetchPriority="low"
                     onError={event => {
                       event.currentTarget.onerror = null;
                       event.currentTarget.src = createToolFallback(tool.name, true);
@@ -267,6 +288,8 @@ export default function HomePage() {
                   <img
                     src={tool.logo}
                     alt=""
+                    width="44"
+                    height="44"
                     loading="lazy"
                     decoding="async"
                     onError={event => {
@@ -385,7 +408,7 @@ export default function HomePage() {
           <div className="directory-latest-list">
             {latestTools.map(tool => (
               <Link to={`/tool/${tool.slug}`} className="directory-latest-row" key={tool.id}>
-                <img src={tool.logo} alt="" loading="lazy" decoding="async" />
+                <img src={tool.logo} alt="" width="36" height="36" loading="lazy" decoding="async" />
                 <span className="directory-latest-name"><strong>{tool.name}</strong><small>{tool.tagline}</small></span>
                 <span className="directory-latest-category">{tool.category}</span>
                 <span className="directory-latest-price">{tool.pricingType}</span>
@@ -417,7 +440,7 @@ export default function HomePage() {
               <div className="home-fresh-list">
                 {launchTools.map(tool => (
                   <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                    <img src={tool.logo} alt="" loading="lazy" decoding="async" />
+                    <img src={tool.logo} alt="" width="34" height="34" loading="lazy" decoding="async" />
                     <span><strong>{tool.name}</strong><small>{tool.category}</small></span>
                     <b>{tool.pricingType}</b>
                     <ArrowRight size={15} />

@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import Badge from '../components/common/Badge';
+import NotFoundPage from './NotFoundPage';
 import { tools } from '../data/mockData';
 
 const pricingCopy = {
@@ -26,24 +27,28 @@ const pricingCopy = {
 export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
-  const tool = tools.find((entry) => entry.slug === slug) || tools[0];
+  const tool = tools.find((entry) => entry.slug === slug);
 
   const relatedTools = useMemo(
-    () => tools.filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug).slice(0, 3),
+    () => (tool ? tools.filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug).slice(0, 3) : []),
     [tool]
   );
+
+  useEffect(() => {
+    setScreenshotFailed(false);
+  }, [tool?.id]);
+
+  if (!tool) {
+    return <NotFoundPage />;
+  }
 
   const useCases = tool.tasks?.length ? tool.tasks : tool.features?.slice(0, 3) || [];
   const featureList = tool.features?.length ? tool.features : ['Core product information is being reviewed.'];
   const priceSummary = pricingCopy[tool.pricingType] || `${tool.pricingType} access is currently listed.`;
   const screenshotUrl = tool.screenshot || `https://image.thum.io/get/width/1200/crop/800/noanimate/${tool.websiteUrl}`;
 
-  useEffect(() => {
-    setScreenshotFailed(false);
-  }, [tool.id]);
-
   return (
-    <main className="tool-profile-page">
+    <div className="tool-profile-page">
       <div className="container tool-profile-container">
         <nav className="tool-profile-breadcrumb" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
@@ -60,7 +65,7 @@ export default function ToolDetailPage() {
             <span className="tool-profile-eyebrow">{tool.category}</span>
             <div className="tool-profile-hero-name">
               <div className="tool-profile-logo">
-                <img src={tool.logo} alt={`${tool.name} logo`} />
+                <img src={tool.logo} alt={`${tool.name} logo`} width="64" height="64" decoding="async" />
               </div>
               <div className="tool-profile-title-line">
                 <h1 id="tool-profile-title">{tool.name}</h1>
@@ -111,9 +116,11 @@ export default function ToolDetailPage() {
                   key={tool.id}
                   src={screenshotUrl}
                   alt={`${tool.name} website preview`}
+                  width="1200"
+                  height="800"
                   loading="lazy"
                   decoding="async"
-                  fetchpriority="low"
+                  fetchPriority="low"
                   referrerPolicy="no-referrer"
                   onError={() => setScreenshotFailed(true)}
                 />
@@ -298,7 +305,7 @@ export default function ToolDetailPage() {
                 <article className="tool-profile-related-card" key={relatedTool.id}>
                   <header className="tool-profile-related-card-top">
                     <div className="tool-profile-related-logo">
-                      <img src={relatedTool.logo} alt={`${relatedTool.name} logo`} loading="lazy" decoding="async" />
+                      <img src={relatedTool.logo} alt={`${relatedTool.name} logo`} width="44" height="44" loading="lazy" decoding="async" />
                     </div>
                     <div className="tool-profile-related-identity">
                       <h3><Link to={`/tool/${relatedTool.slug}`}>{relatedTool.name}</Link></h3>
@@ -325,6 +332,6 @@ export default function ToolDetailPage() {
           </section>
         )}
       </div>
-    </main>
+    </div>
   );
 }

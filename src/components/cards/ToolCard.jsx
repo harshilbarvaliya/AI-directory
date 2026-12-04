@@ -22,7 +22,7 @@ export default function ToolCard({ tool }) {
       </Link>
       <div className="tool-card-minimal-body">
         <Link to={`/tool/${tool.slug}`} className="tool-card-minimal-logo">
-          <img src={tool.logo} alt={`${tool.name} logo`} loading="lazy" decoding="async" />
+          <img src={tool.logo} alt={`${tool.name} logo`} width="40" height="40" loading="lazy" decoding="async" />
         </Link>
         <Link to={`/tool/${tool.slug}`} className="tool-card-minimal-title">
           <h3>{tool.name}</h3>

@@ -50,15 +50,15 @@ export default function SubmitPage() {
           display: 'flex',
           alignItems: 'center',
           gap: '1.25rem',
-          border: '1px solid rgba(255, 255, 255, 0.08)'
+          border: '1px solid var(--border-subtle)'
         }}
       >
-        <ShieldCheck size={32} style={{ color: '#34d399', flexShrink: 0 }} />
+        <ShieldCheck size={32} style={{ color: '#10b981', flexShrink: 0 }} />
         <div>
-          <h4 style={{ fontSize: '1.0625rem', fontWeight: '700', color: '#ffffff', marginBottom: '0.25rem' }}>
+          <h4 style={{ fontSize: '1.0625rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
             Our Editorial Transparency Commitment
           </h4>
-          <p style={{ fontSize: '0.875rem', color: '#94a3b8', margin: 0 }}>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: 0 }}>
             Purchasing a Fast Track or Pro Launch package expedites review queue time and provides labeled featured placements. Payment does not guarantee an artificially positive review or alter our organic ranking algorithm.
           </p>
         </div>

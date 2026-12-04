@@ -52,8 +52,7 @@ export function hasCustomBreadcrumb(pathname) {
     pathname.startsWith('/industries/') ||
     pathname.startsWith('/compare/') ||
     pathname.startsWith('/alternatives') ||
-    pathname.endsWith('-alternatives') ||
-    pathname.startsWith('/founder/tools/')
+    pathname.endsWith('-alternatives')
   ) {
     return true;
   }

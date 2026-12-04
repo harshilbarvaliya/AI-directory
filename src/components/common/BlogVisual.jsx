@@ -45,7 +45,7 @@ export default function BlogVisual({ article, large = false }) {
         <div className="blog-visual-logos">
           {article.logos.slice(0, 3).map((domain, index) => (
             <span key={domain} style={{ '--logo-index': index }}>
-              <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`} alt="" loading="lazy" decoding="async" />
+              <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=128`} alt="" width="28" height="28" loading="lazy" decoding="async" />
             </span>
           ))}
         </div>

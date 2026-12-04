@@ -17,21 +17,21 @@ export default function AboutPage() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
         <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Target size={20} style={{ color: '#818cf8' }} />
+          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <Target size={20} style={{ color: 'var(--accent-primary)' }} />
             Why We Built AI Directory
           </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.9375rem', lineHeight: '1.6' }}>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', lineHeight: '1.6' }}>
             With thousands of generative AI apps and agentic tools launching every month, finding genuine software that delivers measurable value has become noisy and frustrating. AI Directory cut through marketing hype by testing tools against real benchmarks, clarifying pricing models, and establishing transparent editorial reviews.
           </p>
         </div>
 
         <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px' }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#ffffff', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <ShieldCheck size={20} style={{ color: '#34d399' }} />
+          <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <ShieldCheck size={20} style={{ color: '#10b981' }} />
             Our Editorial Principles
           </h2>
-          <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingLeft: '1.25rem', color: '#cbd5e1', fontSize: '0.9375rem' }}>
+          <ul style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', paddingLeft: '1.25rem', color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>
             <li><strong>Independence:</strong> No amount of money can buy a positive verdict or artificially inflated review score.</li>
             <li><strong>Authenticity:</strong> We test software with actual prompt workloads before awarding badges.</li>
             <li><strong>Transparency:</strong> Sponsored placements and affiliate relationships are always clearly disclosed.</li>

@@ -2,14 +2,26 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Zap, ChevronRight, ArrowRight, Search, RefreshCw } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
+import NotFoundPage from './NotFoundPage';
 import { tools } from '../data/mockData';
 
+function parseStartingPrice(price = '') {
+  const lower = price.toLowerCase();
+  if (lower.includes('free')) return 0;
+  const match = price.match(/[\d.]+/);
+  return match ? parseFloat(match[0]) : Number.POSITIVE_INFINITY;
+}
+
 export default function ToolAlternativesPage() {
-  const { slug } = useParams();
+  const params = useParams();
+  const wildcardSegment = params['slug-alternatives'];
+  const isHubRoute = !params.slug && !wildcardSegment;
+  const resolvedSlug = params.slug ?? (wildcardSegment?.endsWith('-alternatives') ? wildcardSegment.slice(0, -'-alternatives'.length) : null);
+
   const [query, setQuery] = useState('');
   const [reason, setReason] = useState('More features');
 
-  if (!slug) {
+  if (isHubRoute) {
     const normalized = query.trim().toLowerCase();
     const visibleTools = tools.filter(t => (
       !normalized ||
@@ -52,7 +64,7 @@ export default function ToolAlternativesPage() {
           {visibleTools.map(tool => (
             <Link to={`/alternatives/${tool.slug}`} key={tool.id} className="alt-hub-card">
               <div className="alt-hub-card-top">
-                <img src={tool.logo} alt={`${tool.name} logo`} loading="lazy" decoding="async" />
+                <img src={tool.logo} alt={`${tool.name} logo`} width="40" height="40" loading="lazy" decoding="async" />
                 <div>
                   <h3>{tool.name}</h3>
                   <small>{tool.category}</small>
@@ -70,14 +82,19 @@ export default function ToolAlternativesPage() {
     );
   }
 
-  const targetTool = tools.find(t => t.slug === slug) || tools[0];
+  const targetTool = resolvedSlug ? tools.find(t => t.slug === resolvedSlug) : null;
+  if (!targetTool) return <NotFoundPage />;
+
   const alternatives = tools.filter(t => t.id !== targetTool.id);
   const rankedAlternatives = [...alternatives].sort((a, b) => {
-    if (reason === 'Free option') return Number(['Free','Freemium'].includes(b.pricingType)) - Number(['Free','Freemium'].includes(a.pricingType));
-    if (reason === 'Lower price') return (parseFloat(a.startingPrice.replace(/[^0-9.]/g, '')) || 0) - (parseFloat(b.startingPrice.replace(/[^0-9.]/g, '')) || 0);
+    if (reason === 'Free option') return Number(['Free', 'Freemium'].includes(b.pricingType)) - Number(['Free', 'Freemium'].includes(a.pricingType));
+    if (reason === 'Lower price') return parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice);
     if (reason === 'Better privacy') return Number(b.verified) - Number(a.verified);
     return (b.features?.length || 0) - (a.features?.length || 0);
   });
+  const bestBudgetTool = [...alternatives]
+    .filter(x => parseStartingPrice(x.startingPrice) > 0 && Number.isFinite(parseStartingPrice(x.startingPrice)))
+    .sort((a, b) => parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice))[0] || alternatives[1];
 
   return (
     <div className="page-wrapper container">
@@ -87,7 +104,7 @@ export default function ToolAlternativesPage() {
         <ChevronRight size={14} className="breadcrumb-separator" />
         <Link to="/alternatives">Alternatives</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
-        <span style={{ color: '#f8fafc' }}>{targetTool.name} Alternatives</span>
+        <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{targetTool.name} Alternatives</span>
       </div>
 
       <div className="page-hero">
@@ -101,15 +118,15 @@ export default function ToolAlternativesPage() {
         </p>
       </div>
 
-      <section className="content-section alternatives-reason-section"><h2>Why are you switching?</h2><p className="content-section-intro">Choose the main reason so the shortlist prioritises the right trade-off.</p><div className="choice-chip-row">{['Lower price','Free option','Simpler workflow','More features','Better privacy'].map(x=><button onClick={() => setReason(x)} className={`btn btn-sm ${reason === x ? 'btn-primary' : 'btn-secondary'}`} key={x}>{x}</button>)}</div></section>
-      <section className="content-section"><h2>Top picks for your shortlist</h2><div className="simple-grid"><div className="simple-panel"><h3>Best overall</h3><p>{alternatives[0]?.name}. A strong general-purpose fit.</p></div><div className="simple-panel"><h3>Best free</h3><p>{alternatives.find(x=>x.pricingType==='Free')?.name || alternatives.find(x=>x.pricingType==='Freemium')?.name}. A useful entry point with a free option.</p></div><div className="simple-panel"><h3>Best budget</h3><p>{alternatives.find(x=>x.startingPrice.includes('$5'))?.name || alternatives[1]?.name}. A lower starting cost.</p></div></div></section>
+      <section className="content-section alternatives-reason-section"><h2>Why are you switching?</h2><p className="content-section-intro">Choose the main reason so the shortlist prioritises the right trade-off.</p><div className="choice-chip-row">{['Lower price', 'Free option', 'Simpler workflow', 'More features', 'Better privacy'].map(x => <button onClick={() => setReason(x)} className={`btn btn-sm ${reason === x ? 'btn-primary' : 'btn-secondary'}`} key={x}>{x}</button>)}</div></section>
+      <section className="content-section"><h2>Top picks for your shortlist</h2><div className="simple-grid"><div className="simple-panel"><h3>Best overall</h3><p>{alternatives[0]?.name}. A strong general-purpose fit.</p></div><div className="simple-panel"><h3>Best free</h3><p>{alternatives.find(x => x.pricingType === 'Free')?.name || alternatives.find(x => x.pricingType === 'Freemium')?.name}. A useful entry point with a free option.</p></div><div className="simple-panel"><h3>Best budget</h3><p>{bestBudgetTool?.name}. A lower starting cost ({bestBudgetTool?.startingPrice}).</p></div></div></section>
 
       <div className="grid-tools">
         {rankedAlternatives.map(tool => (
           <ToolCard key={tool.id} tool={tool} />
         ))}
       </div>
-      <section className="content-section"><h2>Alternative comparison</h2><table className="data-table"><thead><tr><th>Alternative</th><th>Pricing model</th><th>Starts at</th><th>Free trial</th></tr></thead><tbody>{alternatives.slice(0,5).map(x=><tr key={x.id}><td>{x.name}</td><td>{x.pricingType}</td><td>{x.startingPrice}</td><td>{x.freeTrial?'Yes':'No'}</td></tr>)}</tbody></table></section>
+      <section className="content-section"><h2>Alternative comparison</h2><table className="data-table"><thead><tr><th>Alternative</th><th>Pricing model</th><th>Starts at</th><th>Free trial</th></tr></thead><tbody>{alternatives.slice(0, 5).map(x => <tr key={x.id}><td>{x.name}</td><td>{x.pricingType}</td><td>{x.startingPrice}</td><td>{x.freeTrial ? 'Yes' : 'No'}</td></tr>)}</tbody></table></section>
       <section className="content-section"><h2>FAQ</h2><div className="simple-panel"><h3>How should I evaluate an alternative?</h3><p>Run the same real task through your shortlist, compare output and total cost, then review privacy and export terms on each provider’s site.</p></div></section>
     </div>
   );

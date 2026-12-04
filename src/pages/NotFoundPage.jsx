@@ -9,10 +9,10 @@ export default function NotFoundPage() {
       <div style={{ fontSize: '5rem', fontWeight: '900', fontFamily: 'Inter, sans-serif', color: '#6366f1', lineHeight: '1', marginBottom: '1rem' }}>
         404
       </div>
-      <h1 style={{ fontSize: '2rem', fontWeight: '800', color: '#ffffff', marginBottom: '0.75rem' }}>
+      <h1 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
         Page Not Found
       </h1>
-      <p style={{ color: '#94a3b8', fontSize: '1rem', lineHeight: '1.6', marginBottom: '2rem' }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', lineHeight: '1.6', marginBottom: '2rem' }}>
         The page or tool listing you are looking for might have been removed, had its name changed, or is temporarily unavailable.
       </p>
 

@@ -38,7 +38,7 @@ const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPa
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const IndustriesPage = lazy(() => import('./pages/IndustriesPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+import NotFoundPage from './pages/NotFoundPage';
 const GenericInfoPage = lazy(() => import('./pages/GenericInfoPage'));
 const PasswordPage = lazy(() => import('./pages/PasswordPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));

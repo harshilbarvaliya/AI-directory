@@ -2,6 +2,7 @@ import React from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { GitCompare, ChevronRight, Check, X, Star, ExternalLink } from 'lucide-react';
 import Button from '../components/common/Button';
+import NotFoundPage from './NotFoundPage';
 import { comparisons, tools } from '../data/mockData';
 
 export default function ToolVsToolPage() {
@@ -10,13 +11,15 @@ export default function ToolVsToolPage() {
 
   const [slugA, slugB] = compareSlug.split('-vs-');
   const toolA =
-    tools.find(t => t.slug === slugA) ||
-    (comp ? tools.find(t => t.name.toLowerCase() === comp.toolA.toLowerCase()) : null) ||
-    tools[0];
+    (comp ? tools.find(t => t.slug === comp.toolASlug || t.name.toLowerCase() === comp.toolA.toLowerCase()) : null) ||
+    tools.find(t => t.slug === slugA);
   const toolB =
-    tools.find(t => t.slug === slugB) ||
-    (comp ? tools.find(t => t.name.toLowerCase() === comp.toolB.toLowerCase()) : null) ||
-    tools[1];
+    (comp ? tools.find(t => t.slug === comp.toolBSlug || t.name.toLowerCase() === comp.toolB.toLowerCase()) : null) ||
+    tools.find(t => t.slug === slugB);
+
+  if (!toolA || !toolB || toolA.id === toolB.id) {
+    return <NotFoundPage />;
+  }
 
   const titleA = comp?.toolA || toolA?.name || 'Tool A';
   const titleB = comp?.toolB || toolB?.name || 'Tool B';

@@ -21,21 +21,21 @@ export default function ReviewsPage() {
         {tools.slice(0, 6).map(tool => (
           <div key={tool.id} className="glass-card" style={{ padding: '1.75rem', borderRadius: '20px', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1rem' }}>
-              <img src={tool.logo} alt={tool.name} style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover' }} />
+              <img src={tool.logo} alt={tool.name} width="48" height="48" loading="lazy" decoding="async" style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover' }} />
               <div>
-                <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#ffffff' }}>{tool.name}</h3>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: '#fbbf24', fontSize: '0.8125rem', fontWeight: '700' }}>
-                  <Star size={13} fill="#fbbf24" stroke="none" />
+                <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: 'var(--text-primary)' }}>{tool.name}</h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: '#d97706', fontSize: '0.8125rem', fontWeight: '700' }}>
+                  <Star size={13} fill="#f59e0b" stroke="none" />
                   <span>{tool.rating} / 5.0 Editorial Score</span>
                 </div>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.875rem', color: '#94a3b8', lineHeight: '1.5', marginBottom: '1.25rem', flex: 1 }}>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: '1.5', marginBottom: '1.25rem', flex: 1 }}>
               {tool.tagline}
             </p>
 
-            <div style={{ padding: '0.875rem', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)', fontSize: '0.8125rem', color: '#cbd5e1', marginBottom: '1.25rem' }}>
+            <div style={{ padding: '0.875rem', borderRadius: '10px', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
               <strong>Best For:</strong> {tool.bestFor}
             </div>
 

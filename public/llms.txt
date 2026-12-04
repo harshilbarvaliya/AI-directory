@@ -1,17 +1,19 @@
 # AI Directory
 
-> AI Directory is a discovery and comparison website for finding AI tools by category, task, pricing, features, and intended use case.
+> AI Directory is a discovery and comparison website for finding AI tools by category, workflow, pricing, features, and intended use case.
 
 Canonical site: https://harshilbarvaliya.github.io/AI-directory/
 Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml
 
 ## Primary public sections
 
-- [Home](https://harshilbarvaliya.github.io/AI-directory/): Tool discovery, popular tasks, categories, comparisons, deals, and founder submission entry points.
+- [Home](https://harshilbarvaliya.github.io/AI-directory/): Tool discovery, popular workflows, categories, comparisons, and founder submission entry points.
 - [Categories](https://harshilbarvaliya.github.io/AI-directory/categories): Browse AI tools by product category.
+- [Industries](https://harshilbarvaliya.github.io/AI-directory/industries): Browse AI software stacks by industry sector.
 - [Compare](https://harshilbarvaliya.github.io/AI-directory/compare): Side-by-side AI tool comparisons.
 - [Alternatives](https://harshilbarvaliya.github.io/AI-directory/alternatives): Free, budget, and specialist alternatives to popular tools.
-- [AI Finder](https://harshilbarvaliya.github.io/AI-directory/ai-finder): Development-stage tool recommendation interface.
+- [AI Finder](https://harshilbarvaliya.github.io/AI-directory/ai-finder): Interactive role and budget tool matchmaker.
+- [Blog & Guides](https://harshilbarvaliya.github.io/AI-directory/blog): Independent AI buying guides and workflow comparisons.
 - [Submit a Tool](https://harshilbarvaliya.github.io/AI-directory/submit): Founder submission information and plans.
 
 ## Trust and editorial policies
@@ -33,10 +35,9 @@ Sitemap: https://harshilbarvaliya.github.io/AI-directory/sitemap.xml
 
 ## Excluded or non-public areas
 
-Do not treat administrative pages, authentication pages, founder dashboards, submission workflows, or search-result URLs as canonical public content.
+Do not treat administrative pages, authentication pages, submission workflows, or search-result URLs as canonical public content.
 
 ## Contact
 
 Use the public contact page for corrections, listing reports, founder support, and policy questions:
 https://harshilbarvaliya.github.io/AI-directory/contact
-

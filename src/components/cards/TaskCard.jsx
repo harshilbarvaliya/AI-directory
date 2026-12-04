@@ -14,9 +14,11 @@ const taskIcons = {
 export default function TaskCard({ task }) {
   const IconComponent = taskIcons[task.icon] || CheckCircle2;
 
+  const targetPath = task.categorySlug ? `/categories/${task.categorySlug}` : `/search?q=${encodeURIComponent(task.name)}`;
+
   return (
     <Link
-      to={`/task/${task.slug}`}
+      to={targetPath}
       className="glass-card task-card"
       style={{
         display: 'flex',
@@ -38,7 +40,7 @@ export default function TaskCard({ task }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: '#22d3ee'
+            color: '#0891b2'
           }}
         >
           <IconComponent size={20} />
@@ -53,7 +55,7 @@ export default function TaskCard({ task }) {
               padding: '0.2rem 0.55rem',
               borderRadius: '9999px',
               background: 'rgba(99, 102, 241, 0.12)',
-              color: '#a5b4fc',
+              color: '#4f46e5',
               border: '1px solid rgba(99, 102, 241, 0.25)'
             }}
           >
@@ -62,7 +64,7 @@ export default function TaskCard({ task }) {
         )}
       </div>
 
-      <h3 className="task-card-title" style={{ fontSize: '1.0625rem', fontWeight: '700', color: '#f8fafc', marginBottom: '0.35rem' }}>
+      <h3 className="task-card-title" style={{ fontSize: '1.0625rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
         {task.name}
       </h3>
 
@@ -70,7 +72,7 @@ export default function TaskCard({ task }) {
         className="task-card-summary"
         style={{
           fontSize: '0.8125rem',
-          color: '#94a3b8',
+          color: 'var(--text-secondary)',
           lineHeight: '1.5',
           marginBottom: '1rem',
           flex: 1
@@ -86,15 +88,15 @@ export default function TaskCard({ task }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: '0.75rem',
-          borderTop: '1px solid rgba(255, 255, 255, 0.05)',
+          borderTop: '1px solid var(--border-subtle)',
           marginTop: 'auto'
         }}
       >
-        <span className="task-card-count" style={{ fontSize: '0.78125rem', color: '#64748b' }}>
+        <span className="task-card-count" style={{ fontSize: '0.78125rem', color: 'var(--text-muted)' }}>
           {task.toolCount} curated tools
         </span>
 
-        <div className="task-card-action" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.78125rem', fontWeight: '600', color: '#38bdf8' }}>
+        <div className="task-card-action" style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.78125rem', fontWeight: '600', color: 'var(--accent-primary)' }}>
           <span>View Tools</span>
           <ArrowRight size={13} />
         </div>

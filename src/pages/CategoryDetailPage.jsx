@@ -1,12 +1,14 @@
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Layers, ChevronRight, Sparkles, Filter } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
+import NotFoundPage from './NotFoundPage';
 import { categories, tools } from '../data/mockData';
 
 export default function CategoryDetailPage() {
   const { slug } = useParams();
-  const category = categories.find(c => c.slug === slug) || categories[0];
+  const category = categories.find(c => c.slug === slug);
+  if (!category) return <NotFoundPage />;
   const categoryTools = tools.filter(t => t.categorySlug === category.slug);
 
   return (
@@ -22,22 +24,22 @@ export default function CategoryDetailPage() {
 
       {/* Category Hero */}
       <div className="page-feature-hero">
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: category.color || '#818cf8', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: category.color || 'var(--accent-primary)', fontSize: '0.8125rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
           <Sparkles size={14} />
           Category Spotlight
         </div>
         <h1 style={{ fontSize: '2.5rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
           Best {category.name} AI Tools
         </h1>
-        <p style={{ fontSize: '1.0625rem', color: '#94a3b8', maxWidth: '780px', lineHeight: '1.6', marginBottom: '1.5rem' }}>
+        <p style={{ fontSize: '1.0625rem', color: 'var(--text-secondary)', maxWidth: '780px', lineHeight: '1.6', marginBottom: '1.5rem' }}>
           {category.description}
         </p>
 
         {category.popularTasks && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: '600' }}>Popular Tasks:</span>
+            <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: '600' }}>Popular Tasks:</span>
             {category.popularTasks.map((t, idx) => (
-              <span key={idx} style={{ fontSize: '0.75rem', background: 'rgba(255, 255, 255, 0.06)', padding: '0.2rem 0.6rem', borderRadius: '9999px', color: '#cbd5e1' }}>
+              <span key={idx} style={{ fontSize: '0.75rem', background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', padding: '0.2rem 0.6rem', borderRadius: '9999px', color: 'var(--text-secondary)' }}>
                 {t}
               </span>
             ))}

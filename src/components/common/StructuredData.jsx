@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { tools, categories, tasks, comparisons } from '../../data/mockData';
 
-const SITE_URL = 'https://harshilbarvaliya.github.io/AI-directory';
+const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://harshilbarvaliya.github.io/AI-directory';
 const absolute = (path = '/') => `${SITE_URL}${path === '/' ? '/' : path}`;
 const homeFaq = [
   ['What is an AI tools directory?', 'An AI tools directory groups software by task, category, pricing and use case so you can discover and compare relevant products in one place.'],
@@ -16,8 +15,8 @@ const homeFaq = [
 function breadcrumbSchema(pathname, currentName) {
   const parts = pathname.split('/').filter(Boolean);
   if (!parts.length) return null;
-  const parentNames = { tool: 'AI Tools', category: 'Categories', categories: 'Categories', task: 'Tasks', compare: 'Compare', alternatives: 'Alternatives' };
-  const parentPaths = { tool: '/categories', category: '/categories', categories: '/categories', compare: '/compare', alternatives: '/alternatives' };
+  const parentNames = { tool: 'AI Tools', category: 'Categories', categories: 'Categories', industries: 'Industries', blog: 'Blog', compare: 'Compare', alternatives: 'Alternatives' };
+  const parentPaths = { tool: '/categories', category: '/categories', categories: '/categories', industries: '/industries', blog: '/blog', compare: '/compare', alternatives: '/alternatives' };
   const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') }];
   const parent = parts[0];
   if (parts.length > 1 && parentNames[parent]) {
@@ -48,68 +47,101 @@ export default function StructuredData() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const graph = [];
-    let currentName = pathname.split('/').filter(Boolean).pop()?.replaceAll('-', ' ') || 'AI Directory';
+    let cancelled = false;
 
-    if (pathname === '/') {
-      graph.push(
-        { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'AI Directory', url: absolute('/'), description: 'An independent directory for professionals and businesses discovering and comparing AI software.' },
-        { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'AI Directory', url: absolute('/'), publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'en' },
-        {
-          '@type': 'ItemList',
-          name: 'Featured AI tools',
-          numberOfItems: tools.filter(tool => tool.featured).slice(0, 6).length,
-          itemListElement: tools.filter(tool => tool.featured).slice(0, 6).map((tool, index) => ({
-            '@type': 'ListItem', position: index + 1,
-            item: { '@type': 'SoftwareApplication', name: tool.name, url: absolute(`/tool/${tool.slug}`), applicationCategory: tool.category }
-          }))
-        },
-        {
-          '@type': 'FAQPage',
-          mainEntity: homeFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } }))
+    async function updateSchema() {
+      const graph = [];
+      let currentName = pathname.split('/').filter(Boolean).pop()?.replaceAll('-', ' ') || 'AI Directory';
+
+      if (pathname === '/industries' || pathname.startsWith('/industries/')) {
+        const { industriesMeta } = await import('../../data/industriesData');
+        if (pathname === '/industries') {
+          graph.push(itemList('AI Tools by Industry', pathname, industriesMeta, 'CollectionPage', '/industries/'));
+          currentName = 'Industries';
+        } else {
+          const industry = industriesMeta.find(entry => entry.slug === pathname.split('/')[2]);
+          if (industry) currentName = industry.name;
         }
-      );
-      currentName = 'AI Directory';
-    } else if (pathname === '/categories') {
-      graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
-      currentName = 'AI Tool Categories';
-    } else if (pathname === '/compare') {
-      graph.push(itemList('AI Tool Comparisons', pathname, comparisons, 'WebPage', '/compare/'));
-      currentName = 'AI Tool Comparisons';
-    } else if (pathname.startsWith('/tool/')) {
-      const slug = pathname.split('/')[2];
-      const tool = tools.find(entry => entry.slug === slug);
-      if (tool) {
-        currentName = tool.name;
-        const numericPrice = tool.pricingType === 'Free' ? 0 : Number(tool.startingPrice.match(/[\d.]+/)?.[0] || 0);
-        graph.push({
-          '@type': 'SoftwareApplication',
-          name: tool.name,
-          url: absolute(pathname),
-          description: tool.tagline,
-          image: tool.logo,
-          applicationCategory: tool.category,
-          operatingSystem: 'Web',
-          offers: { '@type': 'Offer', price: numericPrice, priceCurrency: 'USD', url: tool.websiteUrl, availability: 'https://schema.org/OnlineOnly' }
-        });
+      } else if (pathname.startsWith('/blog/')) {
+        const { getBlogArticle } = await import('../../data/blogData');
+        const article = getBlogArticle(pathname.split('/')[2]);
+        if (article) currentName = article.title;
+      } else if (
+        pathname === '/' ||
+        pathname === '/categories' ||
+        pathname === '/compare' ||
+        pathname.startsWith('/tool/') ||
+        pathname.startsWith('/categories/') ||
+        pathname.startsWith('/category/')
+      ) {
+        const { tools, categories, comparisons } = await import('../../data/mockData');
+        if (pathname === '/') {
+          graph.push(
+            { '@type': 'Organization', '@id': `${SITE_URL}/#organization`, name: 'AI Directory', url: absolute('/'), description: 'An independent directory for professionals and businesses discovering and comparing AI software.' },
+            { '@type': 'WebSite', '@id': `${SITE_URL}/#website`, name: 'AI Directory', url: absolute('/'), publisher: { '@id': `${SITE_URL}/#organization` }, inLanguage: 'en' },
+            {
+              '@type': 'ItemList',
+              name: 'Featured AI tools',
+              numberOfItems: tools.filter(tool => tool.featured).slice(0, 6).length,
+              itemListElement: tools.filter(tool => tool.featured).slice(0, 6).map((tool, index) => ({
+                '@type': 'ListItem', position: index + 1,
+                item: { '@type': 'SoftwareApplication', name: tool.name, url: absolute(`/tool/${tool.slug}`), applicationCategory: tool.category }
+              }))
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: homeFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } }))
+            }
+          );
+          currentName = 'AI Directory';
+        } else if (pathname === '/categories') {
+          graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
+          currentName = 'AI Tool Categories';
+        } else if (pathname === '/compare') {
+          graph.push(itemList('AI Tool Comparisons', pathname, comparisons, 'WebPage', '/compare/'));
+          currentName = 'AI Tool Comparisons';
+        } else if (pathname.startsWith('/tool/')) {
+          const slug = pathname.split('/')[2];
+          const tool = tools.find(entry => entry.slug === slug);
+          if (tool) {
+            currentName = tool.name;
+            const numericPrice = tool.pricingType === 'Free' ? 0 : Number(tool.startingPrice.match(/[\d.]+/)?.[0] || 0);
+            graph.push({
+              '@type': 'SoftwareApplication',
+              name: tool.name,
+              url: absolute(pathname),
+              description: tool.tagline,
+              image: tool.logo,
+              applicationCategory: tool.category,
+              operatingSystem: 'Web',
+              offers: { '@type': 'Offer', price: numericPrice, priceCurrency: 'USD', url: tool.websiteUrl, availability: 'https://schema.org/OnlineOnly' }
+            });
+          }
+        } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
+          const category = categories.find(entry => entry.slug === pathname.split('/')[2]);
+          if (category) { currentName = category.name; graph.push(itemList(category.name, pathname, tools.filter(tool => tool.categorySlug === category.slug), 'SoftwareApplication', '/tool/')); }
+        }
       }
-    } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
-      const category = categories.find(entry => entry.slug === pathname.split('/')[2]);
-      if (category) { currentName = category.name; graph.push(itemList(category.name, pathname, tools.filter(tool => tool.categorySlug === category.slug), 'SoftwareApplication', '/tool/')); }
+
+      if (cancelled) return;
+      const breadcrumb = breadcrumbSchema(pathname, currentName);
+      if (breadcrumb) graph.push(breadcrumb);
+
+      document.querySelectorAll('script[data-ai-directory-schema]').forEach(node => node.remove());
+      if (graph.length) {
+        const script = document.createElement('script');
+        script.type = 'application/ld+json';
+        script.dataset.aiDirectorySchema = 'true';
+        script.text = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+        document.head.appendChild(script);
+      }
     }
 
-    const breadcrumb = breadcrumbSchema(pathname, currentName);
-    if (breadcrumb) graph.push(breadcrumb);
-
-    document.querySelectorAll('script[data-ai-directory-schema]').forEach(node => node.remove());
-    if (graph.length) {
-      const script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.dataset.aiDirectorySchema = 'true';
-      script.text = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
-      document.head.appendChild(script);
-    }
-    return () => document.querySelectorAll('script[data-ai-directory-schema]').forEach(node => node.remove());
+    updateSchema();
+    return () => {
+      cancelled = true;
+      document.querySelectorAll('script[data-ai-directory-schema]').forEach(node => node.remove());
+    };
   }, [pathname]);
 
   return null;
