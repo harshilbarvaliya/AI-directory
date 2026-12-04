@@ -224,7 +224,7 @@ export default function HomePage() {
         <div className="container">
           <div className="home-category-explorer-head">
             <span>Browse AI software by category</span>
-            <h2>Explore AI tools for every workflow</h2>
+            <h2>Explore AI tools for <span>every workflow</span></h2>
             <p>Compare software for coding, writing, research, design, video and everyday business productivity.</p>
           </div>
           <div className="home-category-explorer home-category-explorer-populated">
