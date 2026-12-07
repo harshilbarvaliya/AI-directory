@@ -683,7 +683,10 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     }
     return [{ title: '', description: '' }];
   });
-  const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
+  const [useCaseList, setUseCaseList] = useState(() => {
+    const initial = ex.tasks || tool.tasks || [];
+    return initial.length > 0 ? initial : [''];
+  });
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
   const [notIdealFor, setNotIdealFor] = useState(ex.notIdealFor || tool.notIdealFor || '');
 
@@ -765,7 +768,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         faqs: faqItems
           .map(f => ({ q: f.q.trim(), a: f.a.trim() }))
           .filter(f => f.q && f.a),
-        tasks: tasksText.split(',').map(s => s.trim()).filter(Boolean),
+        tasks: useCaseList.map(s => s.trim()).filter(Boolean),
         bestFor,
         notIdealFor,
         metaKeywords,
@@ -1052,34 +1055,38 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-card-head">
               <div>
                 <h2>Decision Guide & Common Use Cases</h2>
-                <p>Shown in &quot;Who should consider {name || 'this tool'}?&quot; and &quot;Common use cases&quot; on the tool page.</p>
+                <p>Minimal, bullet-based controls for &quot;Who should consider {name || 'this tool'}?&quot; and &quot;Common use cases&quot;.</p>
               </div>
             </div>
             <div className="admin-form-grid">
               <div className="admin-field">
-                <label>Best suited to (Best For)</label>
-                <input
+                <label>Best suited to</label>
+                <textarea
+                  rows={3}
                   value={bestFor}
                   onChange={e => setBestFor(e.target.value)}
                   placeholder="People and teams who want..."
                 />
               </div>
               <div className="admin-field">
-                <label>May not suit (Not Ideal For)</label>
-                <input
+                <label>May not suit</label>
+                <textarea
+                  rows={3}
                   value={notIdealFor}
                   onChange={e => setNotIdealFor(e.target.value)}
                   placeholder="Workflows that require..."
                 />
               </div>
-              <div className="admin-field is-full">
-                <label>Common Use Cases / Tasks (comma separated)</label>
-                <input
-                  value={tasksText}
-                  onChange={e => setTasksText(e.target.value)}
-                  placeholder="Automate Deep Web Research, Write Long-Form SEO Articles, Generate Full-Stack Code & UI"
-                />
-              </div>
+            </div>
+            <div style={{ marginTop: '1rem' }}>
+              <BulletListEditor
+                label="Common Use Cases"
+                tone="pro"
+                items={useCaseList}
+                onChange={setUseCaseList}
+                placeholder="e.g. Automate Deep Web Research"
+                addLabel="+ Add Use Case"
+              />
             </div>
           </section>
         </div>
