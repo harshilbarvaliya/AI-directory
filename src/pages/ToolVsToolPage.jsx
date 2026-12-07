@@ -1,28 +1,42 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { GitCompare, ChevronRight, Check, X, Star, ExternalLink } from 'lucide-react';
 import Button from '../components/common/Button';
 import NotFoundPage from './NotFoundPage';
 import { comparisons, tools } from '../data/mockData';
+import { loadCatalogOverrides, mergeToolOverride } from '../utils/catalogOverrides';
 
 export default function ToolVsToolPage() {
   const { compareSlug = '' } = useParams();
+  const [overrides, setOverrides] = useState({ toolMap: null, flagMap: null });
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogOverrides().then((data) => {
+      if (!cancelled) setOverrides({ toolMap: data.toolMap, flagMap: data.flagMap });
+    });
+    return () => { cancelled = true; };
+  }, []);
+
   const comp = comparisons.find(c => c.slug === compareSlug);
 
   const [slugA, slugB] = compareSlug.split('-vs-');
-  const toolA =
+  const baseA =
     (comp ? tools.find(t => t.slug === comp.toolASlug || t.name.toLowerCase() === comp.toolA.toLowerCase()) : null) ||
     tools.find(t => t.slug === slugA);
-  const toolB =
+  const baseB =
     (comp ? tools.find(t => t.slug === comp.toolBSlug || t.name.toLowerCase() === comp.toolB.toLowerCase()) : null) ||
     tools.find(t => t.slug === slugB);
+
+  const toolA = useMemo(() => mergeToolOverride(baseA, overrides.toolMap, overrides.flagMap), [baseA, overrides]);
+  const toolB = useMemo(() => mergeToolOverride(baseB, overrides.toolMap, overrides.flagMap), [baseB, overrides]);
 
   if (!toolA || !toolB || toolA.id === toolB.id) {
     return <NotFoundPage />;
   }
 
-  const titleA = comp?.toolA || toolA?.name || 'Tool A';
-  const titleB = comp?.toolB || toolB?.name || 'Tool B';
+  const titleA = toolA?.name || comp?.toolA || 'Tool A';
+  const titleB = toolB?.name || comp?.toolB || 'Tool B';
 
   return (
     <div className="page-wrapper container">

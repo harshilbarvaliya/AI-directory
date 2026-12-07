@@ -641,6 +641,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [prosText, setProsText] = useState((ex.pros || tool.pros || []).join('\n'));
   const [consText, setConsText] = useState((ex.cons || tool.cons || []).join('\n'));
   const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
+  const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
   const [notIdealFor, setNotIdealFor] = useState(ex.notIdealFor || tool.notIdealFor || '');
 
@@ -698,6 +699,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         pros: prosText.split('\n').map(s => s.trim()).filter(Boolean),
         cons: consText.split('\n').map(s => s.trim()).filter(Boolean),
         features: keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
+        tasks: tasksText.split(',').map(s => s.trim()).filter(Boolean),
         bestFor,
         notIdealFor,
         metaKeywords,
@@ -840,6 +842,10 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-field">
               <label>Key Features (one per line)</label>
               <textarea rows={4} value={keyFeaturesText} onChange={e => setKeyFeaturesText(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+              <label>Use Cases &amp; Tasks (comma separated — shown on Compare page)</label>
+              <input value={tasksText} onChange={e => setTasksText(e.target.value)} placeholder="Writing, Coding, Research" />
             </div>
             <div className="admin-form-grid" style={{ marginTop: '0.85rem' }}>
               <div className="admin-field">
