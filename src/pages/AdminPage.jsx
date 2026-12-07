@@ -854,17 +854,27 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-gallery-grid">
               <div className="admin-field">
                 <label>Tool Logo * (.webp)</label>
-                <div className="admin-gallery-preview admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('logo')} role="button" tabIndex={0}>
+                <button type="button" className="admin-gallery-preview admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('logo')}>
                   {logo ? <img src={logo} alt={logoMeta.alt || `${name} logo`} /> : <span>Click to add .webp logo</span>}
+                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <small className="admin-media-caption" style={{ marginTop: 0 }}>{logoMeta.fileName} · Alt: {logoMeta.alt || '—'}</small>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMediaModalTarget('logo')}>
+                    Edit / Replace .webp
+                  </button>
                 </div>
-                <small className="admin-media-caption">{logoMeta.fileName} · Alt: {logoMeta.alt || '—'}</small>
               </div>
               <div className="admin-field">
                 <label>Tool Website Image (.webp)</label>
-                <div className="admin-gallery-preview is-wide admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('screenshot')} role="button" tabIndex={0}>
+                <button type="button" className="admin-gallery-preview is-wide admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('screenshot')}>
                   {previewScreenshot ? <img src={previewScreenshot} alt={screenshotMeta.alt || `${name} preview`} /> : <span>Click to add .webp image</span>}
+                </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <small className="admin-media-caption" style={{ marginTop: 0 }}>{screenshotMeta.fileName} · Alt: {screenshotMeta.alt || '—'}</small>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setMediaModalTarget('screenshot')}>
+                    Edit / Replace .webp
+                  </button>
                 </div>
-                <small className="admin-media-caption">{screenshotMeta.fileName} · Alt: {screenshotMeta.alt || '—'}</small>
               </div>
             </div>
 
@@ -1470,7 +1480,15 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
   };
 
   return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+    <div
+      className="admin-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="media-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="admin-media-modal">
         <div className="admin-media-modal-head">
           <h2 id="media-modal-title">{title}</h2>

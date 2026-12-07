@@ -19391,7 +19391,12 @@ main .page-hero-title {
   color: #334155;
   cursor: pointer;
 }
-.admin-webp-opt input { width: auto !important; accent-color: #4f46e5; }
+
+.admin-webp-opt input {
+  width: auto !important;
+  accent-color: #4f46e5;
+}
+
 .admin-gallery-error {
   display: flex;
   align-items: center;
@@ -19406,7 +19411,15 @@ main .page-hero-title {
   font-size: 0.8rem;
   font-weight: 600;
 }
-.admin-gallery-error button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; }
+
+.admin-gallery-error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
 .admin-img-controls {
   display: grid;
   grid-template-columns: 1fr 1fr auto auto;
@@ -19414,6 +19427,7 @@ main .page-hero-title {
   gap: 0.45rem;
   margin-top: 0.45rem;
 }
+
 .admin-img-controls label {
   display: flex;
   flex-direction: column;
@@ -19421,17 +19435,20 @@ main .page-hero-title {
   font-size: 0.7rem !important;
   color: #64748b !important;
 }
+
 .admin-img-controls input[type="number"],
 .admin-img-controls select {
   padding: 0.35rem 0.45rem !important;
   font-size: 0.76rem !important;
 }
+
 .admin-img-controls input[type="color"] {
   width: 36px !important;
   height: 30px !important;
   padding: 2px !important;
   cursor: pointer;
 }
+
 .admin-bg-clear {
   height: 30px;
   padding: 0 0.55rem;
@@ -19443,7 +19460,12 @@ main .page-hero-title {
   font-weight: 600;
   cursor: pointer;
 }
-.admin-bg-clear.active { background: #eef2ff; border-color: #6366f1; color: #4338ca; }
+
+.admin-bg-clear.active {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #4338ca;
+}
 
 /* Media Details Modal (Strapi-style in Website Indigo/Slate Theme) */
 .admin-gallery-preview.is-checkered {
@@ -19462,6 +19484,17 @@ main .page-hero-title {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
 }
 .admin-media-modal {
   width: 100%;
