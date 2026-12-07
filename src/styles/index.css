@@ -19058,8 +19058,17 @@ main .page-hero-title {
   font-weight: 600;
   font-size: 0.875rem;
 }
-.admin-sidebar nav a:hover { background: #f8fafc; color: #0f172a; }
-.admin-sidebar nav a.active { color: #4338ca; background: #eef2ff; }
+
+.admin-sidebar nav a:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.admin-sidebar nav a.active {
+  color: #4338ca;
+  background: #eef2ff;
+}
+
 .admin-quick-links a {
   display: flex;
   align-items: center;
@@ -19073,9 +19082,21 @@ main .page-hero-title {
   text-decoration: none;
   color: inherit;
 }
-.admin-quick-links a:hover { border-color: #6366f1; background: #eef2ff; }
-.admin-table-link { color: #0f172a; text-decoration: none; }
-.admin-table-link:hover { color: #4f46e5; text-decoration: underline; }
+
+.admin-quick-links a:hover {
+  border-color: #6366f1;
+  background: #eef2ff;
+}
+
+.admin-table-link {
+  color: #0f172a;
+  text-decoration: none;
+}
+
+.admin-table-link:hover {
+  color: #4f46e5;
+  text-decoration: underline;
+}
 
 /* Brand Logo Image Sizing */
 .premium-brand-logo {
@@ -19096,4 +19117,12 @@ main .page-hero-title {
   border-radius: 7px;
   object-fit: cover;
   display: block;
+}
+
+.admin-brand-logo {
+  width: 100%;
+  max-width: 196px;
+  height: auto;
+  display: block;
+  object-fit: contain;
 }

@@ -241,7 +241,9 @@ export default function AdminPage() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <a href={MAIN_SITE_URL} className="admin-brand"><span>Online AI</span> Directory <small>Admin</small></a>
+        <a href={MAIN_SITE_URL} className="admin-brand" title="Visit Online AI Tools Directory">
+          <img src="/assets/brand-logo.png" alt="Online AI Tools Directory" className="admin-brand-logo" />
+        </a>
         <nav aria-label="Admin navigation">
           {navItems.map(({ label, to, icon: Icon, end }) => (
             <NavLink
