@@ -173,11 +173,7 @@ export default function Header() {
     <header className={`premium-site-header header-variant-a${scrolled ? ' is-scrolled' : ''}`}>
       <div className="container premium-header-inner">
         <Link to="/" className="premium-brand" aria-label="Online AI Tools Directory home" onClick={closeMenu}>
-          <span className="premium-brand-mark"><Sparkles size={20} /></span>
-          <span className="premium-brand-copy">
-            <strong>Online AI <span>Tools Directory</span></strong>
-            <small>Independent AI reviews</small>
-          </span>
+          <img src="/assets/brand-logo.png" alt="Online AI Tools Directory" className="premium-brand-logo" width="190" height="40" />
         </Link>
 
         <nav className="premium-desktop-nav" ref={navRef} aria-label="Primary navigation">

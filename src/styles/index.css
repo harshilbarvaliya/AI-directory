@@ -19039,7 +19039,11 @@ main .page-hero-title {
   }
 }
 
-.admin-payment-text { color: #d97706; font-weight: 600; font-size: 0.78rem; }
+.admin-payment-text {
+  color: #d97706;
+  font-weight: 600;
+  font-size: 0.78rem;
+}
 
 /* Admin Sidebar NavLink, Quick Links & Table Links */
 .admin-sidebar nav a {
@@ -19072,3 +19076,24 @@ main .page-hero-title {
 .admin-quick-links a:hover { border-color: #6366f1; background: #eef2ff; }
 .admin-table-link { color: #0f172a; text-decoration: none; }
 .admin-table-link:hover { color: #4f46e5; text-decoration: underline; }
+
+/* Brand Logo Image Sizing */
+.premium-brand-logo {
+  height: 38px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+[data-theme="dark"] .premium-brand-logo {
+  height: 40px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+}
+.classic-footer-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+}

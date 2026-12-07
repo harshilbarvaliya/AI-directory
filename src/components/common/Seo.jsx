@@ -123,7 +123,9 @@ export default function Seo() {
       setMeta('meta[property="og:description"]', 'property', 'og:description').content = description;
       setMeta('meta[property="og:type"]', 'property', 'og:type').content = 'website';
       setMeta('meta[property="og:url"]', 'property', 'og:url').content = canonicalUrl;
-      setMeta('meta[name="twitter:card"]', 'name', 'twitter:card').content = 'summary';
+      setMeta('meta[property="og:image"]', 'property', 'og:image').content = `${SITE}/assets/og-banner.jpg`;
+      setMeta('meta[name="twitter:card"]', 'name', 'twitter:card').content = 'summary_large_image';
+      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image').content = `${SITE}/assets/og-banner.jpg`;
       let canonical = document.head.querySelector('link[rel="canonical"]');
       if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
       canonical.href = canonicalUrl;

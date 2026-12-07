@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
 import { ADMIN_SITE_URL, isAdminHost } from '../utils/adminHost';
@@ -8,6 +8,7 @@ import { ADMIN_SITE_URL, isAdminHost } from '../utils/adminHost';
 export default function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const adminPortal = isAdminHost();
 
@@ -45,19 +46,60 @@ export default function LoginPage() {
     }
   };
 
+  if (adminPortal) {
+    return (
+      <div className="vz-auth-page">
+        <div className="vz-auth-hero">
+          <div className="vz-auth-brand">
+            <span className="vz-auth-brand-icon"><Sparkles size={20} /></span>
+            <span>Online AI Directory</span>
+          </div>
+          <svg className="vz-auth-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,32 C360,115 1080,115 1440,32 L1440,120 L0,120 Z" />
+          </svg>
+        </div>
+        <div className="vz-auth-card-wrap">
+          <div className="vz-auth-card">
+            <div className="vz-auth-card-head">
+              <h1>Welcome Online AI Directory !</h1>
+              <p>Please Sign in to continue</p>
+            </div>
+            <form onSubmit={signIn} className="vz-auth-form">
+              {error && <p role="alert" className="vz-auth-error">{error}</p>}
+              <div className="vz-auth-field">
+                <label htmlFor="admin-email">Email</label>
+                <input id="admin-email" name="email" type="email" required placeholder="admin@onlineaitoolsdirectory.com" />
+              </div>
+              <div className="vz-auth-field">
+                <label htmlFor="admin-password">Password</label>
+                <div className="vz-auth-pass-wrap">
+                  <input id="admin-password" name="password" type={showPassword ? 'text' : 'password'} required placeholder="••••••••" />
+                  <button type="button" className="vz-auth-eye" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+              <label className="vz-auth-remember">
+                <input type="checkbox" defaultChecked />
+                <span>Remember me</span>
+              </label>
+              <button type="submit" className="vz-btn-teal" disabled={submitting}>
+                {submitting ? 'Signing In...' : 'Sign In'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page-wrapper container" style={{ maxWidth: '440px', paddingTop: '3.5rem' }}>
       <div className="glass-card" style={{ padding: '2.5rem', borderRadius: '24px', border: '1px solid var(--border-subtle)' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: 'linear-gradient(135deg, #6366f1, #8b5cf6)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#ffffff', margin: '0 auto 1rem' }}>
-            <Sparkles size={22} />
-          </div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-            {adminPortal ? 'Admin Portal' : 'Welcome Back'}
-          </h1>
-          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-            {adminPortal ? 'Sign in with your admin account to manage content and SEO.' : 'Access your saved tools, collections, and founder portal.'}
-          </p>
+          <img src="/assets/brand-icon.jpg" alt="Online AI Tools Directory" style={{ width: '46px', height: '46px', borderRadius: '12px', objectFit: 'cover', margin: '0 auto 1rem', display: 'block' }} />
+          <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>Welcome Back</h1>
+          <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Access your saved tools, collections, and founder portal.</p>
         </div>
 
         <form onSubmit={signIn} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>

@@ -113,7 +113,7 @@ export default function Footer({ cta = defaultFooterCta }) {
         </div>
 
         <div className="classic-footer-bottom">
-          <div><span className="classic-footer-mark"><Sparkles size={13} /></span><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research.</span></div>
+          <div><img src="/assets/brand-icon.jpg" alt="" className="classic-footer-logo" width="24" height="24" /><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research.</span></div>
           <div className="classic-footer-socials">
             <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><Twitter size={16} /></a>
             <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>
