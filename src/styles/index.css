@@ -19137,3 +19137,48 @@ main .page-hero-title {
   border-color: #4f46e5;
   background: #eef2ff;
 }
+
+/* Bullet Point Editor for Pros & Cons */
+.admin-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.admin-bullet-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.admin-bullet-dot {
+  font-size: 1.2rem;
+  line-height: 1;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.admin-bullet-dot.pro { color: #059669; }
+.admin-bullet-dot.con { color: #d97706; }
+.admin-bullet-remove {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.admin-bullet-remove:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+.admin-bullet-add {
+  align-self: flex-start;
+  padding: 0.38rem 0.75rem;
+  border: 1px dashed #c7d2fe;
+  border-radius: 7px;
+  background: #f8faff;
+  color: #4f46e5;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-bullet-add:hover { background: #eef2ff; border-color: #6366f1; }

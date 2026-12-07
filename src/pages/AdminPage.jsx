@@ -642,8 +642,14 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [tagline, setTagline] = useState(override?.tagline || tool.tagline || '');
   const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || defaultShortDesc);
   const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || defaultFullDesc);
-  const [prosText, setProsText] = useState((ex.pros || tool.pros || tool.features?.slice(0, 3) || []).join('\n'));
-  const [consText, setConsText] = useState((ex.cons || tool.cons || [tool.notIdealFor, 'Pricing, usage limits and feature access can vary by plan or region.'].filter(Boolean)).join('\n'));
+  const [prosList, setProsList] = useState(() => {
+    const initial = ex.pros || tool.pros || tool.features?.slice(0, 3) || [];
+    return initial.length > 0 ? initial : [''];
+  });
+  const [consList, setConsList] = useState(() => {
+    const initial = ex.cons || tool.cons || [tool.notIdealFor, 'Pricing, usage limits and feature access can vary by plan or region.'].filter(Boolean);
+    return initial.length > 0 ? initial : [''];
+  });
   const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
   const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
@@ -700,8 +706,8 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         reviewsCount: Number(reviewCount) || tool.reviewsCount,
         followType,
         accessTags,
-        pros: prosText.split('\n').map(s => s.trim()).filter(Boolean),
-        cons: consText.split('\n').map(s => s.trim()).filter(Boolean),
+        pros: prosList.map(s => s.trim()).filter(Boolean),
+        cons: consList.map(s => s.trim()).filter(Boolean),
         features: keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
         tasks: tasksText.split(',').map(s => s.trim()).filter(Boolean),
         bestFor,
@@ -833,14 +839,22 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               <textarea rows={6} value={fullDescription} onChange={e => setFullDescription(e.target.value)} />
             </div>
             <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
-              <div className="admin-field">
-                <label>Pros (one per line)</label>
-                <textarea rows={5} value={prosText} onChange={e => setProsText(e.target.value)} placeholder="Fast output&#10;Easy to use" />
-              </div>
-              <div className="admin-field">
-                <label>Cons (one per line)</label>
-                <textarea rows={5} value={consText} onChange={e => setConsText(e.target.value)} placeholder="Limited free tier" />
-              </div>
+              <BulletListEditor
+                label="Pros"
+                tone="pro"
+                items={prosList}
+                onChange={setProsList}
+                placeholder="Add a pro point..."
+                addLabel="+ Add Pro"
+              />
+              <BulletListEditor
+                label="Cons"
+                tone="con"
+                items={consList}
+                onChange={setConsList}
+                placeholder="Add a con point..."
+                addLabel="+ Add Con"
+              />
             </div>
           </section>
         </div>
@@ -1189,6 +1203,39 @@ function PlansAdmin({ onAction }) {
       <section className="admin-stats"><Stat icon={CreditCard} label="Payment gateway" value="Manual" detail="Connect Stripe/Razorpay webhook when ready" tone="amber" /><Stat icon={BadgeDollarSign} label="Plans configured" value={founderPricingPlans.length} detail="Active founder tiers" tone="green" /></section>
       <section className="admin-card"><div className="admin-card-head"><div><h2>Founder plans</h2><p>Published pricing configuration. Payment does not influence organic ranking.</p></div></div><div className="admin-taxonomy">{founderPricingPlans.map(plan => <div key={plan.id}><div><strong>{plan.name}</strong><p>{plan.description}</p></div><span>{plan.price} · {plan.period}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => onAction(`Managing "${plan.name}"`)}>Manage</button></div>)}</div></section>
     </>
+  );
+}
+
+function BulletListEditor({ label, tone, items, onChange, placeholder, addLabel }) {
+  const updateItem = (idx, value) => {
+    onChange(items.map((item, i) => (i === idx ? value : item)));
+  };
+  const removeItem = (idx) => {
+    const next = items.filter((_, i) => i !== idx);
+    onChange(next.length > 0 ? next : ['']);
+  };
+  const addItem = () => onChange([...items, '']);
+
+  return (
+    <div className="admin-field">
+      <label>{label}</label>
+      <div className="admin-bullet-list">
+        {items.map((item, idx) => (
+          <div className="admin-bullet-row" key={idx}>
+            <span className={`admin-bullet-dot ${tone}`} aria-hidden="true">•</span>
+            <input
+              value={item}
+              onChange={e => updateItem(idx, e.target.value)}
+              placeholder={placeholder}
+            />
+            <button type="button" className="admin-bullet-remove" onClick={() => removeItem(idx)} aria-label={`Remove ${label} item`}>
+              ×
+            </button>
+          </div>
+        ))}
+        <button type="button" className="admin-bullet-add" onClick={addItem}>{addLabel}</button>
+      </div>
+    </div>
   );
 }
 
