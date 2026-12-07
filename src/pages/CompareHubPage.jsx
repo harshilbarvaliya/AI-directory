@@ -13,9 +13,11 @@ import {
   Star,
   X
 } from 'lucide-react';
-import { comparisons, tools } from '../data/mockData';
+import { comparisons } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
+  const { tools } = useCatalogData();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const wrapRef = useRef(null);
@@ -116,6 +118,7 @@ function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
 }
 
 export default function CompareHubPage() {
+  const { tools } = useCatalogData();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const hasUrlTools = useMemo(() => {

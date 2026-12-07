@@ -1,9 +1,10 @@
 import React from 'react';
 import { Award, Star, CheckCircle2, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function ReviewsPage() {
+  const { tools } = useCatalogData();
   return (
     <div className="page-wrapper container">
       <div className="page-hero">

@@ -100,7 +100,9 @@ export function useCatalogData() {
   );
 
   const categories = useMemo(
-    () => baseCategories.map((c) => mergeCategoryOverride(c, overrides.categoryMap)),
+    () => baseCategories
+      .map((c) => mergeCategoryOverride(c, overrides.categoryMap))
+      .filter((c) => c.status !== 'HIDDEN'),
     [overrides]
   );
 

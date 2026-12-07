@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import ToolCard from '../components/cards/ToolCard';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function AiFinderPage() {
+  const { tools } = useCatalogData();
   const [role, setRole] = useState('developer');
   const [budget, setBudget] = useState('freemium');
   const [generated, setGenerated] = useState(false);

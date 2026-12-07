@@ -2,9 +2,10 @@ import React from 'react';
 import { Rocket, Sparkles } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import Button from '../components/common/Button';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function LaunchesPage() {
+  const { tools } = useCatalogData();
   const launchTools = tools.filter(t => t.new || t.trending);
 
   return (

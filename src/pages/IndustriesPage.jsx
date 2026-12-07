@@ -24,8 +24,8 @@ import {
 } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import NotFoundPage from './NotFoundPage';
-import { tools } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 const iconByKey = {
   code: Code2,
@@ -52,6 +52,7 @@ export const industriesList = industriesMeta.map(item => ({
 }));
 
 export default function IndustriesPage() {
+  const { tools } = useCatalogData();
   const { slug } = useParams();
   const [query, setQuery] = useState('');
 

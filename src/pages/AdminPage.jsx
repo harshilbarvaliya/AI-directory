@@ -584,7 +584,9 @@ function CategoriesTableView({ overrides }) {
           <tbody>
             {filtered.map(row => {
               const ov = overrides[row.id];
+              const ex = ov?.extra_json || {};
               const name = ov?.name || row.name;
+              const status = ex.status || 'ACTIVE';
               const createdDate = formatAdminDate('2026-01-31');
               const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
               return (
@@ -593,7 +595,7 @@ function CategoriesTableView({ overrides }) {
                   <td>{tools.filter(t => t.categorySlug === row.slug).length}</td>
                   <td>{createdDate}</td>
                   <td>{updatedDate}</td>
-                  <td><span className="admin-status-text is-live">ACTIVE</span></td>
+                  <td><span className={`admin-status-text ${status === 'HIDDEN' ? 'is-offline' : 'is-live'}`}>{status}</span></td>
                   <td>
                     <div className="admin-action-wrap">
                       <button type="button" className="admin-dots-btn" onClick={() => setOpenMenuId(openMenuId === row.id ? null : row.id)} aria-label={`Actions for ${name}`}>
@@ -952,6 +954,9 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
 
   const [name, setName] = useState(override?.name || category.name || '');
   const [description, setDescription] = useState(override?.description || category.description || '');
+  const [popularTasksText, setPopularTasksText] = useState((ex.popularTasks || category.popularTasks || []).join(', '));
+  const [color, setColor] = useState(ex.color || category.color || '#6366f1');
+  const [status, setStatus] = useState(ex.status || 'ACTIVE');
   const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
   const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
   const [metaKeywords, setMetaKeywords] = useState(ex.metaKeywords || `${category.name}, AI tools`);
@@ -964,7 +969,12 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
       description,
       metaTitle,
       metaDescription,
-      extra: { metaKeywords }
+      extra: {
+        metaKeywords,
+        popularTasks: popularTasksText.split(',').map(s => s.trim()).filter(Boolean),
+        color,
+        status
+      }
     });
   };
 
@@ -996,6 +1006,23 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
             <div className="admin-field" style={{ marginTop: '0.85rem' }}>
               <label>Category Content / Description *</label>
               <textarea rows={5} value={description} onChange={e => setDescription(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+              <label>Popular Tasks / Workflows (comma separated)</label>
+              <input value={popularTasksText} onChange={e => setPopularTasksText(e.target.value)} placeholder="Code generation, Bug fixing, API docs" />
+            </div>
+            <div className="admin-form-grid" style={{ marginTop: '0.85rem' }}>
+              <div className="admin-field">
+                <label>Accent Color</label>
+                <input type="color" value={color} onChange={e => setColor(e.target.value)} style={{ height: '40px', padding: '4px' }} />
+              </div>
+              <div className="admin-field">
+                <label>Status</label>
+                <select value={status} onChange={e => setStatus(e.target.value)}>
+                  <option value="ACTIVE">ACTIVE</option>
+                  <option value="HIDDEN">HIDDEN</option>
+                </select>
+              </div>
             </div>
           </section>
         </div>
