@@ -1047,6 +1047,41 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               </div>
             </section>
           </div>
+
+          <section className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <h2>Decision Guide & Common Use Cases</h2>
+                <p>Shown in &quot;Who should consider {name || 'this tool'}?&quot; and &quot;Common use cases&quot; on the tool page.</p>
+              </div>
+            </div>
+            <div className="admin-form-grid">
+              <div className="admin-field">
+                <label>Best suited to (Best For)</label>
+                <input
+                  value={bestFor}
+                  onChange={e => setBestFor(e.target.value)}
+                  placeholder="People and teams who want..."
+                />
+              </div>
+              <div className="admin-field">
+                <label>May not suit (Not Ideal For)</label>
+                <input
+                  value={notIdealFor}
+                  onChange={e => setNotIdealFor(e.target.value)}
+                  placeholder="Workflows that require..."
+                />
+              </div>
+              <div className="admin-field is-full">
+                <label>Common Use Cases / Tasks (comma separated)</label>
+                <input
+                  value={tasksText}
+                  onChange={e => setTasksText(e.target.value)}
+                  placeholder="Automate Deep Web Research, Write Long-Form SEO Articles, Generate Full-Stack Code & UI"
+                />
+              </div>
+            </div>
+          </section>
         </div>
 
         <div className="admin-editor-col">
