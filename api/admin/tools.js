@@ -3,7 +3,7 @@ import { getSessionUser } from '../_lib/auth.js';
 import { readBody, sendJson } from '../_lib/http.js';
 
 export default async function handler(req, res) {
-  if (req.method !== 'PATCH') {
+  if (req.method !== 'PATCH' && req.method !== 'PUT') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
@@ -15,11 +15,6 @@ export default async function handler(req, res) {
 
     const body = await readBody(req);
     const toolId = String(body.toolId || '').trim();
-    const published = Boolean(body.published);
-    const verified = Boolean(body.verified);
-    const sponsored = Boolean(body.sponsored);
-    const featured = Boolean(body.featured);
-
     if (!toolId) {
       return sendJson(res, 400, { error: 'toolId is required.' });
     }
@@ -27,20 +22,53 @@ export default async function handler(req, res) {
     const sql = getSql();
     await ensureSchema(sql);
 
+    if (req.method === 'PATCH') {
+      const published = Boolean(body.published);
+      const verified = Boolean(body.verified);
+      const sponsored = Boolean(body.sponsored);
+      const featured = Boolean(body.featured);
+
+      const rows = await sql`
+        INSERT INTO tool_flags (tool_id, published, verified, sponsored, featured, updated_at)
+        VALUES (${toolId}, ${published}, ${verified}, ${sponsored}, ${featured}, NOW())
+        ON CONFLICT (tool_id) DO UPDATE SET
+          published = EXCLUDED.published,
+          verified = EXCLUDED.verified,
+          sponsored = EXCLUDED.sponsored,
+          featured = EXCLUDED.featured,
+          updated_at = NOW()
+        RETURNING tool_id, published, verified, sponsored, featured
+      `;
+      return sendJson(res, 200, { flag: rows[0] });
+    }
+
+    const name = String(body.name || '').trim();
+    const tagline = String(body.tagline || '').trim();
+    const shortDescription = String(body.shortDescription || '').trim();
+    const fullDescription = String(body.fullDescription || '').trim();
+    const metaTitle = String(body.metaTitle || '').trim();
+    const metaDescription = String(body.metaDescription || '').trim();
+
     const rows = await sql`
-      INSERT INTO tool_flags (tool_id, published, verified, sponsored, featured, updated_at)
-      VALUES (${toolId}, ${published}, ${verified}, ${sponsored}, ${featured}, NOW())
+      INSERT INTO tool_overrides (
+        tool_id, name, tagline, short_description, full_description, meta_title, meta_description, updated_at
+      )
+      VALUES (
+        ${toolId}, ${name}, ${tagline}, ${shortDescription}, ${fullDescription}, ${metaTitle}, ${metaDescription}, NOW()
+      )
       ON CONFLICT (tool_id) DO UPDATE SET
-        published = EXCLUDED.published,
-        verified = EXCLUDED.verified,
-        sponsored = EXCLUDED.sponsored,
-        featured = EXCLUDED.featured,
+        name = EXCLUDED.name,
+        tagline = EXCLUDED.tagline,
+        short_description = EXCLUDED.short_description,
+        full_description = EXCLUDED.full_description,
+        meta_title = EXCLUDED.meta_title,
+        meta_description = EXCLUDED.meta_description,
         updated_at = NOW()
-      RETURNING tool_id, published, verified, sponsored, featured
+      RETURNING tool_id, name, tagline, short_description, full_description, meta_title, meta_description, updated_at
     `;
 
-    return sendJson(res, 200, { flag: rows[0] });
+    return sendJson(res, 200, { override: rows[0] });
   } catch (error) {
-    return sendJson(res, 500, { error: error.message || 'Failed to update tool flags.' });
+    return sendJson(res, 500, { error: error.message || 'Failed to update tool.' });
   }
 }

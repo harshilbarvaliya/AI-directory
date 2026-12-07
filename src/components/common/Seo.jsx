@@ -66,13 +66,30 @@ export default function Seo() {
           pathname.endsWith('-alternatives') ||
           pathname.startsWith('/compare/')
         ) {
-          const { tools, categories, comparisons } = await import('../../data/mockData');
+          const [{ tools, categories, comparisons }, overrides] = await Promise.all([
+            import('../../data/mockData'),
+            import('../../utils/catalogOverrides').then(m => m.loadCatalogOverrides()).catch(() => ({ toolMap: {}, categoryMap: {} }))
+          ]);
           if (pathname.startsWith('/tool/')) {
             const tool = tools.find(x => x.slug === pathname.split('/')[2]);
-            if (tool) seo = [`${tool.name}: Features, Pricing and Alternatives`, `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`];
+            if (tool) {
+              const ov = overrides.toolMap?.[tool.id];
+              const toolName = ov?.name || tool.name;
+              seo = [
+                ov?.meta_title || `${toolName}: Features, Pricing and Alternatives`,
+                ov?.meta_description || `${toolName} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`
+              ];
+            }
           } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
             const item = categories.find(x => x.slug === pathname.split('/')[2]);
-            if (item) seo = [`Best ${item.name} AI Tools: Compare Features and Pricing`, `Explore ${item.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${item.name.toLowerCase()} tasks.`];
+            if (item) {
+              const ov = overrides.categoryMap?.[item.id];
+              const catName = ov?.name || item.name;
+              seo = [
+                ov?.meta_title || `Best ${catName} AI Tools: Compare Features and Pricing`,
+                ov?.meta_description || `Explore ${catName.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${catName.toLowerCase()} tasks.`
+              ];
+            }
           } else if (pathname.startsWith('/alternatives/') || pathname.endsWith('-alternatives')) {
             const altSlug = pathname.startsWith('/alternatives/')
               ? pathname.split('/')[2]

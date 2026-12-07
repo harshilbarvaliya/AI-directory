@@ -1,13 +1,25 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import NotFoundPage from './NotFoundPage';
 import { categories, tools } from '../data/mockData';
+import { loadCatalogOverrides, mergeCategoryOverride } from '../utils/catalogOverrides';
 
 export default function CategoryDetailPage() {
   const { slug } = useParams();
-  const category = categories.find(c => c.slug === slug);
+  const [categoryMap, setCategoryMap] = useState(null);
+  const baseCategory = categories.find(c => c.slug === slug);
+  const category = useMemo(() => mergeCategoryOverride(baseCategory, categoryMap), [baseCategory, categoryMap]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogOverrides().then((data) => {
+      if (!cancelled) setCategoryMap(data.categoryMap);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
   if (!category) return <NotFoundPage />;
   const categoryTools = tools.filter(t => t.categorySlug === category.slug);
 

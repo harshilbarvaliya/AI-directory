@@ -1,0 +1,22 @@
+import { ensureSchema, getSql } from './_lib/db.js';
+import { sendJson } from './_lib/http.js';
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    const [toolOverrides, categoryOverrides] = await Promise.all([
+      sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description FROM tool_overrides`,
+      sql`SELECT category_id, name, description, meta_title, meta_description FROM category_overrides`
+    ]);
+
+    return sendJson(res, 200, { toolOverrides, categoryOverrides });
+  } catch {
+    return sendJson(res, 200, { toolOverrides: [], categoryOverrides: [] });
+  }
+}

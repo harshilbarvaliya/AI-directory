@@ -16,6 +16,7 @@ import {
 import Badge from '../components/common/Badge';
 import NotFoundPage from './NotFoundPage';
 import { tools } from '../data/mockData';
+import { loadCatalogOverrides, mergeToolOverride } from '../utils/catalogOverrides';
 
 const pricingCopy = {
   Free: 'Free access is listed for this product.',
@@ -27,7 +28,17 @@ const pricingCopy = {
 export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
-  const tool = tools.find((entry) => entry.slug === slug);
+  const [toolMap, setToolMap] = useState(null);
+  const baseTool = tools.find((entry) => entry.slug === slug);
+  const tool = useMemo(() => mergeToolOverride(baseTool, toolMap), [baseTool, toolMap]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogOverrides().then((data) => {
+      if (!cancelled) setToolMap(data.toolMap);
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const relatedTools = useMemo(
     () => (tool ? tools.filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug).slice(0, 3) : []),
