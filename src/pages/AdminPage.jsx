@@ -4,7 +4,8 @@ import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
-  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2
+  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
+  Download, Copy, Crop, X
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
@@ -632,12 +633,23 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
 
   const [logo, setLogo] = useState(ex.logo || tool.logo || '');
   const [screenshot, setScreenshot] = useState(ex.screenshot || tool.screenshot || '');
-  const [logoSize, setLogoSize] = useState(ex.logoStyle?.size || 88);
-  const [logoFit, setLogoFit] = useState(ex.logoStyle?.fit || 'contain');
-  const [logoBg, setLogoBg] = useState(ex.logoStyle?.bg || '#ffffff');
-  const [screenshotScale, setScreenshotScale] = useState(ex.screenshotStyle?.scale || 100);
-  const [screenshotFit, setScreenshotFit] = useState(ex.screenshotStyle?.fit || 'cover');
-  const [screenshotBg, setScreenshotBg] = useState(ex.screenshotStyle?.bg || '#f8fafc');
+  const [logoMeta, setLogoMeta] = useState(ex.logoMeta || {
+    fileName: `${tool.slug}-logo.webp`,
+    alt: `${tool.name} logo`,
+    caption: `${tool.name} logo`,
+    sizeText: '—',
+    dimensions: '—',
+    date: new Date().toLocaleDateString('en-US')
+  });
+  const [screenshotMeta, setScreenshotMeta] = useState(ex.screenshotMeta || {
+    fileName: `${tool.slug}-preview.webp`,
+    alt: `${tool.name} website preview`,
+    caption: `${tool.name} website preview`,
+    sizeText: '—',
+    dimensions: '—',
+    date: new Date().toLocaleDateString('en-US')
+  });
+  const [mediaModalTarget, setMediaModalTarget] = useState(null);
   const [requireWebp, setRequireWebp] = useState(ex.requireWebp ?? true);
   const [galleryError, setGalleryError] = useState('');
   const [name, setName] = useState(override?.name || tool.name || '');
@@ -727,8 +739,8 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       extra: {
         logo,
         screenshot,
-        logoStyle: { size: Number(logoSize) || 88, fit: logoFit, bg: logoBg },
-        screenshotStyle: { scale: Number(screenshotScale) || 100, fit: screenshotFit, bg: screenshotBg },
+        logoMeta,
+        screenshotMeta,
         requireWebp,
         websiteUrl,
         categorySlug,
@@ -768,7 +780,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     });
   };
 
-  const handleImageUpload = (file, setter, label, maxWidth = 800) => {
+  const handleImageUpload = (file, setter, metaSetter, label, maxWidth = 1200) => {
     if (!file) return;
     const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
     if (!isWebp) {
@@ -786,7 +798,15 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setter(canvas.toDataURL('image/webp', 0.88));
+        const dataUrl = canvas.toDataURL('image/webp', 0.88);
+        setter(dataUrl);
+        metaSetter(prev => ({
+          ...prev,
+          fileName: file.name,
+          sizeText: `${Math.max(1, Math.round(file.size / 1024))}KB`,
+          dimensions: `${canvas.width}×${canvas.height}`,
+          date: new Date().toLocaleDateString('en-US')
+        }));
       };
       img.src = String(reader.result || '');
     };
@@ -818,7 +838,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-card-head">
               <div>
                 <h2>Tool Gallery (.webp only)</h2>
-                <p>Upload .webp images, adjust size, fit, and background (BG).</p>
+                <p>Click an image to open Details, edit File Name &amp; Alternative Text, or replace .webp media.</p>
               </div>
               <label className="admin-webp-opt">
                 <input type="checkbox" checked={requireWebp} onChange={e => { setRequireWebp(e.target.checked); setGalleryError(''); }} />
@@ -834,41 +854,17 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-gallery-grid">
               <div className="admin-field">
                 <label>Tool Logo * (.webp)</label>
-                <label
-                  className="admin-gallery-preview admin-gallery-upload"
-                  style={{ backgroundColor: logoBg === 'transparent' ? 'transparent' : logoBg }}
-                  title="Click to upload .webp logo"
-                >
-                  {logo
-                    ? <img src={logo} alt="Tool logo" style={{ maxHeight: `${logoSize}px`, maxWidth: `${logoSize}px`, objectFit: logoFit }} />
-                    : <span>Click to upload .webp logo</span>}
-                  <input type="file" accept=".webp,image/webp" hidden onChange={e => { handleImageUpload(e.target.files?.[0], setLogo, 'Tool Logo', 512); e.target.value = ''; }} />
-                </label>
-                <div className="admin-img-controls">
-                  <label>Size (px)<input type="number" min="24" max="220" value={logoSize} onChange={e => setLogoSize(e.target.value)} /></label>
-                  <label>Fit<select value={logoFit} onChange={e => setLogoFit(e.target.value)}><option value="contain">Contain</option><option value="cover">Cover</option></select></label>
-                  <label>BG<input type="color" value={logoBg === 'transparent' ? '#ffffff' : logoBg} onChange={e => setLogoBg(e.target.value)} /></label>
-                  <button type="button" className={`admin-bg-clear ${logoBg === 'transparent' ? 'active' : ''}`} onClick={() => setLogoBg(logoBg === 'transparent' ? '#ffffff' : 'transparent')}>No BG</button>
+                <div className="admin-gallery-preview admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('logo')} role="button" tabIndex={0}>
+                  {logo ? <img src={logo} alt={logoMeta.alt || `${name} logo`} /> : <span>Click to add .webp logo</span>}
                 </div>
+                <small className="admin-media-caption">{logoMeta.fileName} · Alt: {logoMeta.alt || '—'}</small>
               </div>
               <div className="admin-field">
                 <label>Tool Website Image (.webp)</label>
-                <label
-                  className="admin-gallery-preview is-wide admin-gallery-upload"
-                  style={{ backgroundColor: screenshotBg === 'transparent' ? 'transparent' : screenshotBg }}
-                  title="Click to upload .webp website image"
-                >
-                  {previewScreenshot
-                    ? <img src={previewScreenshot} alt="Tool screenshot" style={{ width: `${screenshotScale}%`, objectFit: screenshotFit }} />
-                    : <span>Click to upload .webp image</span>}
-                  <input type="file" accept=".webp,image/webp" hidden onChange={e => { handleImageUpload(e.target.files?.[0], setScreenshot, 'Website Image', 1200); e.target.value = ''; }} />
-                </label>
-                <div className="admin-img-controls">
-                  <label>Size (%)<input type="number" min="30" max="100" value={screenshotScale} onChange={e => setScreenshotScale(e.target.value)} /></label>
-                  <label>Fit<select value={screenshotFit} onChange={e => setScreenshotFit(e.target.value)}><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
-                  <label>BG<input type="color" value={screenshotBg === 'transparent' ? '#f8fafc' : screenshotBg} onChange={e => setScreenshotBg(e.target.value)} /></label>
-                  <button type="button" className={`admin-bg-clear ${screenshotBg === 'transparent' ? 'active' : ''}`} onClick={() => setScreenshotBg(screenshotBg === 'transparent' ? '#f8fafc' : 'transparent')}>No BG</button>
+                <div className="admin-gallery-preview is-wide admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('screenshot')} role="button" tabIndex={0}>
+                  {previewScreenshot ? <img src={previewScreenshot} alt={screenshotMeta.alt || `${name} preview`} /> : <span>Click to add .webp image</span>}
                 </div>
+                <small className="admin-media-caption">{screenshotMeta.fileName} · Alt: {screenshotMeta.alt || '—'}</small>
               </div>
             </div>
 
@@ -1119,6 +1115,36 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
           </section>
         </div>
       </div>
+      {mediaModalTarget && (
+        <MediaDetailsModal
+          title={mediaModalTarget === 'logo' ? 'Tool Logo Details' : 'Website Image Details'}
+          src={mediaModalTarget === 'logo' ? logo : previewScreenshot}
+          meta={mediaModalTarget === 'logo' ? logoMeta : screenshotMeta}
+          onClose={() => setMediaModalTarget(null)}
+          onReplace={(file) => {
+            if (mediaModalTarget === 'logo') {
+              handleImageUpload(file, setLogo, setLogoMeta, 'Tool Logo', 512);
+            } else {
+              handleImageUpload(file, setScreenshot, setScreenshotMeta, 'Website Image', 1200);
+            }
+          }}
+          onDelete={() => {
+            if (mediaModalTarget === 'logo') setLogo('');
+            else setScreenshot('');
+            setMediaModalTarget(null);
+          }}
+          onFinish={(updatedMeta, resizedSrc) => {
+            if (mediaModalTarget === 'logo') {
+              setLogoMeta(updatedMeta);
+              if (resizedSrc) setLogo(resizedSrc);
+            } else {
+              setScreenshotMeta(updatedMeta);
+              if (resizedSrc) setScreenshot(resizedSrc);
+            }
+            setMediaModalTarget(null);
+          }}
+        />
+      )}
     </form>
   );
 }
@@ -1387,6 +1413,138 @@ function PlansAdmin({ onAction }) {
       <section className="admin-stats"><Stat icon={CreditCard} label="Payment gateway" value="Manual" detail="Connect Stripe/Razorpay webhook when ready" tone="amber" /><Stat icon={BadgeDollarSign} label="Plans configured" value={founderPricingPlans.length} detail="Active founder tiers" tone="green" /></section>
       <section className="admin-card"><div className="admin-card-head"><div><h2>Founder plans</h2><p>Published pricing configuration. Payment does not influence organic ranking.</p></div></div><div className="admin-taxonomy">{founderPricingPlans.map(plan => <div key={plan.id}><div><strong>{plan.name}</strong><p>{plan.description}</p></div><span>{plan.price} · {plan.period}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => onAction(`Managing "${plan.name}"`)}>Manage</button></div>)}</div></section>
     </>
+  );
+}
+
+function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onFinish }) {
+  const [fileName, setFileName] = useState(meta?.fileName || 'asset.webp');
+  const [alt, setAlt] = useState(meta?.alt || '');
+  const [caption, setCaption] = useState(meta?.caption || '');
+  const [showResize, setShowResize] = useState(false);
+  const [resizeWidth, setResizeWidth] = useState('');
+  const [copied, setCopied] = useState(false);
+  const replaceInputRef = useRef(null);
+
+  const handleCopy = () => {
+    if (!src) return;
+    navigator.clipboard?.writeText(src).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }).catch(() => {});
+  };
+
+  const handleDownload = () => {
+    if (!src) return;
+    const a = document.createElement('a');
+    a.href = src;
+    a.download = fileName.endsWith('.webp') ? fileName : `${fileName}.webp`;
+    a.click();
+  };
+
+  const handleSave = () => {
+    const cleanName = fileName.trim() || 'image.webp';
+    const nextMeta = { ...meta, fileName: cleanName, alt: alt.trim(), caption: caption.trim() };
+    const targetW = Number(resizeWidth);
+    if (showResize && targetW >= 32 && src) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const scale = targetW / (img.width || targetW);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(targetW);
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const nextSrc = canvas.toDataURL('image/webp', 0.88);
+          onFinish({ ...nextMeta, dimensions: `${canvas.width}×${canvas.height}` }, nextSrc);
+        } catch {
+          onFinish(nextMeta, null);
+        }
+      };
+      img.onerror = () => onFinish(nextMeta, null);
+      img.src = src;
+      return;
+    }
+    onFinish(nextMeta, null);
+  };
+
+  return (
+    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+      <div className="admin-media-modal">
+        <div className="admin-media-modal-head">
+          <h2 id="media-modal-title">{title}</h2>
+          <button type="button" className="admin-modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
+        </div>
+
+        <div className="admin-media-modal-body">
+          <div className="admin-media-stage">
+            <div className="admin-media-actions">
+              <button type="button" onClick={onDelete} title="Delete"><Trash2 size={14} /></button>
+              <button type="button" onClick={handleDownload} title="Download .webp"><Download size={14} /></button>
+              <button type="button" onClick={handleCopy} title={copied ? 'Copied!' : 'Copy URL'}><Copy size={14} /></button>
+              <button type="button" className={showResize ? 'active' : ''} onClick={() => setShowResize(v => !v)} title="Resize width"><Crop size={14} /></button>
+            </div>
+            <div className="admin-media-checkered">
+              {src ? <img src={src} alt={alt || fileName} /> : <span>No .webp image</span>}
+            </div>
+            {showResize && (
+              <div className="admin-media-resize-bar">
+                <label>Resize Width (px): <input type="number" min="32" max="2520" value={resizeWidth} onChange={e => setResizeWidth(e.target.value)} placeholder="e.g. 800" /></label>
+              </div>
+            )}
+          </div>
+
+          <div className="admin-media-meta-col">
+            <div className="admin-media-info-grid">
+              <div><span>SIZE</span><strong>{meta?.sizeText || '—'}</strong></div>
+              <div><span>DIMENSIONS</span><strong>{meta?.dimensions || '—'}</strong></div>
+              <div><span>DATE</span><strong>{meta?.date || '—'}</strong></div>
+              <div><span>EXTENSION</span><strong>webp</strong></div>
+            </div>
+
+            <div className="admin-field">
+              <label>File name</label>
+              <input value={fileName} onChange={e => setFileName(e.target.value)} placeholder="tool-name.webp" />
+            </div>
+
+            <div className="admin-field">
+              <label>Alternative text</label>
+              <input value={alt} onChange={e => setAlt(e.target.value)} placeholder="Describe this image for SEO & accessibility" />
+              <small className="admin-media-hint">This text will be displayed if the asset can&apos;t be shown.</small>
+            </div>
+
+            <div className="admin-field">
+              <label>Caption</label>
+              <input value={caption} onChange={e => setCaption(e.target.value)} placeholder="Optional caption" />
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-media-modal-foot">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>Cancel</button>
+          <div style={{ display: 'flex', gap: '0.55rem' }}>
+            <input
+              ref={replaceInputRef}
+              type="file"
+              accept=".webp,image/webp"
+              hidden
+              onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) onReplace(file);
+                e.target.value = '';
+              }}
+            />
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => replaceInputRef.current?.click()}>
+              Replace Media (.webp)
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleSave}>
+              Finish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 

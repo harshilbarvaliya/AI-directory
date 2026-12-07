@@ -34,6 +34,8 @@ export default function SubmitFormPage() {
     websiteUrl: '',
     tagline: '',
     logoUrl: '',
+    logoFileName: '',
+    logoAlt: '',
     primaryCategory: categories[0].slug,
     tasks: [],
     shortDesc: '',
@@ -45,6 +47,8 @@ export default function SubmitFormPage() {
     startingPrice: '',
     freeTrial: true,
     screenshotUrl: '',
+    screenshotFileName: '',
+    screenshotAlt: '',
     videoUrl: '',
     founderName: '',
     founderEmail: '',
@@ -275,15 +279,31 @@ export default function SubmitFormPage() {
                 />
               </div>
               <div>
-                <label style={labelStyle}>Square Logo Image URL *</label>
+                <label style={labelStyle}>Square Logo Image URL (.webp) *</label>
                 <input
                   type="url"
                   required
-                  placeholder="https://yourtool.com/logo.png"
+                  placeholder="https://yourtool.com/logo.webp"
                   value={formData.logoUrl}
                   onChange={(e) => updateField('logoUrl', e.target.value)}
                   style={inputStyle}
                 />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.65rem' }}>
+                  <input
+                    type="text"
+                    placeholder="Logo File name (e.g. tool-logo.webp)"
+                    value={formData.logoFileName}
+                    onChange={(e) => updateField('logoFileName', e.target.value)}
+                    style={inputStyle}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Logo Alternative text (Alt text)"
+                    value={formData.logoAlt}
+                    onChange={(e) => updateField('logoAlt', e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -451,15 +471,31 @@ export default function SubmitFormPage() {
             <h2 style={headingStyle}>5. Screenshots &amp; Demo Video</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label style={labelStyle}>Product Screenshot URL *</label>
+                <label style={labelStyle}>Product Screenshot URL (.webp) *</label>
                 <input
                   type="url"
                   required
-                  placeholder="https://yourtool.com/screenshot-main.png"
+                  placeholder="https://yourtool.com/screenshot-main.webp"
                   value={formData.screenshotUrl}
                   onChange={(e) => updateField('screenshotUrl', e.target.value)}
                   style={inputStyle}
                 />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.65rem' }}>
+                  <input
+                    type="text"
+                    placeholder="Image File name (e.g. tool-preview.webp)"
+                    value={formData.screenshotFileName}
+                    onChange={(e) => updateField('screenshotFileName', e.target.value)}
+                    style={inputStyle}
+                  />
+                  <input
+                    type="text"
+                    placeholder="Image Alternative text (Alt text)"
+                    value={formData.screenshotAlt}
+                    onChange={(e) => updateField('screenshotAlt', e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
               </div>
               <div>
                 <label style={labelStyle}>YouTube / Loom Product Demo Video URL (Optional)</label>

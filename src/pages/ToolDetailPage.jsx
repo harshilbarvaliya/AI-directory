@@ -85,21 +85,13 @@ export default function ToolDetailPage() {
           <div className="tool-profile-hero-intro">
             <span className="tool-profile-eyebrow">{tool.category}</span>
             <div className="tool-profile-hero-name">
-              <div
-                className="tool-profile-logo"
-                style={tool.logoStyle?.bg ? { backgroundColor: tool.logoStyle.bg } : undefined}
-              >
+              <div className="tool-profile-logo">
                 <img
                   src={tool.logo}
-                  alt={`${tool.name} logo`}
+                  alt={tool.logoMeta?.alt || `${tool.name} logo`}
                   width="64"
                   height="64"
                   decoding="async"
-                  style={tool.logoStyle ? {
-                    maxWidth: `${Math.min(72, Number(tool.logoStyle.size) || 64)}px`,
-                    maxHeight: `${Math.min(72, Number(tool.logoStyle.size) || 64)}px`,
-                    objectFit: tool.logoStyle.fit || 'contain'
-                  } : undefined}
                 />
               </div>
               <div className="tool-profile-title-line">
@@ -149,28 +141,19 @@ export default function ToolDetailPage() {
               <h2 id="tool-preview-title">See {tool.name} in context</h2>
             </div>
           </div>
-          <div
-            className="tool-profile-visual"
-            aria-label={`${tool.name} website preview`}
-            style={tool.screenshotStyle?.bg ? { backgroundColor: tool.screenshotStyle.bg } : undefined}
-          >
+          <div className="tool-profile-visual" aria-label={`${tool.name} website preview`}>
             {!screenshotFailed ? (
               <figure className="tool-profile-screenshot">
                 <img
                   key={tool.id}
                   src={screenshotUrl}
-                  alt={`${tool.name} website preview`}
+                  alt={tool.screenshotMeta?.alt || `${tool.name} website preview`}
                   width="1200"
                   height="800"
                   loading="lazy"
                   decoding="async"
                   fetchPriority="low"
                   referrerPolicy="no-referrer"
-                  style={tool.screenshotStyle ? {
-                    width: `${tool.screenshotStyle.scale || 100}%`,
-                    objectFit: tool.screenshotStyle.fit || 'cover',
-                    margin: '0 auto'
-                  } : undefined}
                   onError={() => setScreenshotFailed(true)}
                 />
               </figure>
