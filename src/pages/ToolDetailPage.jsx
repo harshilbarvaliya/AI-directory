@@ -263,6 +263,29 @@ export default function ToolDetailPage() {
                 </article>
               </div>
             </section>
+
+            <section className="tool-profile-faq" aria-labelledby="tool-faq-title">
+              <div>
+                <span className="tool-profile-section-label">Quick answers</span>
+                <h2 id="tool-faq-title">Questions about {tool.name}</h2>
+                <p>Useful checks before you create an account or choose a plan.</p>
+              </div>
+              <div className="tool-profile-faq-list">
+                {(Array.isArray(tool.faqs) && tool.faqs.length > 0
+                  ? tool.faqs
+                  : [
+                      { q: `Is ${tool.name} free to use?`, a: `${priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.` },
+                      { q: `What is ${tool.name} best for?`, a: `${tool.bestFor}.` },
+                      { q: 'What should I check before choosing it?', a: 'Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.' }
+                    ]
+                ).map((faq, idx) => (
+                  <details key={faq.q} open={idx === 0}>
+                    <summary>{faq.q}<span>+</span></summary>
+                    <p>{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           </div>
 
           <aside className="tool-profile-sidebar" aria-label={`${tool.name} quick facts`}>
@@ -284,29 +307,6 @@ export default function ToolDetailPage() {
             </section>
           </aside>
         </div>
-
-        <section className="tool-profile-faq" aria-labelledby="tool-faq-title">
-          <div>
-            <span className="tool-profile-section-label">Quick answers</span>
-            <h2 id="tool-faq-title">Questions about {tool.name}</h2>
-            <p>Useful checks before you create an account or choose a plan.</p>
-          </div>
-          <div className="tool-profile-faq-list">
-            {(Array.isArray(tool.faqs) && tool.faqs.length > 0
-              ? tool.faqs
-              : [
-                  { q: `Is ${tool.name} free to use?`, a: `${priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.` },
-                  { q: `What is ${tool.name} best for?`, a: `${tool.bestFor}.` },
-                  { q: 'What should I check before choosing it?', a: 'Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.' }
-                ]
-            ).map((faq, idx) => (
-              <details key={faq.q} open={idx === 0}>
-                <summary>{faq.q}<span>+</span></summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
 
         {relatedTools.length > 0 && (
           <section className="tool-profile-related" id="alternatives">

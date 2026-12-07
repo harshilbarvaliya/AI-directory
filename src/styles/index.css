@@ -12086,19 +12086,19 @@ footer [style*="linear-gradient"] {
 
 .tool-profile-faq {
   display: grid;
-  grid-template-columns: minmax(260px, .68fr) minmax(0, 1.32fr);
-  gap: 3rem;
-  margin-top: 4rem;
-  padding: 3rem;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  margin-top: 0;
+  padding: 2.5rem;
   border: 1px solid var(--tool-border);
-  border-radius: 25px;
-  background: #fff;
-  box-shadow: 0 18px 50px rgba(49, 65, 91, .08);
+  border-radius: 22px;
+  background: var(--tool-surface);
+  box-shadow: 0 15px 42px rgba(49, 65, 91, .07);
 }
 
 .tool-profile-faq>div:first-child>p {
-  max-width: 310px;
-  font-size: .8rem;
+  max-width: 100%;
+  font-size: .88rem;
   line-height: 1.65;
 }
 
@@ -19629,6 +19629,7 @@ main .page-hero-title {
   background: rgba(15, 23, 42, 0.55);
   backdrop-filter: blur(4px);
 }
+
 .admin-media-modal {
   width: 100%;
   max-width: 820px;
