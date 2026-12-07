@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { apiFetch } from '../utils/api';
+import { MAIN_SITE_URL } from '../utils/adminHost';
 
 const navItems = [
   ['Overview', LayoutDashboard], ['Submissions', Inbox], ['Tools', Wrench],
@@ -123,7 +124,7 @@ export default function AdminPage() {
           </p>
           <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/login" className="btn btn-primary">Sign in to Admin</Link>
-            <Link to="/" className="btn btn-secondary">Back to Website</Link>
+            <a href={MAIN_SITE_URL} className="btn btn-secondary">Back to Website</a>
           </div>
         </div>
       </div>
@@ -133,7 +134,7 @@ export default function AdminPage() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link to="/" className="admin-brand"><span>Online AI</span> Tools Directory <small>Admin</small></Link>
+        <a href={MAIN_SITE_URL} className="admin-brand"><span>Online AI</span> Tools Directory <small>Admin</small></a>
         <nav aria-label="Admin navigation">
           {navItems.map(([label, Icon]) => (
             <button

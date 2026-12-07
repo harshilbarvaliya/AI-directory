@@ -53,7 +53,15 @@ export async function getSessionUser(req) {
   return verifySessionToken(cookies[SESSION_COOKIE]);
 }
 
-export function setSessionCookie(res, token) {
+function getCookieDomain(req) {
+  const host = String(req?.headers?.host || '').split(':')[0].toLowerCase();
+  if (host === 'onlineaitoolsdirectory.com' || host.endsWith('.onlineaitoolsdirectory.com')) {
+    return 'Domain=.onlineaitoolsdirectory.com';
+  }
+  return null;
+}
+
+export function setSessionCookie(res, token, req) {
   const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   const parts = [
     `${SESSION_COOKIE}=${encodeURIComponent(token)}`,
@@ -62,11 +70,13 @@ export function setSessionCookie(res, token) {
     'SameSite=Lax',
     'Max-Age=604800'
   ];
+  const domain = getCookieDomain(req);
+  if (domain) parts.push(domain);
   if (isProd) parts.push('Secure');
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
-export function clearSessionCookie(res) {
+export function clearSessionCookie(res, req) {
   const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   const parts = [
     `${SESSION_COOKIE}=`,
@@ -75,6 +85,8 @@ export function clearSessionCookie(res) {
     'SameSite=Lax',
     'Max-Age=0'
   ];
+  const domain = getCookieDomain(req);
+  if (domain) parts.push(domain);
   if (isProd) parts.push('Secure');
   res.setHeader('Set-Cookie', parts.join('; '));
 }

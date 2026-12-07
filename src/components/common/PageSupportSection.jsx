@@ -65,11 +65,13 @@ const sectionGroups = {
   }
 };
 
+import { isAdminHost } from '../../utils/adminHost';
+
 function getSectionGroup(pathname) {
   if (
     pathname === '/' ||
     pathname.startsWith('/tool/') ||
-    pathname.startsWith('/admin') ||
+    isAdminHost() ||
     pathname.startsWith('/login') ||
     pathname.startsWith('/signup') ||
     pathname.startsWith('/forgot-password') ||

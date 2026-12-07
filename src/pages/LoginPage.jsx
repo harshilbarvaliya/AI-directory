@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
+import { ADMIN_SITE_URL, isAdminHost } from '../utils/adminHost';
 
 export default function LoginPage() {
   const [error, setError] = useState('');
@@ -23,7 +24,19 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password })
       });
       setLocalSession(result.user);
-      navigate(result.user?.role === 'admin' ? '/admin' : '/categories');
+      if (isAdminHost()) {
+        if (result.user?.role !== 'admin') {
+          setError('Admin account required for admin.onlineaitoolsdirectory.com.');
+          return;
+        }
+        navigate('/');
+        return;
+      }
+      if (result.user?.role === 'admin') {
+        window.location.href = ADMIN_SITE_URL;
+        return;
+      }
+      navigate('/categories');
     } catch (err) {
       setError(err.message || 'Email or password is incorrect.');
     } finally {

@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Layout from './components/layout/Layout';
+import { isAdminHost } from './utils/adminHost';
 
 // Every page is split into its own production chunk so the first visit only
 // downloads the route the visitor actually opens.
@@ -53,6 +54,20 @@ function RouteLoader() {
 }
 
 export default function App() {
+  if (isAdminHost()) {
+    return (
+      <Layout>
+        <Suspense fallback={<RouteLoader />}>
+          <Routes>
+            <Route path="/" element={<AdminPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<AdminPage />} />
+          </Routes>
+        </Suspense>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <Suspense fallback={<RouteLoader />}>
@@ -166,7 +181,6 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<PasswordPage />} />
         <Route path="/reset-password" element={<PasswordPage />} />
-        <Route path="/admin" element={<AdminPage />} />
 
         {/* Legal */}
         <Route path="/terms" element={<TermsPage />} />

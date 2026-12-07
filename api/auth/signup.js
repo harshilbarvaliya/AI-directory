@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     `;
     const user = inserted[0];
     const token = await signSessionToken(user);
-    setSessionCookie(res, token);
+    setSessionCookie(res, token, req);
 
     return sendJson(res, 201, { user });
   } catch (error) {

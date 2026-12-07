@@ -7,10 +7,11 @@ import PageSupportSection from '../common/PageSupportSection';
 import PageBreadcrumb, { hasCustomBreadcrumb } from '../common/PageBreadcrumb';
 import { useLocation } from 'react-router-dom';
 import { getFooterCta } from '../../data/footerCta';
+import { isAdminHost } from '../../utils/adminHost';
 
 export default function Layout({ children }) {
   const { pathname, hash } = useLocation();
-  const isAdmin = pathname.startsWith('/admin');
+  const isAdmin = isAdminHost() && !pathname.startsWith('/login');
   const showGlobalBreadcrumb = !hasCustomBreadcrumb(pathname);
   const footerCta = getFooterCta(pathname);
   const pointerFrame = React.useRef(null);

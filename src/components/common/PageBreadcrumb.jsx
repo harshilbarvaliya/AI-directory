@@ -42,8 +42,10 @@ const routeLabels = {
   success: 'Success'
 };
 
+import { isAdminHost } from '../../utils/adminHost';
+
 export function hasCustomBreadcrumb(pathname) {
-  if (pathname === '/' || pathname.startsWith('/admin')) return true;
+  if (pathname === '/' || isAdminHost()) return true;
   if (
     pathname.startsWith('/tool/') ||
     pathname.startsWith('/blog/') ||
