@@ -11,7 +11,7 @@ import { isAdminHost } from '../../utils/adminHost';
 
 export default function Layout({ children }) {
   const { pathname, hash } = useLocation();
-  const isAdmin = isAdminHost() && !pathname.startsWith('/login');
+  const isAdmin = isAdminHost();
   const showGlobalBreadcrumb = !hasCustomBreadcrumb(pathname);
   const footerCta = getFooterCta(pathname);
   const pointerFrame = React.useRef(null);

@@ -5851,3 +5851,817 @@ main .page-hero-title {
   content-visibility: auto;
   contain-intrinsic-size: auto 520px;
 }
+
+
+/* ==========================================================================
+   Admin Portal Design (Velzon-inspired Navy Sidebar + Teal Accents)
+   ========================================================================== */
+.vz-loading {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 0.75rem;
+  background: #f3f3f9;
+  color: #495057;
+  text-align: center;
+}
+.vz-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  border: 3px solid #e2e8f0;
+  border-top-color: #405189;
+  border-radius: 50%;
+  animation: vzSpin 0.8s linear infinite;
+}
+@keyframes vzSpin { to { transform: rotate(360deg); } }
+
+/* Admin Auth / Login Page */
+.vz-auth-page {
+  min-height: 100vh;
+  background: #f3f3f9;
+  display: flex;
+  flex-direction: column;
+}
+.vz-auth-hero {
+  position: relative;
+  height: 330px;
+  background: linear-gradient(135deg, rgba(64, 81, 137, 0.94), rgba(45, 58, 102, 0.96));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 3.5rem;
+  overflow: hidden;
+}
+.vz-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #ffffff;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  z-index: 2;
+}
+.vz-auth-brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+}
+.vz-auth-wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 95px;
+  fill: #f3f3f9;
+}
+.vz-auth-card-wrap {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 440px;
+  margin: -145px auto 3rem;
+  padding: 0 1rem;
+}
+.vz-auth-card {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 2px 14px rgba(56, 65, 74, 0.12);
+  padding: 2.15rem 2rem;
+}
+.vz-auth-card-head {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.vz-auth-card-head h1 {
+  font-size: 1.125rem !important;
+  font-weight: 600 !important;
+  color: #405189 !important;
+  background: none !important;
+  -webkit-text-fill-color: #405189 !important;
+  margin-bottom: 0.3rem;
+}
+.vz-auth-card-head p {
+  font-size: 0.82rem;
+  color: #878a99;
+}
+.vz-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.vz-auth-error {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 4px;
+  background: #fde8e4;
+  color: #f06548;
+  font-size: 0.8rem;
+}
+.vz-auth-field label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #495057;
+  margin-bottom: 0.4rem;
+}
+.vz-auth-field input {
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #eef3fb;
+  color: #212529;
+  font-size: 0.85rem;
+  outline: none;
+}
+.vz-auth-field input:focus {
+  border-color: #405189;
+  background: #ffffff;
+}
+.vz-auth-pass-wrap {
+  position: relative;
+}
+.vz-auth-pass-wrap input {
+  padding-right: 2.5rem;
+}
+.vz-auth-eye {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #878a99;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.vz-auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: #495057;
+  cursor: pointer;
+}
+.vz-lock-badge {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 1rem;
+  border-radius: 12px;
+  background: #e1e6f4;
+  color: #405189;
+  display: grid;
+  place-items: center;
+}
+
+/* Shared Teal & Soft Buttons */
+.vz-btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.62rem 1.1rem;
+  border: 0;
+  border-radius: 4px;
+  background: #0ab39c;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.vz-btn-teal:hover { background: #099885; }
+.vz-btn-teal:disabled { opacity: 0.65; cursor: not-allowed; }
+.vz-btn-sm { width: auto; padding: 0.5rem 0.95rem; font-size: 0.8125rem; border-radius: 20px; }
+.vz-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62rem 1.2rem;
+  border-radius: 4px;
+  background: #e1e6f4;
+  color: #405189;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Main Admin Shell */
+.vz-layout {
+  min-height: 100vh;
+  display: flex;
+  background: #f3f3f9;
+  color: #495057;
+}
+.vz-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: #405189;
+  color: #abb9e8;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 0.2s ease, transform 0.2s ease;
+  z-index: 30;
+}
+.vz-layout.is-collapsed .vz-sidebar {
+  width: 70px;
+}
+.vz-layout.is-collapsed .vz-logo-text,
+.vz-layout.is-collapsed .vz-menu-label,
+.vz-layout.is-collapsed .vz-nav-item span,
+.vz-layout.is-collapsed .vz-chevron,
+.vz-layout.is-collapsed .vz-submenu,
+.vz-layout.is-collapsed .vz-nav-badge {
+  display: none;
+}
+.vz-logo {
+  height: 70px;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 1.15rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.vz-logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.vz-logo-text span { color: #67e8f9; }
+.vz-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.5rem 0 1.5rem;
+}
+.vz-menu-label {
+  padding: 0.9rem 1.25rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #838fb9;
+}
+.vz-nav {
+  display: flex;
+  flex-direction: column;
+}
+.vz-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 1.25rem;
+  border: 0;
+  background: transparent;
+  color: #abb9e8;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.vz-nav-item:hover,
+.vz-nav-item.active {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+.vz-chevron {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+}
+.vz-nav-badge {
+  margin-left: auto;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #0ab39c;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.vz-submenu {
+  display: flex;
+  flex-direction: column;
+  padding-left: 2.65rem;
+}
+.vz-submenu button {
+  border: 0;
+  background: transparent;
+  color: #9ba8d6;
+  text-align: left;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  position: relative;
+}
+.vz-submenu button::before {
+  content: '–';
+  position: absolute;
+  left: -0.4rem;
+  opacity: 0.6;
+}
+.vz-submenu button:hover,
+.vz-submenu button.active {
+  color: #ffffff;
+}
+
+/* Main Wrapper */
+.vz-main-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vz-topbar {
+  height: 70px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9ebec;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.vz-topbar-left,
+.vz-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.vz-icon-btn {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #495057;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.vz-icon-btn:hover { background: #f3f6f9; color: #405189; }
+
+.vz-profile-wrap { position: relative; margin-left: 0.25rem; }
+.vz-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: #f3f6f9;
+  color: #495057;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.vz-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #daf4f0;
+  color: #0ab39c;
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: grid;
+  place-items: center;
+}
+.vz-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  width: 220px;
+  background: #ffffff;
+  border: 1px solid #e9ebec;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(56, 65, 74, 0.12);
+  padding: 0.4rem 0;
+  z-index: 40;
+}
+.vz-dropdown-head {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid #e9ebec;
+}
+.vz-dropdown-head strong { display: block; font-size: 0.82rem; color: #495057; }
+.vz-dropdown-head small { display: block; font-size: 0.74rem; color: #878a99; word-break: break-all; }
+.vz-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: #495057;
+  font-size: 0.8125rem;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+.vz-dropdown-item:hover { background: #f3f6f9; }
+.vz-dropdown-item.danger { color: #f06548; }
+
+.vz-page-titlebar {
+  background: #ffffff;
+  border-bottom: 1px solid #e9ebec;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vz-page-titlebar h1 {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #495057 !important;
+  background: none !important;
+  -webkit-text-fill-color: #495057 !important;
+  margin: 0;
+}
+.vz-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #878a99;
+}
+.vz-breadcrumb strong { color: #495057; font-weight: 500; }
+
+.vz-content {
+  flex: 1;
+  padding: 1.35rem 1.5rem 2.25rem;
+}
+.vz-content h1, .vz-content h2, .vz-content h3, .vz-content h4 {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #495057 !important;
+  letter-spacing: normal;
+}
+.vz-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 5px;
+  background: #dff0fa;
+  color: #299cdb;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.vz-alert button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; }
+
+/* Sections & KPI Cards */
+.vz-sections { display: flex; flex-direction: column; gap: 1.35rem; }
+.vz-group-title { font-size: 0.92rem !important; font-weight: 600 !important; margin-bottom: 0.75rem; color: #495057 !important; }
+.vz-kpi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.vz-kpi-grid.vz-kpi-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vz-kpi-card {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(56, 65, 74, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.vz-kpi-card.is-clickable { cursor: pointer; }
+.vz-kpi-card.is-clickable:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(56, 65, 74, 0.1); }
+.vz-kpi-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #878a99;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+}
+.vz-kpi-value {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #495057;
+}
+.vz-kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.vz-kpi-icon.teal { background: #daf4f0; color: #0ab39c; }
+.vz-kpi-icon.blue { background: #dff0fa; color: #299cdb; }
+.vz-kpi-icon.amber { background: #fef4e4; color: #f7b84b; }
+
+/* Target Card on Revenue */
+.vz-target-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+.vz-target-metric { display: flex; align-items: baseline; gap: 0.4rem; margin: 0.25rem 0; }
+.vz-target-metric strong { font-size: 1.65rem; font-weight: 700; color: #f06548; }
+.vz-target-metric span { font-size: 0.85rem; color: #878a99; }
+.vz-progress-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.45rem; color: #495057; }
+.vz-progress-bar { height: 7px; border-radius: 999px; background: #eff2f7; overflow: hidden; margin-bottom: 0.4rem; }
+.vz-progress-bar span { display: block; height: 100%; background: #f06548; border-radius: 999px; }
+
+/* Cards, Toolbars, Tables */
+.vz-card {
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(56, 65, 74, 0.08);
+}
+.vz-card-header { margin-bottom: 0.9rem; }
+.vz-card-header h3 { font-size: 0.95rem !important; font-weight: 600 !important; margin: 0; }
+.vz-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.vz-toolbar-left,
+.vz-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.vz-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  padding: 0 0.7rem;
+  background: #ffffff;
+  color: #878a99;
+}
+.vz-search input {
+  border: 0;
+  outline: none;
+  padding: 0.48rem 0;
+  font-size: 0.8125rem;
+  min-width: 210px;
+  color: #495057;
+  background: transparent;
+}
+.vz-select {
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  padding: 0.46rem 0.75rem;
+  font-size: 0.8125rem;
+  color: #495057;
+  background: #ffffff;
+}
+.vz-select-sm { padding: 0.32rem 0.5rem; font-size: 0.78rem; }
+.vz-entries-label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8125rem; color: #495057; }
+
+.vz-table-wrap { overflow-x: auto; }
+.vz-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.vz-table th {
+  background: #f3f6f9;
+  color: #878a99;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.72rem 0.85rem;
+  border-bottom: 1px solid #e9ebec;
+  white-space: nowrap;
+}
+.vz-table td {
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid #e9ebec;
+  color: #495057;
+  vertical-align: middle;
+}
+.vz-table tbody tr:hover { background: #f9fafc; }
+.vz-truncate { max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vz-muted { color: #878a99; font-size: 0.78rem; }
+.vz-muted-block { display: block; color: #878a99; font-size: 0.74rem; margin-top: 0.15rem; }
+
+.vz-tool-logo { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; background: #f3f6f9; }
+.vz-user-cell { display: flex; align-items: center; gap: 0.6rem; }
+.vz-user-initial {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #daf4f0;
+  color: #0ab39c;
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+}
+.vz-role-pill {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 4px;
+  background: #e1e6f4;
+  color: #405189;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.vz-badge {
+  display: inline-block;
+  padding: 0.22rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.vz-badge.success { background: #daf4f0; color: #0ab39c; }
+.vz-badge.warning { background: #fef4e4; color: #f7b84b; }
+.vz-badge.danger { background: #fde8e4; color: #f06548; }
+.vz-badge.neutral { background: #eff2f7; color: #878a99; }
+
+.vz-status-btn { border: 0; background: transparent; padding: 0; cursor: pointer; }
+.vz-action-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 4px;
+  background: #e1e6f4;
+  color: #405189;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+.vz-action-btn:hover { background: #405189; color: #ffffff; }
+
+.vz-toggle {
+  width: 34px;
+  height: 18px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: #ced4da;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.vz-toggle span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.15s ease;
+}
+.vz-toggle.on { background: #0ab39c; }
+.vz-toggle.on span { transform: translateX(16px); }
+
+/* Pagination */
+.vz-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: #878a99;
+}
+.vz-page-btns { display: flex; gap: 0.3rem; }
+.vz-page-btns button {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 0.5rem;
+  border: 1px solid #e9ebec;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #495057;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.vz-page-btns button.active { background: #405189; border-color: #405189; color: #ffffff; }
+.vz-page-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Create Tool Layout */
+.vz-create-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.vz-create-main,
+.vz-create-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.vz-create-submit-row { display: flex; justify-content: flex-end; }
+.vz-create-submit-row .vz-btn-teal { width: auto; padding: 0.55rem 1.35rem; }
+.vz-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.vz-field label { display: block; font-size: 0.8rem; font-weight: 500; color: #495057; margin-bottom: 0.35rem; }
+.vz-field input,
+.vz-field select,
+.vz-field textarea {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #495057;
+  font-size: 0.82rem;
+}
+.vz-check-row { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.82rem; }
+.vz-check-row label, .vz-radio-grid label { display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.vz-radio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; font-size: 0.82rem; }
+
+.vz-empty { padding: 2.5rem 1rem; text-align: center; color: #878a99; }
+.vz-empty h3 { font-size: 1rem !important; margin: 0.5rem 0 0.25rem; }
+.vz-empty p { font-size: 0.82rem; margin: 0; }
+
+.vz-footer {
+  background: #ffffff;
+  border-top: 1px solid #e9ebec;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #878a99;
+}
+
+/* Dark Theme Support */
+[data-theme="dark"] .vz-layout,
+[data-theme="dark"] .vz-loading,
+[data-theme="dark"] .vz-auth-page { background: #1a1d21; color: #ced4da; }
+[data-theme="dark"] .vz-auth-wave { fill: #1a1d21; }
+[data-theme="dark"] .vz-topbar,
+[data-theme="dark"] .vz-page-titlebar,
+[data-theme="dark"] .vz-card,
+[data-theme="dark"] .vz-kpi-card,
+[data-theme="dark"] .vz-footer,
+[data-theme="dark"] .vz-dropdown,
+[data-theme="dark"] .vz-auth-card { background: #212529; border-color: #32383e; color: #ced4da; }
+[data-theme="dark"] .vz-content h1,
+[data-theme="dark"] .vz-content h2,
+[data-theme="dark"] .vz-content h3,
+[data-theme="dark"] .vz-page-titlebar h1,
+[data-theme="dark"] .vz-kpi-value,
+[data-theme="dark"] .vz-table td,
+[data-theme="dark"] .vz-breadcrumb strong { color: #e9ecef !important; -webkit-text-fill-color: #e9ecef !important; }
+[data-theme="dark"] .vz-table th { background: #282c31; border-color: #32383e; color: #adb5bd; }
+[data-theme="dark"] .vz-table td { border-color: #32383e; }
+[data-theme="dark"] .vz-table tbody tr:hover { background: #262a2f; }
+[data-theme="dark"] .vz-search,
+[data-theme="dark"] .vz-select,
+[data-theme="dark"] .vz-field input,
+[data-theme="dark"] .vz-field select,
+[data-theme="dark"] .vz-field textarea,
+[data-theme="dark"] .vz-page-btns button { background: #262a2f; border-color: #32383e; color: #ced4da; }
+[data-theme="dark"] .vz-profile-btn { background: #282c31; color: #e9ecef; }
+
+/* Mobile Responsive Drawer */
+.vz-backdrop { display: none; }
+@media (max-width: 991px) {
+  .vz-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    transform: translateX(-100%);
+  }
+  .vz-layout.is-mobile-open .vz-sidebar { transform: translateX(0); }
+  .vz-layout.is-mobile-open .vz-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 25;
+  }
+  .vz-kpi-grid,
+  .vz-kpi-grid.vz-kpi-4,
+  .vz-target-card,
+  .vz-create-grid,
+  .vz-form-grid { grid-template-columns: 1fr; }
+}
