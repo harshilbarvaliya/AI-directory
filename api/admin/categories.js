@@ -23,24 +23,26 @@ export default async function handler(req, res) {
     const description = String(body.description || '').trim();
     const metaTitle = String(body.metaTitle || '').trim();
     const metaDescription = String(body.metaDescription || '').trim();
+    const extraJson = JSON.stringify(body.extra && typeof body.extra === 'object' ? body.extra : {});
 
     const sql = getSql();
     await ensureSchema(sql);
 
     const rows = await sql`
       INSERT INTO category_overrides (
-        category_id, name, description, meta_title, meta_description, updated_at
+        category_id, name, description, meta_title, meta_description, extra_json, updated_at
       )
       VALUES (
-        ${categoryId}, ${name}, ${description}, ${metaTitle}, ${metaDescription}, NOW()
+        ${categoryId}, ${name}, ${description}, ${metaTitle}, ${metaDescription}, ${extraJson}::jsonb, NOW()
       )
       ON CONFLICT (category_id) DO UPDATE SET
         name = EXCLUDED.name,
         description = EXCLUDED.description,
         meta_title = EXCLUDED.meta_title,
         meta_description = EXCLUDED.meta_description,
+        extra_json = EXCLUDED.extra_json,
         updated_at = NOW()
-      RETURNING category_id, name, description, meta_title, meta_description, updated_at
+      RETURNING category_id, name, description, meta_title, meta_description, extra_json, updated_at
     `;
 
     return sendJson(res, 200, { override: rows[0] });

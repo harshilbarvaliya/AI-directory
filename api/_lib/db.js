@@ -77,9 +77,11 @@ export async function ensureSchema(sql) {
       full_description TEXT NOT NULL DEFAULT '',
       meta_title TEXT NOT NULL DEFAULT '',
       meta_description TEXT NOT NULL DEFAULT '',
+      extra_json JSONB NOT NULL DEFAULT '{}'::jsonb,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE tool_overrides ADD COLUMN IF NOT EXISTS extra_json JSONB NOT NULL DEFAULT '{}'::jsonb`;
   await sql`
     CREATE TABLE IF NOT EXISTS category_overrides (
       category_id TEXT PRIMARY KEY,
@@ -87,8 +89,10 @@ export async function ensureSchema(sql) {
       description TEXT NOT NULL DEFAULT '',
       meta_title TEXT NOT NULL DEFAULT '',
       meta_description TEXT NOT NULL DEFAULT '',
+      extra_json JSONB NOT NULL DEFAULT '{}'::jsonb,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE category_overrides ADD COLUMN IF NOT EXISTS extra_json JSONB NOT NULL DEFAULT '{}'::jsonb`;
   schemaInitialized = true;
 }

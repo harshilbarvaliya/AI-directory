@@ -11,8 +11,8 @@ export default async function handler(req, res) {
     await ensureSchema(sql);
 
     const [toolOverrides, categoryOverrides] = await Promise.all([
-      sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description FROM tool_overrides`,
-      sql`SELECT category_id, name, description, meta_title, meta_description FROM category_overrides`
+      sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json FROM tool_overrides`,
+      sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`
     ]);
 
     return sendJson(res, 200, { toolOverrides, categoryOverrides });

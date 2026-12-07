@@ -41,11 +41,11 @@ export default async function handler(req, res) {
         LIMIT 100
       `,
       sql`
-        SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, updated_at
+        SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at
         FROM tool_overrides
       `,
       sql`
-        SELECT category_id, name, description, meta_title, meta_description, updated_at
+        SELECT category_id, name, description, meta_title, meta_description, extra_json, updated_at
         FROM category_overrides
       `
     ]);

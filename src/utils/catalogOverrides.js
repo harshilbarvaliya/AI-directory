@@ -35,8 +35,10 @@ export function mergeToolOverride(tool, toolMap) {
   if (!tool) return tool;
   const o = toolMap?.[tool.id];
   if (!o) return tool;
+  const ex = o.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
   return {
     ...tool,
+    ...ex,
     name: o.name || tool.name,
     tagline: o.tagline || tool.tagline,
     shortDescription: o.short_description || tool.shortDescription,
@@ -50,8 +52,10 @@ export function mergeCategoryOverride(category, categoryMap) {
   if (!category) return category;
   const o = categoryMap?.[category.id];
   if (!o) return category;
+  const ex = o.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
   return {
     ...category,
+    ...ex,
     name: o.name || category.name,
     description: o.description || category.description,
     metaTitle: o.meta_title || '',

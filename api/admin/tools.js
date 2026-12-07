@@ -48,13 +48,14 @@ export default async function handler(req, res) {
     const fullDescription = String(body.fullDescription || '').trim();
     const metaTitle = String(body.metaTitle || '').trim();
     const metaDescription = String(body.metaDescription || '').trim();
+    const extraJson = JSON.stringify(body.extra && typeof body.extra === 'object' ? body.extra : {});
 
     const rows = await sql`
       INSERT INTO tool_overrides (
-        tool_id, name, tagline, short_description, full_description, meta_title, meta_description, updated_at
+        tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at
       )
       VALUES (
-        ${toolId}, ${name}, ${tagline}, ${shortDescription}, ${fullDescription}, ${metaTitle}, ${metaDescription}, NOW()
+        ${toolId}, ${name}, ${tagline}, ${shortDescription}, ${fullDescription}, ${metaTitle}, ${metaDescription}, ${extraJson}::jsonb, NOW()
       )
       ON CONFLICT (tool_id) DO UPDATE SET
         name = EXCLUDED.name,
@@ -63,8 +64,9 @@ export default async function handler(req, res) {
         full_description = EXCLUDED.full_description,
         meta_title = EXCLUDED.meta_title,
         meta_description = EXCLUDED.meta_description,
+        extra_json = EXCLUDED.extra_json,
         updated_at = NOW()
-      RETURNING tool_id, name, tagline, short_description, full_description, meta_title, meta_description, updated_at
+      RETURNING tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at
     `;
 
     return sendJson(res, 200, { override: rows[0] });

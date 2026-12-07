@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
-  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, X, MoreHorizontal
+  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
+import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
 import { clearCatalogOverridesCache } from '../utils/catalogOverrides';
@@ -118,37 +119,44 @@ export default function AdminPage() {
     }
   };
 
-  const saveToolContent = async (form) => {
+  const saveToolContent = async ({ flags, ...payload }) => {
     setSaving(true);
     try {
-      const res = await apiFetch('/api/admin/tools', {
-        method: 'PUT',
-        body: JSON.stringify(form)
-      });
-      setToolOverrides(prev => ({ ...prev, [form.toolId]: res.override }));
+      const [contentRes] = await Promise.all([
+        apiFetch('/api/admin/tools', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        }),
+        apiFetch('/api/admin/tools', {
+          method: 'PATCH',
+          body: JSON.stringify({ toolId: payload.toolId, ...flags })
+        })
+      ]);
+      setToolOverrides(prev => ({ ...prev, [payload.toolId]: contentRes.override }));
+      setToolState(prev => ({ ...prev, [payload.toolId]: flags }));
       clearCatalogOverridesCache();
       setEditingTool(null);
-      setActionNotice(`Saved content & SEO metadata for "${form.name}".`);
+      setActionNotice(`Updated "${payload.name}" content, fields, and SEO metadata.`);
     } catch (err) {
-      setActionNotice(err.message || 'Failed to save tool content.');
+      setActionNotice(err.message || 'Failed to save tool changes.');
     } finally {
       setSaving(false);
     }
   };
 
-  const saveCategoryContent = async (form) => {
+  const saveCategoryContent = async (payload) => {
     setSaving(true);
     try {
       const res = await apiFetch('/api/admin/categories', {
         method: 'PUT',
-        body: JSON.stringify(form)
+        body: JSON.stringify(payload)
       });
-      setCategoryOverrides(prev => ({ ...prev, [form.categoryId]: res.override }));
+      setCategoryOverrides(prev => ({ ...prev, [payload.categoryId]: res.override }));
       clearCatalogOverridesCache();
       setEditingCategory(null);
-      setActionNotice(`Saved content & SEO metadata for "${form.name}".`);
+      setActionNotice(`Updated "${payload.name}" category content & SEO metadata.`);
     } catch (err) {
-      setActionNotice(err.message || 'Failed to save category content.');
+      setActionNotice(err.message || 'Failed to save category changes.');
     } finally {
       setSaving(false);
     }
@@ -196,6 +204,13 @@ export default function AdminPage() {
     );
   }
 
+  const selectTab = (label) => {
+    setActive(label);
+    setEditingTool(null);
+    setEditingCategory(null);
+    setActionNotice('');
+  };
+
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
@@ -206,7 +221,7 @@ export default function AdminPage() {
               type="button"
               key={label}
               className={active === label ? 'active' : ''}
-              onClick={() => { setActive(label); setActionNotice(''); }}
+              onClick={() => selectTab(label)}
             >
               <Icon size={17} />{label}
               {label === 'Messages' && messages.length > 0 && <span className="admin-nav-count">{messages.length}</span>}
@@ -226,7 +241,7 @@ export default function AdminPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-kicker">Online AI Tools Directory · Admin Portal</span>
-            <h1>{active}</h1>
+            <h1>{editingTool ? `Update Tool · ${editingTool.name}` : editingCategory ? `Update Category · ${editingCategory.name}` : active}</h1>
           </div>
           <div className="admin-topbar-actions">
             <a href={MAIN_SITE_URL} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Website</a>
@@ -250,97 +265,98 @@ export default function AdminPage() {
           </div>
         )}
 
-        {active === 'Overview' && (
+        {editingTool ? (
+          <UpdateToolView
+            tool={editingTool}
+            override={toolOverrides[editingTool.id]}
+            flags={toolState[editingTool.id]}
+            saving={saving}
+            onCancel={() => setEditingTool(null)}
+            onSave={saveToolContent}
+          />
+        ) : editingCategory ? (
+          <UpdateCategoryView
+            category={editingCategory}
+            override={categoryOverrides[editingCategory.id]}
+            saving={saving}
+            onCancel={() => setEditingCategory(null)}
+            onSave={saveCategoryContent}
+          />
+        ) : (
           <>
-            <section className="admin-stats">
-              <Stat icon={Wrench} label="Published tools" value={Object.values(toolState).filter(s => s.published).length} detail={`${tools.length} total catalog items`} tone="purple" />
-              <Stat icon={FolderTree} label="Categories" value={categories.length} detail={`${Object.keys(categoryOverrides).length} custom SEO overrides`} tone="blue" />
-              <Stat icon={Clock3} label="Pending submissions" value={submissions.filter(s => s.status !== 'Approved' && s.status !== 'Rejected').length} detail={`${submissions.length} total submitted`} tone="amber" />
-              <Stat icon={CheckCircle2} label="Users & Messages" value={`${usersList.length} / ${messages.length}`} detail="Registered users / inquiries" tone="green" />
-            </section>
-            <div className="admin-grid-two">
-              <section className="admin-card">
-                <div className="admin-card-head">
-                  <div>
-                    <h2>Recent submissions</h2>
-                    <p>Latest founder submissions stored in Neon PostgreSQL.</p>
-                  </div>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setActive('Submissions')}>
-                    All submissions <ChevronRight size={14} />
-                  </button>
+            {active === 'Overview' && (
+              <>
+                <section className="admin-stats">
+                  <Stat icon={Wrench} label="Published tools" value={Object.values(toolState).filter(s => s.published).length} detail={`${tools.length} total catalog items`} tone="purple" />
+                  <Stat icon={FolderTree} label="Categories" value={categories.length} detail={`${Object.keys(categoryOverrides).length} custom SEO overrides`} tone="blue" />
+                  <Stat icon={Clock3} label="Pending submissions" value={submissions.filter(s => s.status !== 'Approved' && s.status !== 'Rejected').length} detail={`${submissions.length} total submitted`} tone="amber" />
+                  <Stat icon={CheckCircle2} label="Users & Messages" value={`${usersList.length} / ${messages.length}`} detail="Registered users / inquiries" tone="green" />
+                </section>
+                <div className="admin-grid-two">
+                  <section className="admin-card">
+                    <div className="admin-card-head">
+                      <div>
+                        <h2>Recent submissions</h2>
+                        <p>Latest founder submissions stored in Neon PostgreSQL.</p>
+                      </div>
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => selectTab('Submissions')}>
+                        All submissions <ChevronRight size={14} />
+                      </button>
+                    </div>
+                    <SubmissionsTable rows={submissions.slice(0, 5)} onUpdate={updateSubmission} compact />
+                  </section>
+                  <section className="admin-card">
+                    <div className="admin-card-head">
+                      <div>
+                        <h2>Quick Content &amp; SEO</h2>
+                        <p>Manage website copy &amp; meta tags</p>
+                      </div>
+                    </div>
+                    <div className="admin-quick-links">
+                      <button type="button" onClick={() => selectTab('Tools')}>
+                        <div><strong>Manage Tools &amp; Meta Tags</strong><small>{tools.length} tools · {Object.keys(toolOverrides).length} edited</small></div>
+                        <ChevronRight size={16} />
+                      </button>
+                      <button type="button" onClick={() => selectTab('Categories')}>
+                        <div><strong>Manage Categories &amp; Meta Tags</strong><small>{categories.length} categories · {Object.keys(categoryOverrides).length} edited</small></div>
+                        <ChevronRight size={16} />
+                      </button>
+                      <button type="button" onClick={() => selectTab('Messages')}>
+                        <div><strong>Review Contact Inquiries</strong><small>{messages.length} messages</small></div>
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  </section>
                 </div>
-                <SubmissionsTable rows={submissions.slice(0, 5)} onUpdate={updateSubmission} compact />
-              </section>
-              <section className="admin-card">
-                <div className="admin-card-head">
-                  <div>
-                    <h2>Quick Content &amp; SEO</h2>
-                    <p>Manage website copy &amp; meta tags</p>
-                  </div>
-                </div>
-                <div className="admin-quick-links">
-                  <button type="button" onClick={() => setActive('Tools')}>
-                    <div><strong>Manage Tools &amp; Meta Tags</strong><small>{tools.length} tools · {Object.keys(toolOverrides).length} edited</small></div>
-                    <ChevronRight size={16} />
-                  </button>
-                  <button type="button" onClick={() => setActive('Categories')}>
-                    <div><strong>Manage Categories &amp; Meta Tags</strong><small>{categories.length} categories · {Object.keys(categoryOverrides).length} edited</small></div>
-                    <ChevronRight size={16} />
-                  </button>
-                  <button type="button" onClick={() => setActive('Messages')}>
-                    <div><strong>Review Contact Inquiries</strong><small>{messages.length} messages</small></div>
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </section>
-            </div>
+              </>
+            )}
+
+            {active === 'Tools' && (
+              <ToolsTableView
+                states={toolState}
+                overrides={toolOverrides}
+                toggle={toggleTool}
+                onEdit={setEditingTool}
+              />
+            )}
+
+            {active === 'Categories' && (
+              <CategoriesTableView
+                overrides={categoryOverrides}
+                onEdit={setEditingCategory}
+              />
+            )}
+
+            {active === 'Submissions' && (
+              <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} />
+            )}
+
+            {active === 'Messages' && <MessagesAdmin rows={messages} />}
+            {active === 'Users & Founders' && <UsersAdmin rows={usersList} />}
+            {active === 'Plans & Payments' && <PlansAdmin onAction={notifyAction} />}
           </>
         )}
-
-        {active === 'Tools' && (
-          <ToolsTableView
-            states={toolState}
-            overrides={toolOverrides}
-            toggle={toggleTool}
-            onEdit={setEditingTool}
-          />
-        )}
-
-        {active === 'Categories' && (
-          <CategoriesTableView
-            overrides={categoryOverrides}
-            onEdit={setEditingCategory}
-          />
-        )}
-
-        {active === 'Submissions' && (
-          <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} />
-        )}
-
-        {active === 'Messages' && <MessagesAdmin rows={messages} />}
-        {active === 'Users & Founders' && <UsersAdmin rows={usersList} />}
-        {active === 'Plans & Payments' && <PlansAdmin onAction={notifyAction} />}
       </div>
-
-      {editingTool && (
-        <EditToolModal
-          tool={editingTool}
-          override={toolOverrides[editingTool.id]}
-          saving={saving}
-          onClose={() => setEditingTool(null)}
-          onSave={saveToolContent}
-        />
-      )}
-
-      {editingCategory && (
-        <EditCategoryModal
-          category={editingCategory}
-          override={categoryOverrides[editingCategory.id]}
-          saving={saving}
-          onClose={() => setEditingCategory(null)}
-          onSave={saveCategoryContent}
-        />
-      )}
     </div>
   );
 }
@@ -357,12 +373,15 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
   const filtered = useMemo(() => {
     return tools.filter(t => {
       const ov = overrides[t.id];
+      const ex = ov?.extra_json || {};
       const name = ov?.name || t.name;
+      const pricing = ex.pricing || t.pricing;
+      const catSlug = ex.categorySlug || t.categorySlug;
       const isLive = Boolean(states[t.id]?.published);
       if (statusFilter === 'LIVE' && !isLive) return false;
       if (statusFilter === 'OFFLINE' && isLive) return false;
-      if (categoryFilter !== 'All' && t.categorySlug !== categoryFilter) return false;
-      if (pricingFilter !== 'All' && t.pricing !== pricingFilter) return false;
+      if (categoryFilter !== 'All' && catSlug !== categoryFilter) return false;
+      if (pricingFilter !== 'All' && pricing !== pricingFilter) return false;
       return `${name} ${t.category} ${ov?.meta_title || ''}`.toLowerCase().includes(query.toLowerCase());
     });
   }, [query, statusFilter, categoryFilter, pricingFilter, states, overrides]);
@@ -430,15 +449,16 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
           <tbody>
             {rows.map(tool => {
               const ov = overrides[tool.id];
+              const ex = ov?.extra_json || {};
               const displayName = ov?.name || tool.name;
               const metaTitle = ov?.meta_title || `${displayName}: Features, Pricing and Alternatives`;
               const isLive = Boolean(states[tool.id]?.published);
               return (
                 <tr key={tool.id}>
-                  <td><img src={tool.logo} alt="" className="admin-table-logo" /></td>
+                  <td><img src={ex.logo || tool.logo} alt="" className="admin-table-logo" /></td>
                   <td><strong>{displayName}</strong></td>
                   <td>{tool.category}</td>
-                  <td>{tool.pricing}</td>
+                  <td>{ex.pricing || tool.pricing}</td>
                   <td>
                     <button type="button" className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`} onClick={() => toggle(tool.id, 'published')}>
                       {isLive ? 'LIVE' : 'OFFLINE'}
@@ -459,7 +479,7 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
                       {openMenuId === tool.id && (
                         <div className="admin-action-menu">
                           <button type="button" onClick={() => { setOpenMenuId(null); onEdit(tool); }}>
-                            <Pencil size={13} /> Edit Content &amp; SEO
+                            <Pencil size={13} /> Edit Full Tool &amp; SEO
                           </button>
                           <button type="button" onClick={() => { setOpenMenuId(null); toggle(tool.id, 'published'); }}>
                             <CheckCircle2 size={13} /> {isLive ? 'Set Offline' : 'Set Live'}
@@ -574,6 +594,372 @@ function CategoriesTableView({ overrides, onEdit }) {
   );
 }
 
+function UpdateToolView({ tool, override, flags, saving, onCancel, onSave }) {
+  const ex = override?.extra_json || {};
+  const defaultMetaTitle = `${tool.name}: Features, Pricing and Alternatives`;
+  const defaultMetaDesc = `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
+
+  const [logo, setLogo] = useState(ex.logo || tool.logo || '');
+  const [screenshot, setScreenshot] = useState(ex.screenshot || tool.screenshot || '');
+  const [name, setName] = useState(override?.name || tool.name || '');
+  const [websiteUrl, setWebsiteUrl] = useState(ex.websiteUrl || tool.websiteUrl || '');
+  const [categorySlug, setCategorySlug] = useState(ex.categorySlug || tool.categorySlug || '');
+  const [relatedCategory, setRelatedCategory] = useState(ex.relatedCategory || '');
+  const [industrySlug, setIndustrySlug] = useState(ex.industrySlug || industriesMeta[0]?.slug || '');
+  const [startingPrice, setStartingPrice] = useState(ex.startingPrice || tool.startingPrice || '');
+  const [couponDeals, setCouponDeals] = useState(ex.couponDeals || '');
+  const [tagline, setTagline] = useState(override?.tagline || tool.tagline || '');
+  const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || '');
+  const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || '');
+  const [prosText, setProsText] = useState((ex.pros || tool.pros || []).join('\n'));
+  const [consText, setConsText] = useState((ex.cons || tool.cons || []).join('\n'));
+  const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
+  const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
+  const [notIdealFor, setNotIdealFor] = useState(ex.notIdealFor || tool.notIdealFor || '');
+
+  const [published, setPublished] = useState(Boolean(flags?.published ?? true));
+  const [verified, setVerified] = useState(Boolean(flags?.verified));
+  const [featured, setFeatured] = useState(Boolean(flags?.featured));
+  const [sponsored, setSponsored] = useState(Boolean(flags?.sponsored));
+  const [rating, setRating] = useState(ex.rating ?? tool.rating ?? '4.8');
+  const [reviewCount, setReviewCount] = useState(ex.reviewCount ?? tool.reviewCount ?? '120');
+  const [pricing, setPricing] = useState(ex.pricing || tool.pricing || 'Freemium');
+  const [followType, setFollowType] = useState(ex.followType || 'No-follow');
+  const [accessTags, setAccessTags] = useState(ex.accessTags || []);
+
+  const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
+  const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
+  const [metaKeywords, setMetaKeywords] = useState(ex.metaKeywords || `${tool.name}, ${tool.category}`);
+
+  const [youtubeUrl, setYoutubeUrl] = useState(ex.socialLinks?.youtube || '');
+  const [instagramUrl, setInstagramUrl] = useState(ex.socialLinks?.instagram || '');
+  const [facebookUrl, setFacebookUrl] = useState(ex.socialLinks?.facebook || '');
+  const [twitterUrl, setTwitterUrl] = useState(ex.socialLinks?.twitter || '');
+  const [linkedinUrl, setLinkedinUrl] = useState(ex.socialLinks?.linkedin || '');
+
+  const toggleAccessTag = (tag) => {
+    setAccessTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const catObj = categories.find(c => c.slug === categorySlug);
+    onSave({
+      toolId: tool.id,
+      name,
+      tagline,
+      shortDescription,
+      fullDescription,
+      metaTitle,
+      metaDescription,
+      flags: { published, verified, sponsored, featured },
+      extra: {
+        logo,
+        screenshot,
+        websiteUrl,
+        categorySlug,
+        category: catObj?.name || tool.category,
+        relatedCategory,
+        industrySlug,
+        startingPrice,
+        couponDeals,
+        pricing,
+        rating: Number(rating) || tool.rating,
+        reviewCount: Number(reviewCount) || tool.reviewCount,
+        followType,
+        accessTags,
+        pros: prosText.split('\n').map(s => s.trim()).filter(Boolean),
+        cons: consText.split('\n').map(s => s.trim()).filter(Boolean),
+        features: keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
+        bestFor,
+        notIdealFor,
+        metaKeywords,
+        socialLinks: {
+          youtube: youtubeUrl,
+          instagram: instagramUrl,
+          facebook: facebookUrl,
+          twitter: twitterUrl,
+          linkedin: linkedinUrl
+        }
+      }
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="admin-editor-wrap">
+      <div className="admin-editor-head">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+          <ArrowLeft size={14} /> Back to Tools
+        </button>
+        <div className="admin-editor-actions">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : 'Submit & Save'}
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>
+        </div>
+      </div>
+
+      <div className="admin-editor-grid">
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Tool Gallery</h2><p>Tool logo and website preview image URLs.</p></div></div>
+            <div className="admin-gallery-grid">
+              <div className="admin-field">
+                <label>Tool Logo URL *</label>
+                <div className="admin-gallery-preview">
+                  {logo ? <img src={logo} alt="Tool logo" /> : <span>No Logo</span>}
+                </div>
+                <input value={logo} onChange={e => setLogo(e.target.value)} placeholder="https://..." />
+              </div>
+              <div className="admin-field">
+                <label>Tool Website Image URL</label>
+                <div className="admin-gallery-preview is-wide">
+                  {screenshot ? <img src={screenshot} alt="Tool screenshot" /> : <span>No Screenshot</span>}
+                </div>
+                <input value={screenshot} onChange={e => setScreenshot(e.target.value)} placeholder="https://..." />
+              </div>
+            </div>
+
+            <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
+              <div className="admin-field">
+                <label>Tool Name *</label>
+                <input value={name} onChange={e => setName(e.target.value)} required />
+              </div>
+              <div className="admin-field">
+                <label>Website URL *</label>
+                <input type="url" value={websiteUrl} onChange={e => setWebsiteUrl(e.target.value)} required />
+              </div>
+              <div className="admin-field">
+                <label>Category *</label>
+                <select value={categorySlug} onChange={e => setCategorySlug(e.target.value)}>
+                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Related Category</label>
+                <select value={relatedCategory} onChange={e => setRelatedCategory(e.target.value)}>
+                  <option value="">Select related category</option>
+                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Industry *</label>
+                <select value={industrySlug} onChange={e => setIndustrySlug(e.target.value)}>
+                  {industriesMeta.map(ind => <option key={ind.slug} value={ind.slug}>{ind.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Starting Price / Plan</label>
+                <input value={startingPrice} onChange={e => setStartingPrice(e.target.value)} placeholder="$20/mo or Free" />
+              </div>
+              <div className="admin-field">
+                <label>Tagline</label>
+                <input value={tagline} onChange={e => setTagline(e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Coupon / Paid Plan Deals</label>
+                <input value={couponDeals} onChange={e => setCouponDeals(e.target.value)} placeholder="Enter coupon or deal details" />
+              </div>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Short Description *</h2></div></div>
+            <div className="admin-field">
+              <textarea rows={3} value={shortDescription} onChange={e => setShortDescription(e.target.value)} />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Tool Description *</h2><p>Full overview shown on the tool detail page.</p></div></div>
+            <div className="admin-field">
+              <textarea rows={6} value={fullDescription} onChange={e => setFullDescription(e.target.value)} />
+            </div>
+            <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
+              <div className="admin-field">
+                <label>Pros (one per line)</label>
+                <textarea rows={5} value={prosText} onChange={e => setProsText(e.target.value)} placeholder="Fast output&#10;Easy to use" />
+              </div>
+              <div className="admin-field">
+                <label>Cons (one per line)</label>
+                <textarea rows={5} value={consText} onChange={e => setConsText(e.target.value)} placeholder="Limited free tier" />
+              </div>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Key Features &amp; Suitability</h2></div></div>
+            <div className="admin-field">
+              <label>Key Features (one per line)</label>
+              <textarea rows={4} value={keyFeaturesText} onChange={e => setKeyFeaturesText(e.target.value)} />
+            </div>
+            <div className="admin-form-grid" style={{ marginTop: '0.85rem' }}>
+              <div className="admin-field">
+                <label>Best For</label>
+                <input value={bestFor} onChange={e => setBestFor(e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Not Ideal For</label>
+                <input value={notIdealFor} onChange={e => setNotIdealFor(e.target.value)} />
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Publish</h2></div></div>
+            <div className="admin-check-grid">
+              <label><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Is Live</label>
+              <label><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} /> Is Verified</label>
+              <label><input type="checkbox" checked={featured} onChange={e => setFeatured(e.target.checked)} /> Is Featured</label>
+              <label><input type="checkbox" checked={sponsored} onChange={e => setSponsored(e.target.checked)} /> Is Sponsored</label>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Reviews</h2></div></div>
+            <div className="admin-field">
+              <label>Score</label>
+              <input value={rating} onChange={e => setRating(e.target.value)} placeholder="e.g. 4.8" />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Count</label>
+              <input value={reviewCount} onChange={e => setReviewCount(e.target.value)} placeholder="e.g. 128" />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Pricing *</h2></div></div>
+            <div className="admin-check-grid">
+              {['Free', 'Freemium', 'Free Trial', 'Paid'].map(p => (
+                <label key={p}><input type="radio" name="tool-pricing" checked={pricing === p} onChange={() => setPricing(p)} /> {p}</label>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Follow *</h2></div></div>
+            <div className="admin-check-grid">
+              {['Do-follow', 'No-follow'].map(f => (
+                <label key={f}><input type="radio" name="tool-follow" checked={followType === f} onChange={() => setFollowType(f)} /> {f}</label>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Features</h2></div></div>
+            <div className="admin-check-grid">
+              {['Waitlist', 'Mobile App', 'API', 'Browser Extension', 'Open Source', 'No Signup Required'].map(tag => (
+                <label key={tag}><input type="checkbox" checked={accessTags.includes(tag)} onChange={() => toggleAccessTag(tag)} /> {tag}</label>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>SEO Metadata</h2></div></div>
+            <div className="admin-field">
+              <label>Meta Title ({metaTitle.length} chars)</label>
+              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Description ({metaDescription.length} chars)</label>
+              <textarea rows={4} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Keywords</label>
+              <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} placeholder="keyword1, keyword2" />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Social media</h2></div></div>
+            <div className="admin-field"><label>YouTube Link</label><input value={youtubeUrl} onChange={e => setYoutubeUrl(e.target.value)} placeholder="YouTube Social Media Link" /></div>
+            <div className="admin-field" style={{ marginTop: '0.65rem' }}><label>Instagram Link</label><input value={instagramUrl} onChange={e => setInstagramUrl(e.target.value)} placeholder="Instagram Social Media Link" /></div>
+            <div className="admin-field" style={{ marginTop: '0.65rem' }}><label>Facebook Link</label><input value={facebookUrl} onChange={e => setFacebookUrl(e.target.value)} placeholder="Facebook Social Media Link" /></div>
+            <div className="admin-field" style={{ marginTop: '0.65rem' }}><label>Twitter / X Link</label><input value={twitterUrl} onChange={e => setTwitterUrl(e.target.value)} placeholder="Twitter Social Media Link" /></div>
+            <div className="admin-field" style={{ marginTop: '0.65rem' }}><label>LinkedIn Link</label><input value={linkedinUrl} onChange={e => setLinkedinUrl(e.target.value)} placeholder="LinkedIn Social Media Link" /></div>
+          </section>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function UpdateCategoryView({ category, override, saving, onCancel, onSave }) {
+  const ex = override?.extra_json || {};
+  const defaultMetaTitle = `Best ${category.name} AI Tools: Compare Features and Pricing`;
+  const defaultMetaDesc = `Explore ${category.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${category.name.toLowerCase()} tasks.`;
+
+  const [name, setName] = useState(override?.name || category.name || '');
+  const [description, setDescription] = useState(override?.description || category.description || '');
+  const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
+  const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
+  const [metaKeywords, setMetaKeywords] = useState(ex.metaKeywords || `${category.name}, AI tools`);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave({
+      categoryId: category.id,
+      name,
+      description,
+      metaTitle,
+      metaDescription,
+      extra: { metaKeywords }
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="admin-editor-wrap">
+      <div className="admin-editor-head">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+          <ArrowLeft size={14} /> Back to Categories
+        </button>
+        <div className="admin-editor-actions">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : 'Submit & Save'}
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>
+        </div>
+      </div>
+
+      <div className="admin-editor-grid">
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Category Details</h2></div></div>
+            <div className="admin-field">
+              <label>Category Name *</label>
+              <input value={name} onChange={e => setName(e.target.value)} required />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+              <label>Category Content / Description *</label>
+              <textarea rows={5} value={description} onChange={e => setDescription(e.target.value)} />
+            </div>
+          </section>
+        </div>
+
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>SEO Metadata</h2></div></div>
+            <div className="admin-field">
+              <label>Meta Title ({metaTitle.length} chars)</label>
+              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Description ({metaDescription.length} chars)</label>
+              <textarea rows={4} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Keywords</label>
+              <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} />
+            </div>
+          </section>
+        </div>
+      </div>
+    </form>
+  );
+}
+
 function SubmissionsFullView({ rows, onUpdate }) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -672,130 +1058,6 @@ function SubmissionsTable({ rows, onUpdate, compact = false }) {
           ))}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-function EditToolModal({ tool, override, saving, onClose, onSave }) {
-  const defaultMetaTitle = `${tool.name}: Features, Pricing and Alternatives`;
-  const defaultMetaDesc = `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
-
-  const [name, setName] = useState(override?.name || tool.name || '');
-  const [tagline, setTagline] = useState(override?.tagline || tool.tagline || '');
-  const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || '');
-  const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || '');
-  const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
-  const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave({ toolId: tool.id, name, tagline, shortDescription, fullDescription, metaTitle, metaDescription });
-  };
-
-  return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-tool-modal-title">
-      <div className="admin-modal">
-        <div className="admin-modal-head">
-          <div>
-            <h2 id="edit-tool-modal-title">Edit Tool: {tool.name}</h2>
-            <p>Manage public tool content, Meta Title, and Meta Description.</p>
-          </div>
-          <button type="button" className="admin-modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
-        </div>
-        <form onSubmit={handleSubmit} className="admin-modal-body">
-          <div className="admin-modal-grid">
-            <label>
-              <span>Tool Name</span>
-              <input value={name} onChange={e => setName(e.target.value)} required />
-            </label>
-            <label>
-              <span>Tagline</span>
-              <input value={tagline} onChange={e => setTagline(e.target.value)} />
-            </label>
-          </div>
-          <label>
-            <span>Short Description</span>
-            <textarea rows={2} value={shortDescription} onChange={e => setShortDescription(e.target.value)} />
-          </label>
-          <label>
-            <span>Full Content / Description</span>
-            <textarea rows={4} value={fullDescription} onChange={e => setFullDescription(e.target.value)} />
-          </label>
-          <div className="admin-seo-panel">
-            <strong>SEO Metadata</strong>
-            <label>
-              <span>Meta Title ({metaTitle.length} chars)</span>
-              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
-            </label>
-            <label>
-              <span>Meta Description ({metaDescription.length} chars)</span>
-              <textarea rows={3} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
-            </label>
-          </div>
-          <div className="admin-modal-foot">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function EditCategoryModal({ category, override, saving, onClose, onSave }) {
-  const defaultMetaTitle = `Best ${category.name} AI Tools: Compare Features and Pricing`;
-  const defaultMetaDesc = `Explore ${category.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${category.name.toLowerCase()} tasks.`;
-
-  const [name, setName] = useState(override?.name || category.name || '');
-  const [description, setDescription] = useState(override?.description || category.description || '');
-  const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
-  const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    onSave({ categoryId: category.id, name, description, metaTitle, metaDescription });
-  };
-
-  return (
-    <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-cat-modal-title">
-      <div className="admin-modal">
-        <div className="admin-modal-head">
-          <div>
-            <h2 id="edit-cat-modal-title">Edit Category: {category.name}</h2>
-            <p>Manage category content, Meta Title, and Meta Description.</p>
-          </div>
-          <button type="button" className="admin-modal-close" onClick={onClose} aria-label="Close"><X size={18} /></button>
-        </div>
-        <form onSubmit={handleSubmit} className="admin-modal-body">
-          <label>
-            <span>Category Name</span>
-            <input value={name} onChange={e => setName(e.target.value)} required />
-          </label>
-          <label>
-            <span>Category Content / Description</span>
-            <textarea rows={3} value={description} onChange={e => setDescription(e.target.value)} />
-          </label>
-          <div className="admin-seo-panel">
-            <strong>SEO Metadata</strong>
-            <label>
-              <span>Meta Title ({metaTitle.length} chars)</span>
-              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
-            </label>
-            <label>
-              <span>Meta Description ({metaDescription.length} chars)</span>
-              <textarea rows={3} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
-            </label>
-          </div>
-          <div className="admin-modal-foot">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </div>
     </div>
   );
 }

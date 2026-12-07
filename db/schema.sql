@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS tool_overrides (
   full_description TEXT NOT NULL DEFAULT '',
   meta_title TEXT NOT NULL DEFAULT '',
   meta_description TEXT NOT NULL DEFAULT '',
+  extra_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -69,5 +70,6 @@ CREATE TABLE IF NOT EXISTS category_overrides (
   description TEXT NOT NULL DEFAULT '',
   meta_title TEXT NOT NULL DEFAULT '',
   meta_description TEXT NOT NULL DEFAULT '',
+  extra_json JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
