@@ -23,8 +23,8 @@ export default function HomePage() {
   const launchTools = tools.filter(tool => tool.new || tool.trending).slice(0, 3);
   const marqueeTools = tools.filter(tool => !['jasper', 'canva-magic-studio'].includes(tool.id));
   const populatedCategories = categories
-    .map(category => ({ ...category, matches: tools.filter(tool => tool.categorySlug === category.slug).slice(0, 7) }))
-    .filter(category => category.matches.length > 0);
+    .filter(category => category.status !== 'HIDDEN')
+    .map(category => ({ ...category, matches: tools.filter(tool => tool.categorySlug === category.slug).slice(0, 7) }));
   const roles = [
     { name: 'Software developers', description: 'Code generation, debugging and application development', label: 'Build better', color: '#6366f1', icon: Code2, query: 'coding' },
     { name: 'Marketers', description: 'SEO, paid campaigns, analytics and content marketing', label: 'Grow your reach', color: '#10b981', icon: Megaphone, query: 'marketing' },
