@@ -11676,6 +11676,7 @@ footer [style*="linear-gradient"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 2rem;
+  margin-top: 2rem;
   align-items: start;
 }
 
@@ -12763,6 +12764,7 @@ footer [style*="linear-gradient"] {
 
   .tool-profile-content-grid {
     gap: 1rem;
+    margin-top: 1.25rem;
   }
 
   .tool-profile-sidebar {
