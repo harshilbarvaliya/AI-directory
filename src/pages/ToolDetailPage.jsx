@@ -202,8 +202,6 @@ export default function ToolDetailPage() {
                   : featureList.map(f => ({ title: f, description: '' }))
                 ).map((feature, index) => (
                   <article key={`${feature.title}-${index}`}>
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    <CheckCircle2 size={21} />
                     <h3>{feature.title}</h3>
                     {feature.description && <p>{feature.description}</p>}
                   </article>
