@@ -90,6 +90,32 @@ export default function AdminPage() {
     return () => { cancelled = true; };
   }, []);
 
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => { });
+    } else {
+      document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => { });
+    }
+  };
+
+  const handleLogout = async () => {
+    try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    setLocalSession(null);
+    window.location.href = '/login';
+  };
+
+  const selectMenu = (key) => {
+    setActive(key);
+    setActionNotice('');
+    setMobileOpen(false);
+  };
+
   const updateSubmission = async (id, status) => {
     const previous = submissions;
     setSubmissions(rows => rows.map(row => row.id === id ? { ...row, status } : row));
@@ -160,18 +186,6 @@ export default function AdminPage() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
-  };
-
-  const handleLogout = async () => {
-    try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
-    setLocalSession(null);
-    window.location.href = '/login';
   };
 
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
