@@ -648,24 +648,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
   const [notIdealFor, setNotIdealFor] = useState(ex.notIdealFor || tool.notIdealFor || '');
-  const defaultPricingSummary = {
-    Free: 'Free access is listed for this product.',
-    Freemium: 'A free option is listed, with paid upgrades available.',
-    Paid: 'Paid access is required to use this product.',
-    'Free Trial': 'A trial is listed before a paid subscription is required.'
-  }[ex.pricing || tool.pricingType || 'Freemium'] || '';
-  const [pricingSummary, setPricingSummary] = useState(ex.pricingSummary || defaultPricingSummary);
-  const defaultFaqs = [
-    `Is ${tool.name} free to use? | ${defaultPricingSummary} Confirm the current plan limits with the provider before relying on a specific feature.`,
-    `What is ${tool.name} best for? | ${tool.bestFor || ''}`,
-    `What should I check before choosing it? | Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.`
-  ].join('\n');
-  const [faqsText, setFaqsText] = useState(
-    Array.isArray(ex.faqs) && ex.faqs.length > 0
-      ? ex.faqs.map(f => `${f.q} | ${f.a}`).join('\n')
-      : defaultFaqs
-  );
-  const [freeTrial, setFreeTrial] = useState(Boolean(ex.freeTrial ?? tool.freeTrial));
 
   const [published, setPublished] = useState(Boolean(flags?.published ?? true));
   const [verified, setVerified] = useState(Boolean(flags?.verified));
@@ -714,8 +696,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         startingPrice,
         couponDeals,
         pricing,
-        freeTrial,
-        pricingSummary,
         rating: Number(rating) || tool.rating,
         reviewsCount: Number(reviewCount) || tool.reviewsCount,
         followType,
@@ -724,11 +704,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         cons: consText.split('\n').map(s => s.trim()).filter(Boolean),
         features: keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
         tasks: tasksText.split(',').map(s => s.trim()).filter(Boolean),
-        faqs: faqsText.split('\n').map(line => {
-          const idx = line.indexOf('|');
-          if (idx === -1) return null;
-          return { q: line.slice(0, idx).trim(), a: line.slice(idx + 1).trim() };
-        }).filter(f => f && f.q && f.a),
         bestFor,
         notIdealFor,
         metaKeywords,
@@ -889,14 +864,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
                 <input value={notIdealFor} onChange={e => setNotIdealFor(e.target.value)} />
               </div>
             </div>
-            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>Pricing Snapshot Summary</label>
-              <input value={pricingSummary} onChange={e => setPricingSummary(e.target.value)} />
-            </div>
-            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>FAQs (Question | Answer — one per line)</label>
-              <textarea rows={4} value={faqsText} onChange={e => setFaqsText(e.target.value)} />
-            </div>
           </section>
         </div>
 
@@ -929,9 +896,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               {['Free', 'Freemium', 'Free Trial', 'Paid'].map(p => (
                 <label key={p}><input type="radio" name="tool-pricing" checked={pricing === p} onChange={() => setPricing(p)} /> {p}</label>
               ))}
-            </div>
-            <div className="admin-check-grid" style={{ marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px solid #e2e8f0' }}>
-              <label><input type="checkbox" checked={freeTrial} onChange={e => setFreeTrial(e.target.checked)} /> Free Access / Trial Listed</label>
             </div>
           </section>
 

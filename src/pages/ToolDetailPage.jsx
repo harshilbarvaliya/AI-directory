@@ -64,14 +64,7 @@ export default function ToolDetailPage() {
 
   const useCases = tool.tasks?.length ? tool.tasks : tool.features?.slice(0, 3) || [];
   const featureList = tool.features?.length ? tool.features : ['Core product information is being reviewed.'];
-  const priceSummary = tool.pricingSummary || pricingCopy[tool.pricingType] || `${tool.pricingType} access is currently listed.`;
-  const faqList = Array.isArray(tool.faqs) && tool.faqs.length > 0
-    ? tool.faqs
-    : [
-        { q: `Is ${tool.name} free to use?`, a: `${priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.` },
-        { q: `What is ${tool.name} best for?`, a: `${tool.bestFor}.` },
-        { q: 'What should I check before choosing it?', a: 'Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.' }
-      ];
+  const priceSummary = pricingCopy[tool.pricingType] || `${tool.pricingType} access is currently listed.`;
   const screenshotUrl = tool.screenshot || `https://image.thum.io/get/width/1200/crop/800/noanimate/${tool.websiteUrl}`;
 
   return (
@@ -313,12 +306,18 @@ export default function ToolDetailPage() {
             <p>Useful checks before you create an account or choose a plan.</p>
           </div>
           <div className="tool-profile-faq-list">
-            {faqList.map((faq, idx) => (
-              <details key={faq.q} open={idx === 0}>
-                <summary>{faq.q}<span>+</span></summary>
-                <p>{faq.a}</p>
-              </details>
-            ))}
+            <details open>
+              <summary>Is {tool.name} free to use?<span>+</span></summary>
+              <p>{priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.</p>
+            </details>
+            <details>
+              <summary>What is {tool.name} best for?<span>+</span></summary>
+              <p>{tool.bestFor}.</p>
+            </details>
+            <details>
+              <summary>What should I check before choosing it?<span>+</span></summary>
+              <p>Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.</p>
+            </details>
           </div>
         </section>
 

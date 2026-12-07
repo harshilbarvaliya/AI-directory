@@ -44,11 +44,9 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
   const f = flagMap?.[tool.id];
   const ex = o?.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
   const pricingType = ex.pricing || tool.pricingType;
-  const freeTrial = typeof ex.freeTrial === 'boolean'
-    ? ex.freeTrial
-    : ex.pricing
-      ? ['Free', 'Freemium', 'Free Trial'].includes(ex.pricing)
-      : tool.freeTrial;
+  const freeTrial = ex.pricing
+    ? ['Free', 'Freemium', 'Free Trial'].includes(ex.pricing)
+    : tool.freeTrial;
 
   return {
     ...tool,
