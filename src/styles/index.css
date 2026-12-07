@@ -19210,6 +19210,7 @@ main .page-hero-title {
   overflow: hidden;
   background: #ffffff;
 }
+
 .admin-rte-bar {
   display: flex;
   align-items: center;
@@ -19220,12 +19221,14 @@ main .page-hero-title {
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
 }
+
 .admin-rte-tools {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.25rem;
 }
+
 .admin-rte-tools button {
   width: 30px;
   height: 30px;
@@ -19237,7 +19240,12 @@ main .page-hero-title {
   place-items: center;
   cursor: pointer;
 }
-.admin-rte-tools button:hover { background: #e2e8f0; color: #0f172a; }
+
+.admin-rte-tools button:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
 .admin-rte-modes {
   display: flex;
   align-items: center;
@@ -19247,6 +19255,7 @@ main .page-hero-title {
   padding: 0.18rem;
   border-radius: 7px;
 }
+
 .admin-rte-modes button {
   display: inline-flex;
   align-items: center;
@@ -19260,7 +19269,13 @@ main .page-hero-title {
   font-weight: 600;
   cursor: pointer;
 }
-.admin-rte-modes button.active { background: #ffffff; color: #4f46e5; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+
+.admin-rte-modes button.active {
+  background: #ffffff;
+  color: #4f46e5;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
 .admin-rte-input {
   width: 100%;
   border: 0 !important;
@@ -19272,10 +19287,12 @@ main .page-hero-title {
   outline: none;
   box-shadow: none !important;
 }
+
 .admin-rte-input.is-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.84rem;
 }
+
 .admin-rte-preview {
   min-height: 210px;
   padding: 0.95rem 1.1rem;
@@ -19283,12 +19300,28 @@ main .page-hero-title {
   font-size: 0.9rem;
   line-height: 1.7;
 }
+
 .tool-profile-markdown h3,
-.tool-profile-markdown h4 { margin: 1rem 0 0.45rem; font-size: 1.05rem; font-weight: 700; }
-.tool-profile-markdown p { margin: 0 0 0.75rem; }
+.tool-profile-markdown h4 {
+  margin: 1rem 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.tool-profile-markdown p {
+  margin: 0 0 0.75rem;
+}
+
 .tool-profile-markdown ul,
-.tool-profile-markdown ol { margin: 0 0 0.85rem; padding-left: 1.35rem; }
-.tool-profile-markdown li { margin-bottom: 0.3rem; }
+.tool-profile-markdown ol {
+  margin: 0 0 0.85rem;
+  padding-left: 1.35rem;
+}
+
+.tool-profile-markdown li {
+  margin-bottom: 0.3rem;
+}
+
 .tool-profile-markdown blockquote {
   margin: 0.75rem 0;
   padding: 0.5rem 0.9rem;
@@ -19296,7 +19329,11 @@ main .page-hero-title {
   background: rgba(99, 102, 241, 0.06);
   border-radius: 0 6px 6px 0;
 }
-.tool-profile-markdown a { color: #4f46e5; text-decoration: underline; }
+
+.tool-profile-markdown a {
+  color: #4f46e5;
+  text-decoration: underline;
+}
 
 /* Repeatable FAQs & Key Features Cards */
 .admin-repeat-list { display: flex; flex-direction: column; gap: 1rem; }
@@ -19324,3 +19361,67 @@ main .page-hero-title {
   cursor: pointer;
 }
 .admin-trash-btn:hover { background: #fee2e2; }
+
+/* Gallery Size/Fit/BG Controls & Strict .webp Validation */
+.admin-webp-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+}
+.admin-webp-opt input { width: auto !important; accent-color: #4f46e5; }
+.admin-gallery-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  margin-bottom: 0.85rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.admin-gallery-error button { border: 0; background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; }
+.admin-img-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  align-items: end;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+.admin-img-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.7rem !important;
+  color: #64748b !important;
+}
+.admin-img-controls input[type="number"],
+.admin-img-controls select {
+  padding: 0.35rem 0.45rem !important;
+  font-size: 0.76rem !important;
+}
+.admin-img-controls input[type="color"] {
+  width: 36px !important;
+  height: 30px !important;
+  padding: 2px !important;
+  cursor: pointer;
+}
+.admin-bg-clear {
+  height: 30px;
+  padding: 0 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-bg-clear.active { background: #eef2ff; border-color: #6366f1; color: #4338ca; }

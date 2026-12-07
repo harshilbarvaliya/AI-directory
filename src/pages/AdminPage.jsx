@@ -632,6 +632,14 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
 
   const [logo, setLogo] = useState(ex.logo || tool.logo || '');
   const [screenshot, setScreenshot] = useState(ex.screenshot || tool.screenshot || '');
+  const [logoSize, setLogoSize] = useState(ex.logoStyle?.size || 88);
+  const [logoFit, setLogoFit] = useState(ex.logoStyle?.fit || 'contain');
+  const [logoBg, setLogoBg] = useState(ex.logoStyle?.bg || '#ffffff');
+  const [screenshotScale, setScreenshotScale] = useState(ex.screenshotStyle?.scale || 100);
+  const [screenshotFit, setScreenshotFit] = useState(ex.screenshotStyle?.fit || 'cover');
+  const [screenshotBg, setScreenshotBg] = useState(ex.screenshotStyle?.bg || '#f8fafc');
+  const [requireWebp, setRequireWebp] = useState(ex.requireWebp ?? true);
+  const [galleryError, setGalleryError] = useState('');
   const [name, setName] = useState(override?.name || tool.name || '');
   const [websiteUrl, setWebsiteUrl] = useState(ex.websiteUrl || tool.websiteUrl || '');
   const [categorySlug, setCategorySlug] = useState(ex.categorySlug || tool.categorySlug || '');
@@ -691,8 +699,21 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     setAccessTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);
   };
 
+  const isWebpValue = (val) => {
+    if (!val) return false;
+    const lower = String(val).toLowerCase();
+    return lower.startsWith('data:image/webp') || /\.webp(\?.*)?$/i.test(lower);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (galleryError) {
+      return;
+    }
+    if (requireWebp && (!isWebpValue(logo) || !isWebpValue(screenshot))) {
+      setGalleryError('Both Tool Logo and Tool Website Image must be uploaded in .webp format before submitting.');
+      return;
+    }
     const catObj = categories.find(c => c.slug === categorySlug);
     onSave({
       toolId: tool.id,
@@ -706,6 +727,9 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       extra: {
         logo,
         screenshot,
+        logoStyle: { size: Number(logoSize) || 88, fit: logoFit, bg: logoBg },
+        screenshotStyle: { scale: Number(screenshotScale) || 100, fit: screenshotFit, bg: screenshotBg },
+        requireWebp,
         websiteUrl,
         categorySlug,
         category: catObj?.name || tool.category,
@@ -744,8 +768,14 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     });
   };
 
-  const handleImageUpload = (file, setter, maxWidth = 800) => {
+  const handleImageUpload = (file, setter, label, maxWidth = 800) => {
     if (!file) return;
+    const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
+    if (!isWebp) {
+      setGalleryError(`${label}: "${file.name}" rejected. Only .webp format is allowed!`);
+      return;
+    }
+    setGalleryError('');
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
@@ -756,7 +786,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setter(canvas.toDataURL('image/webp', 0.85));
+        setter(canvas.toDataURL('image/webp', 0.88));
       };
       img.src = String(reader.result || '');
     };
@@ -785,21 +815,60 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       <div className="admin-editor-grid">
         <div className="admin-editor-col">
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Tool Gallery</h2><p>Click either box to upload a new Tool Logo or Website Image.</p></div></div>
+            <div className="admin-card-head">
+              <div>
+                <h2>Tool Gallery (.webp only)</h2>
+                <p>Upload .webp images, adjust size, fit, and background (BG).</p>
+              </div>
+              <label className="admin-webp-opt">
+                <input type="checkbox" checked={requireWebp} onChange={e => { setRequireWebp(e.target.checked); setGalleryError(''); }} />
+                <span>Require .webp to submit</span>
+              </label>
+            </div>
+            {galleryError && (
+              <div className="admin-gallery-error" role="alert">
+                <span>{galleryError}</span>
+                <button type="button" onClick={() => setGalleryError('')}>×</button>
+              </div>
+            )}
             <div className="admin-gallery-grid">
               <div className="admin-field">
-                <label>Tool Logo *</label>
-                <label className="admin-gallery-preview admin-gallery-upload" title="Click to upload logo">
-                  {logo ? <img src={logo} alt="Tool logo" /> : <span>Click to upload logo</span>}
-                  <input type="file" accept="image/*" hidden onChange={e => handleImageUpload(e.target.files?.[0], setLogo, 256)} />
+                <label>Tool Logo * (.webp)</label>
+                <label
+                  className="admin-gallery-preview admin-gallery-upload"
+                  style={{ backgroundColor: logoBg === 'transparent' ? 'transparent' : logoBg }}
+                  title="Click to upload .webp logo"
+                >
+                  {logo
+                    ? <img src={logo} alt="Tool logo" style={{ maxHeight: `${logoSize}px`, maxWidth: `${logoSize}px`, objectFit: logoFit }} />
+                    : <span>Click to upload .webp logo</span>}
+                  <input type="file" accept=".webp,image/webp" hidden onChange={e => { handleImageUpload(e.target.files?.[0], setLogo, 'Tool Logo', 512); e.target.value = ''; }} />
                 </label>
+                <div className="admin-img-controls">
+                  <label>Size (px)<input type="number" min="24" max="220" value={logoSize} onChange={e => setLogoSize(e.target.value)} /></label>
+                  <label>Fit<select value={logoFit} onChange={e => setLogoFit(e.target.value)}><option value="contain">Contain</option><option value="cover">Cover</option></select></label>
+                  <label>BG<input type="color" value={logoBg === 'transparent' ? '#ffffff' : logoBg} onChange={e => setLogoBg(e.target.value)} /></label>
+                  <button type="button" className={`admin-bg-clear ${logoBg === 'transparent' ? 'active' : ''}`} onClick={() => setLogoBg(logoBg === 'transparent' ? '#ffffff' : 'transparent')}>No BG</button>
+                </div>
               </div>
               <div className="admin-field">
-                <label>Tool Website Image</label>
-                <label className="admin-gallery-preview is-wide admin-gallery-upload" title="Click to upload website screenshot">
-                  {previewScreenshot ? <img src={previewScreenshot} alt="Tool screenshot" /> : <span>Click to upload image</span>}
-                  <input type="file" accept="image/*" hidden onChange={e => handleImageUpload(e.target.files?.[0], setScreenshot, 1200)} />
+                <label>Tool Website Image (.webp)</label>
+                <label
+                  className="admin-gallery-preview is-wide admin-gallery-upload"
+                  style={{ backgroundColor: screenshotBg === 'transparent' ? 'transparent' : screenshotBg }}
+                  title="Click to upload .webp website image"
+                >
+                  {previewScreenshot
+                    ? <img src={previewScreenshot} alt="Tool screenshot" style={{ width: `${screenshotScale}%`, objectFit: screenshotFit }} />
+                    : <span>Click to upload .webp image</span>}
+                  <input type="file" accept=".webp,image/webp" hidden onChange={e => { handleImageUpload(e.target.files?.[0], setScreenshot, 'Website Image', 1200); e.target.value = ''; }} />
                 </label>
+                <div className="admin-img-controls">
+                  <label>Size (%)<input type="number" min="30" max="100" value={screenshotScale} onChange={e => setScreenshotScale(e.target.value)} /></label>
+                  <label>Fit<select value={screenshotFit} onChange={e => setScreenshotFit(e.target.value)}><option value="cover">Cover</option><option value="contain">Contain</option></select></label>
+                  <label>BG<input type="color" value={screenshotBg === 'transparent' ? '#f8fafc' : screenshotBg} onChange={e => setScreenshotBg(e.target.value)} /></label>
+                  <button type="button" className={`admin-bg-clear ${screenshotBg === 'transparent' ? 'active' : ''}`} onClick={() => setScreenshotBg(screenshotBg === 'transparent' ? '#f8fafc' : 'transparent')}>No BG</button>
+                </div>
               </div>
             </div>
 
