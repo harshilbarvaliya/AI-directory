@@ -843,28 +843,6 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               </div>
             </div>
           </section>
-
-          <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Key Features &amp; Suitability</h2></div></div>
-            <div className="admin-field">
-              <label>Key Features (one per line)</label>
-              <textarea rows={4} value={keyFeaturesText} onChange={e => setKeyFeaturesText(e.target.value)} />
-            </div>
-            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>Use Cases &amp; Tasks (comma separated — shown on Compare page)</label>
-              <input value={tasksText} onChange={e => setTasksText(e.target.value)} placeholder="Writing, Coding, Research" />
-            </div>
-            <div className="admin-form-grid" style={{ marginTop: '0.85rem' }}>
-              <div className="admin-field">
-                <label>Best For</label>
-                <input value={bestFor} onChange={e => setBestFor(e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Not Ideal For</label>
-                <input value={notIdealFor} onChange={e => setNotIdealFor(e.target.value)} />
-              </div>
-            </div>
-          </section>
         </div>
 
         <div className="admin-editor-col">
