@@ -1055,7 +1055,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-card-head">
               <div>
                 <h2>Decision Guide & Common Use Cases</h2>
-                <p>Minimal, bullet-based controls for &quot;Who should consider {name || 'this tool'}?&quot; and &quot;Common use cases&quot;.</p>
+                <p>Shown in the &quot;Decision guide&quot; and &quot;Common use cases&quot; sections on the tool page.</p>
               </div>
             </div>
             <div className="admin-form-grid">
