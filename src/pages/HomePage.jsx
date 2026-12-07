@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, BadgeCheck, BadgePercent, BriefcaseBusiness, Camera,
-  CircleDollarSign,
+  ChevronLeft, ChevronRight, CircleDollarSign,
   CircleHelp, ClipboardCheck, Code2,
   Gift, GraduationCap, LayoutGrid, Megaphone, Palette, Rocket,
   ShieldCheck, Sparkles, Users, WandSparkles
@@ -17,7 +17,15 @@ export default function HomePage() {
   const { tools, categories } = useCatalogData();
   const heroRef = useRef(null);
   const heroPointerFrame = useRef(null);
+  const categoryScrollRef = useRef(null);
   const navigate = useNavigate();
+
+  const scrollCategories = (direction) => {
+    const el = categoryScrollRef.current;
+    if (!el) return;
+    const step = Math.max(260, el.clientWidth * 0.8);
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
   const popularTools = tools.slice(0, 8);
   const latestTools = tools.filter(tool => tool.new).slice(0, 4);
   const launchTools = tools.filter(tool => tool.new || tool.trending).slice(0, 3);
@@ -229,30 +237,48 @@ export default function HomePage() {
             <h2>Explore AI tools for <span>every workflow</span></h2>
             <p>Compare software for coding, writing, research, design, video and everyday business productivity.</p>
           </div>
-          <div className="home-category-explorer home-category-explorer-populated">
-            {populatedCategories.map(category => {
-              const matches = category.matches;
-              return (
-                <article className="home-category-panel" key={category.id} style={{ '--category-color': category.color }}>
-                  <header>
-                    <span><LayoutGrid size={15} /></span>
-                    <h3>{category.name}</h3>
-                    <small>{matches.length} {matches.length === 1 ? 'tool' : 'tools'}</small>
-                  </header>
-                  <div className="home-category-panel-accent" />
-                  <div className={`home-category-panel-list ${matches.length ? '' : 'is-empty'}`}>
-                    {matches.length ? matches.map(tool => (
-                      <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                        <img src={tool.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
-                        <span>{tool.name}</span>
-                        <ArrowRight size={12} />
-                      </Link>
-                    )) : <div><strong>No published tools yet</strong><span>This category is ready for future listings.</span></div>}
-                  </div>
-                  <Link className="home-category-panel-action" to={`/categories/${category.slug}`}>View category <ArrowRight size={14} /></Link>
-                </article>
-              );
-            })}
+          <div className="home-category-carousel-wrap">
+            <button
+              type="button"
+              className="home-category-arrow is-prev"
+              onClick={() => scrollCategories(-1)}
+              aria-label="Previous categories"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <div className="home-category-explorer home-category-explorer-populated" ref={categoryScrollRef}>
+              {populatedCategories.map(category => {
+                const matches = category.matches;
+                return (
+                  <article className="home-category-panel" key={category.id} style={{ '--category-color': category.color }}>
+                    <header>
+                      <span><LayoutGrid size={15} /></span>
+                      <h3>{category.name}</h3>
+                      <small>{matches.length} {matches.length === 1 ? 'tool' : 'tools'}</small>
+                    </header>
+                    <div className="home-category-panel-accent" />
+                    <div className={`home-category-panel-list ${matches.length ? '' : 'is-empty'}`}>
+                      {matches.length ? matches.map(tool => (
+                        <Link to={`/tool/${tool.slug}`} key={tool.id}>
+                          <img src={tool.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                          <span>{tool.name}</span>
+                          <ArrowRight size={12} />
+                        </Link>
+                      )) : <div><strong>No published tools yet</strong><span>This category is ready for future listings.</span></div>}
+                    </div>
+                    <Link className="home-category-panel-action" to={`/categories/${category.slug}`}>View category <ArrowRight size={14} /></Link>
+                  </article>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              className="home-category-arrow is-next"
+              onClick={() => scrollCategories(1)}
+              aria-label="Next categories"
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
           <div className="home-category-all"><Button to="/categories" variant="primary" icon={ArrowRight} iconPosition="right">View all categories</Button></div>
         </div>
