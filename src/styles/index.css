@@ -19105,12 +19105,14 @@ main .page-hero-title {
   display: block;
   object-fit: contain;
 }
+
 [data-theme="dark"] .premium-brand-logo {
   height: 40px;
   padding: 4px 10px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.94);
 }
+
 .classic-footer-logo {
   width: 26px;
   height: 26px;
@@ -19125,4 +19127,13 @@ main .page-hero-title {
   height: auto;
   display: block;
   object-fit: contain;
+}
+
+.admin-gallery-upload {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.admin-gallery-upload:hover {
+  border-color: #4f46e5;
+  background: #eef2ff;
 }

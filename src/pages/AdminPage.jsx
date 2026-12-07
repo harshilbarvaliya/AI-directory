@@ -712,6 +712,27 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     });
   };
 
+  const handleImageUpload = (file, setter, maxWidth = 800) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setter(canvas.toDataURL('image/webp', 0.85));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const previewScreenshot = screenshot || (websiteUrl ? `https://image.thum.io/get/width/1200/crop/800/noanimate/${websiteUrl}` : '');
+
   return (
     <form onSubmit={handleSubmit} className="admin-editor-wrap">
       <div className="admin-editor-head">
@@ -729,21 +750,21 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       <div className="admin-editor-grid">
         <div className="admin-editor-col">
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Tool Gallery</h2><p>Tool logo and website preview image URLs.</p></div></div>
+            <div className="admin-card-head"><div><h2>Tool Gallery</h2><p>Click either box to upload a new Tool Logo or Website Image.</p></div></div>
             <div className="admin-gallery-grid">
               <div className="admin-field">
-                <label>Tool Logo URL *</label>
-                <div className="admin-gallery-preview">
-                  {logo ? <img src={logo} alt="Tool logo" /> : <span>No Logo</span>}
-                </div>
-                <input value={logo} onChange={e => setLogo(e.target.value)} placeholder="https://..." />
+                <label>Tool Logo *</label>
+                <label className="admin-gallery-preview admin-gallery-upload" title="Click to upload logo">
+                  {logo ? <img src={logo} alt="Tool logo" /> : <span>Click to upload logo</span>}
+                  <input type="file" accept="image/*" hidden onChange={e => handleImageUpload(e.target.files?.[0], setLogo, 256)} />
+                </label>
               </div>
               <div className="admin-field">
-                <label>Tool Website Image URL</label>
-                <div className="admin-gallery-preview is-wide">
-                  {screenshot ? <img src={screenshot} alt="Tool screenshot" /> : <span>No Screenshot</span>}
-                </div>
-                <input value={screenshot} onChange={e => setScreenshot(e.target.value)} placeholder="https://..." />
+                <label>Tool Website Image</label>
+                <label className="admin-gallery-preview is-wide admin-gallery-upload" title="Click to upload website screenshot">
+                  {previewScreenshot ? <img src={previewScreenshot} alt="Tool screenshot" /> : <span>Click to upload image</span>}
+                  <input type="file" accept="image/*" hidden onChange={e => handleImageUpload(e.target.files?.[0], setScreenshot, 1200)} />
+                </label>
               </div>
             </div>
 
