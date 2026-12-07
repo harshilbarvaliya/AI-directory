@@ -33,7 +33,7 @@ import {
   Video,
   Workflow
 } from 'lucide-react';
-import { categories, tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 const iconMap = {
   Code: Code2,
@@ -186,13 +186,14 @@ const categoryGroups = [
 ];
 
 export default function CategoriesPage() {
+  const { categories, tools } = useCatalogData();
   const [query, setQuery] = useState('');
   const normalizedQuery = query.trim().toLowerCase();
 
   const categoryDirectory = useMemo(() => categories.map(category => ({
     ...category,
     publishedTools: tools.filter(tool => tool.categorySlug === category.slug)
-  })), []);
+  })), [categories, tools]);
 
   const visibleCategories = categoryDirectory.filter(category => (
     !normalizedQuery ||

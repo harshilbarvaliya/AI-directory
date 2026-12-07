@@ -10,9 +10,11 @@ import {
 import TaskCard from '../components/cards/TaskCard';
 import Button from '../components/common/Button';
 import SearchBar from '../components/common/SearchBar';
-import { tools, categories, tasks, comparisons, deals } from '../data/mockData';
+import { tasks, comparisons, deals } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function HomePage() {
+  const { tools, categories } = useCatalogData();
   const heroRef = useRef(null);
   const heroPointerFrame = useRef(null);
   const navigate = useNavigate();

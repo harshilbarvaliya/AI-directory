@@ -4,24 +4,15 @@ import { Sparkles } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import NotFoundPage from './NotFoundPage';
 import { categories, tools } from '../data/mockData';
-import { loadCatalogOverrides, mergeCategoryOverride } from '../utils/catalogOverrides';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function CategoryDetailPage() {
   const { slug } = useParams();
-  const [categoryMap, setCategoryMap] = useState(null);
-  const baseCategory = categories.find(c => c.slug === slug);
-  const category = useMemo(() => mergeCategoryOverride(baseCategory, categoryMap), [baseCategory, categoryMap]);
-
-  useEffect(() => {
-    let cancelled = false;
-    loadCatalogOverrides().then((data) => {
-      if (!cancelled) setCategoryMap(data.categoryMap);
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const { tools: liveTools, categories: liveCategories } = useCatalogData();
+  const category = liveCategories.find(c => c.slug === slug);
 
   if (!category) return <NotFoundPage />;
-  const categoryTools = tools.filter(t => t.categorySlug === category.slug);
+  const categoryTools = liveTools.filter(t => t.categorySlug === category.slug);
 
   return (
     <div className="page-wrapper container">

@@ -44,8 +44,14 @@ export default function ToolDetailPage() {
   }, []);
 
   const relatedTools = useMemo(
-    () => (tool ? tools.filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug).slice(0, 3) : []),
-    [tool]
+    () => (tool
+      ? tools
+          .filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug)
+          .map((entry) => mergeToolOverride(entry, overrideData.toolMap, overrideData.flagMap))
+          .filter((entry) => entry.published !== false)
+          .slice(0, 3)
+      : []),
+    [tool, overrideData]
   );
 
   useEffect(() => {

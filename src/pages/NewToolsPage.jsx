@@ -1,9 +1,10 @@
 import React from 'react';
 import { Rocket } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function NewToolsPage() {
+  const { tools } = useCatalogData();
   const newTools = tools.filter(t => t.new || t.trending);
 
   return (

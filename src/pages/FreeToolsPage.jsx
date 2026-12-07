@@ -1,9 +1,10 @@
 import React from 'react';
 import { Tag, Sparkles } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function FreeToolsPage() {
+  const { tools } = useCatalogData();
   const freeTools = tools.filter(t => t.pricingType === 'Free' || t.pricingType === 'Freemium');
 
   return (

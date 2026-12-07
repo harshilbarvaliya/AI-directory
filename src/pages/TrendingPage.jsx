@@ -1,9 +1,10 @@
 import React from 'react';
 import { Flame } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function TrendingPage() {
+  const { tools } = useCatalogData();
   const trendingTools = tools.filter(t => t.trending);
 
   return (

@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { Zap, ChevronRight, ArrowRight, Search, RefreshCw } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import NotFoundPage from './NotFoundPage';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 function parseStartingPrice(price = '') {
   const lower = price.toLowerCase();
@@ -13,6 +13,7 @@ function parseStartingPrice(price = '') {
 }
 
 export default function ToolAlternativesPage() {
+  const { tools } = useCatalogData();
   const params = useParams();
   const wildcardSegment = params['slug-alternatives'];
   const isHubRoute = !params.slug && !wildcardSegment;

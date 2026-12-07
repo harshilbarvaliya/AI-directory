@@ -1,10 +1,13 @@
+import { useEffect, useMemo, useState } from 'react';
+import { tools as baseTools, categories as baseCategories } from '../data/mockData';
+
 let cachedPromise = null;
 let cachedData = null;
 
 export async function loadCatalogOverrides() {
   if (cachedData) return cachedData;
   if (!cachedPromise) {
-    cachedPromise = fetch('/api/catalog-overrides')
+    cachedPromise = fetch('/api/catalog-overrides', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : { toolOverrides: [], categoryOverrides: [], toolFlags: [] }))
       .then((payload) => {
         const toolMap = {};
@@ -76,4 +79,30 @@ export function mergeCategoryOverride(category, categoryMap) {
     metaTitle: o.meta_title || '',
     metaDescription: o.meta_description || ''
   };
+}
+
+export function useCatalogData() {
+  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {} });
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogOverrides().then((data) => {
+      if (!cancelled) setOverrides(data);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const tools = useMemo(
+    () => baseTools
+      .map((t) => mergeToolOverride(t, overrides.toolMap, overrides.flagMap))
+      .filter((t) => t.published !== false),
+    [overrides]
+  );
+
+  const categories = useMemo(
+    () => baseCategories.map((c) => mergeCategoryOverride(c, overrides.categoryMap)),
+    [overrides]
+  );
+
+  return { tools, categories, overrides };
 }

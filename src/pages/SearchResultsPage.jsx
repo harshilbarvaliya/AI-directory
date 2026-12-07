@@ -3,9 +3,10 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Sparkles, Filter } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
 import SearchBar from '../components/common/SearchBar';
-import { tools } from '../data/mockData';
+import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function SearchResultsPage() {
+  const { tools } = useCatalogData();
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
   const pricing = searchParams.get('pricing') || '';
@@ -29,7 +30,7 @@ export default function SearchResultsPage() {
         (pricing === 'trial' ? tool.freeTrial : tool.pricingType.toLowerCase() === pricing);
       return matchesQuery && matchesPricing;
     });
-  }, [query, pricing]);
+  }, [tools, query, pricing]);
 
   return (
     <div className="page-wrapper container">

@@ -6,6 +6,8 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+
   try {
     const sql = getSql();
     await ensureSchema(sql);

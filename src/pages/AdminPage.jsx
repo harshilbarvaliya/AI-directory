@@ -742,6 +742,9 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
           <ArrowLeft size={14} /> Back to Tools
         </Link>
         <div className="admin-editor-actions">
+          <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+            <ExternalLink size={14} /> View Live
+          </a>
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
             {saving ? 'Saving...' : 'Submit & Save'}
           </button>
@@ -970,6 +973,9 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
           <ArrowLeft size={14} /> Back to Categories
         </Link>
         <div className="admin-editor-actions">
+          <a href={`${MAIN_SITE_URL}/categories/${category.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+            <ExternalLink size={14} /> View Live
+          </a>
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
             {saving ? 'Saving...' : 'Submit & Save'}
           </button>
