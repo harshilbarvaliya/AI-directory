@@ -178,14 +178,6 @@ export default function ToolDetailPage() {
           </div>
         </section>
 
-        <nav className="tool-profile-jump-nav" aria-label="On this page">
-          <span>On this page</span>
-          <a href="#overview">Overview</a>
-          <a href="#features">Features</a>
-          <a href="#fit">Who it is for</a>
-          <a href="#alternatives">Alternatives</a>
-        </nav>
-
         <div className="tool-profile-content-grid">
           <div className="tool-profile-main-column">
             <section className="tool-profile-section" id="overview">
@@ -242,7 +234,6 @@ export default function ToolDetailPage() {
                   <div key={useCase}>
                     <span>{index + 1}</span>
                     <p>{useCase}</p>
-                    <ArrowRight size={17} />
                   </div>
                 ))}
               </div>
