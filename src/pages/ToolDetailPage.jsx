@@ -175,7 +175,6 @@ export default function ToolDetailPage() {
           <span>On this page</span>
           <a href="#overview">Overview</a>
           <a href="#features">Features</a>
-          <a href="#pricing">Pricing</a>
           <a href="#fit">Who it is for</a>
           <a href="#alternatives">Alternatives</a>
         </nav>
@@ -210,29 +209,6 @@ export default function ToolDetailPage() {
                     {feature.description && <p>{feature.description}</p>}
                   </article>
                 ))}
-              </div>
-            </section>
-
-            <section className="tool-profile-section tool-profile-inline-pricing" id="pricing">
-              <div className="tool-profile-inline-pricing-heading">
-                <div>
-                  <span className="tool-profile-section-label">Pricing snapshot</span>
-                  <div className="tool-profile-price-heading">
-                    <strong>{tool.startingPrice}</strong>
-                    <small>listed starting price</small>
-                  </div>
-                </div>
-                <p>{priceSummary}</p>
-              </div>
-              <div className="tool-profile-inline-pricing-details">
-                <ul>
-                  <li><Check size={16} /> Model: {tool.pricingType}</li>
-                  <li><Check size={16} /> {tool.freeTrial ? 'Free access or trial listed' : 'No free trial recorded'}</li>
-                  <li><Check size={16} /> Web-based product</li>
-                </ul>
-                <p className="tool-profile-inline-pricing-note">
-                  Pricing, taxes and plan availability can vary by region. Confirm the latest details on the official website before choosing a plan.
-                </p>
               </div>
             </section>
 
