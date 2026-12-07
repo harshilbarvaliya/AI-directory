@@ -12085,9 +12085,11 @@ footer [style*="linear-gradient"] {
 }
 
 .tool-profile-faq {
+  width: 100%;
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1.35rem;
   margin-top: 0;
   padding: 2.5rem;
   border: 1px solid var(--tool-border);
@@ -12096,18 +12098,24 @@ footer [style*="linear-gradient"] {
   box-shadow: 0 15px 42px rgba(49, 65, 91, .07);
 }
 
+.tool-profile-faq h2 {
+  letter-spacing: -0.025em;
+}
+
 .tool-profile-faq>div:first-child>p {
   max-width: 100%;
-  font-size: .88rem;
+  font-size: .9rem;
   line-height: 1.65;
 }
 
 .tool-profile-faq-list {
+  width: 100%;
   display: grid;
-  gap: .7rem;
+  gap: .75rem;
 }
 
 .tool-profile-faq-list details {
+  width: 100%;
   overflow: hidden;
   border: 1px solid var(--tool-border);
   border-radius: 13px;
@@ -12119,11 +12127,11 @@ footer [style*="linear-gradient"] {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 62px;
-  padding: .9rem 1.05rem;
+  min-height: 54px;
+  padding: .85rem 1.15rem;
   color: var(--tool-ink);
-  font-size: .78rem;
-  font-weight: 800;
+  font-size: .92rem;
+  font-weight: 750;
   cursor: pointer;
   list-style: none;
 }
@@ -12136,13 +12144,13 @@ footer [style*="linear-gradient"] {
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: 1px solid var(--tool-border);
   border-radius: 50%;
   background: #fff;
   color: var(--tool-accent);
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 500;
   transition: transform .18s ease;
 }
@@ -12152,10 +12160,10 @@ footer [style*="linear-gradient"] {
 }
 
 .tool-profile-faq-list details p {
-  padding: 0 1.05rem 1rem;
+  padding: 0 1.15rem 1rem;
   color: var(--tool-muted);
-  font-size: .74rem;
-  line-height: 1.65;
+  font-size: .88rem;
+  line-height: 1.68;
 }
 
 .tool-profile-related {
@@ -12901,7 +12909,7 @@ footer [style*="linear-gradient"] {
   }
 
   .tool-profile-faq {
-    margin-top: 2.5rem;
+    margin-top: 0;
     padding: 1.5rem;
     border-radius: 18px;
   }
@@ -19322,9 +19330,9 @@ main .page-hero-title {
   color: #0f172a;
 }
 
-.tool-profile-markdown > h2:first-child,
-.tool-profile-markdown > h3:first-child,
-.tool-profile-markdown > h4:first-child {
+.tool-profile-markdown>h2:first-child,
+.tool-profile-markdown>h3:first-child,
+.tool-profile-markdown>h4:first-child {
   margin-top: 0;
 }
 
