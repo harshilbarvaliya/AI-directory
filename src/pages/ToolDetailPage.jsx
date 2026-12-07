@@ -28,14 +28,17 @@ const pricingCopy = {
 export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
-  const [toolMap, setToolMap] = useState(null);
+  const [overrideData, setOverrideData] = useState({ toolMap: null, flagMap: null });
   const baseTool = tools.find((entry) => entry.slug === slug);
-  const tool = useMemo(() => mergeToolOverride(baseTool, toolMap), [baseTool, toolMap]);
+  const tool = useMemo(
+    () => mergeToolOverride(baseTool, overrideData.toolMap, overrideData.flagMap),
+    [baseTool, overrideData]
+  );
 
   useEffect(() => {
     let cancelled = false;
     loadCatalogOverrides().then((data) => {
-      if (!cancelled) setToolMap(data.toolMap);
+      if (!cancelled) setOverrideData({ toolMap: data.toolMap, flagMap: data.flagMap });
     });
     return () => { cancelled = true; };
   }, []);
@@ -49,7 +52,7 @@ export default function ToolDetailPage() {
     setScreenshotFailed(false);
   }, [tool?.id]);
 
-  if (!tool) {
+  if (!tool || tool.published === false) {
     return <NotFoundPage />;
   }
 
@@ -106,7 +109,12 @@ export default function ToolDetailPage() {
               <div><dt><CheckCircle2 size={16} /> Free access</dt><dd>{tool.freeTrial ? 'Listed' : 'Not listed'}</dd></div>
             </dl>
             <div className="tool-profile-actions">
-              <a className="tool-profile-primary-action" href={tool.websiteUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                className="tool-profile-primary-action"
+                href={tool.websiteUrl}
+                target="_blank"
+                rel={tool.followType === 'Do-follow' ? 'noopener noreferrer' : 'noopener noreferrer nofollow'}
+              >
                 Visit official website <ExternalLink size={17} />
               </a>
             </div>
@@ -164,12 +172,10 @@ export default function ToolDetailPage() {
             <section className="tool-profile-section" id="overview">
               <span className="tool-profile-section-label">Product overview</span>
               <h2>What is {tool.name}?</h2>
-              <p className="tool-profile-lead">
-                {tool.name} is an AI product in the {tool.category.toLowerCase()} category. {tool.tagline}.
-              </p>
-              <p>
-                This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.
-              </p>
+              {tool.shortDescription && <p className="tool-profile-lead">{tool.shortDescription}</p>}
+              {(tool.fullDescription || '').split('\n').filter(Boolean).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
             </section>
 
             <section className="tool-profile-section" id="features">
@@ -245,15 +251,17 @@ export default function ToolDetailPage() {
                 <article>
                   <h3><CheckCircle2 size={20} /> What stands out</h3>
                   <ul>
-                    {featureList.slice(0, 3).map((feature) => <li key={feature}>{feature}</li>)}
+                    {(tool.pros?.length ? tool.pros : featureList.slice(0, 3)).map((item) => <li key={item}>{item}</li>)}
                   </ul>
                 </article>
                 <article>
                   <h3><AlertCircle size={20} /> What to check</h3>
                   <ul>
-                    <li>{tool.notIdealFor}</li>
-                    <li>Pricing, usage limits and feature access can vary by plan or region.</li>
-                    <li>Confirm data handling and commercial-use terms for your workflow.</li>
+                    {(tool.cons?.length ? tool.cons : [
+                      tool.notIdealFor,
+                      'Pricing, usage limits and feature access can vary by plan or region.',
+                      'Confirm data handling and commercial-use terms for your workflow.'
+                    ].filter(Boolean)).map((item) => <li key={item}>{item}</li>)}
                   </ul>
                 </article>
               </div>

@@ -5,7 +5,7 @@ export async function loadCatalogOverrides() {
   if (cachedData) return cachedData;
   if (!cachedPromise) {
     cachedPromise = fetch('/api/catalog-overrides')
-      .then((res) => (res.ok ? res.json() : { toolOverrides: [], categoryOverrides: [] }))
+      .then((res) => (res.ok ? res.json() : { toolOverrides: [], categoryOverrides: [], toolFlags: [] }))
       .then((payload) => {
         const toolMap = {};
         for (const item of payload.toolOverrides || []) {
@@ -15,11 +15,15 @@ export async function loadCatalogOverrides() {
         for (const item of payload.categoryOverrides || []) {
           categoryMap[item.category_id] = item;
         }
-        cachedData = { toolMap, categoryMap };
+        const flagMap = {};
+        for (const item of payload.toolFlags || []) {
+          flagMap[item.tool_id] = item;
+        }
+        cachedData = { toolMap, categoryMap, flagMap };
         return cachedData;
       })
       .catch(() => {
-        cachedData = { toolMap: {}, categoryMap: {} };
+        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {} };
         return cachedData;
       });
   }
@@ -31,20 +35,31 @@ export function clearCatalogOverridesCache() {
   cachedPromise = null;
 }
 
-export function mergeToolOverride(tool, toolMap) {
+export function mergeToolOverride(tool, toolMap, flagMap) {
   if (!tool) return tool;
   const o = toolMap?.[tool.id];
-  if (!o) return tool;
-  const ex = o.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
+  const f = flagMap?.[tool.id];
+  const ex = o?.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
+  const pricingType = ex.pricing || tool.pricingType;
+  const freeTrial = ex.pricing
+    ? ['Free', 'Freemium', 'Free Trial'].includes(ex.pricing)
+    : tool.freeTrial;
+
   return {
     ...tool,
     ...ex,
-    name: o.name || tool.name,
-    tagline: o.tagline || tool.tagline,
-    shortDescription: o.short_description || tool.shortDescription,
-    fullDescription: o.full_description || tool.fullDescription,
-    metaTitle: o.meta_title || '',
-    metaDescription: o.meta_description || ''
+    name: o?.name || tool.name,
+    tagline: o?.tagline || tool.tagline,
+    shortDescription: o?.short_description || tool.shortDescription,
+    fullDescription: o?.full_description || tool.fullDescription,
+    metaTitle: o?.meta_title || '',
+    metaDescription: o?.meta_description || '',
+    pricingType,
+    freeTrial,
+    published: f ? Boolean(f.published) : true,
+    verified: f ? Boolean(f.verified) : tool.verified,
+    sponsored: f ? Boolean(f.sponsored) : tool.sponsored,
+    featured: f ? Boolean(f.featured) : tool.featured
   };
 }
 
