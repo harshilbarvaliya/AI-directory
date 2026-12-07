@@ -17,6 +17,7 @@ import Badge from '../components/common/Badge';
 import NotFoundPage from './NotFoundPage';
 import { tools } from '../data/mockData';
 import { loadCatalogOverrides, mergeToolOverride } from '../utils/catalogOverrides';
+import { renderMarkdown } from '../utils/renderMarkdown';
 
 const pricingCopy = {
   Free: 'Free access is listed for this product.',
@@ -181,12 +182,11 @@ export default function ToolDetailPage() {
               <p className="tool-profile-lead">
                 {tool.shortDescription || `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`}
               </p>
-              {(tool.fullDescription
-                ? tool.fullDescription.split('\n').filter(Boolean)
-                : ['This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.']
-              ).map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
+              <div className="tool-profile-markdown">
+                {tool.fullDescription
+                  ? renderMarkdown(tool.fullDescription)
+                  : <p>This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.</p>}
+              </div>
             </section>
 
             <section className="tool-profile-section" id="features">

@@ -1,15 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
-  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft
+  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
+  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
 import { clearCatalogOverridesCache } from '../utils/catalogOverrides';
+import { renderMarkdown } from '../utils/renderMarkdown';
 
 const navItems = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
@@ -834,10 +836,17 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
           </section>
 
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Tool Description *</h2><p>Full overview shown on the tool detail page.</p></div></div>
-            <div className="admin-field">
-              <textarea rows={6} value={fullDescription} onChange={e => setFullDescription(e.target.value)} />
+            <div className="admin-card-head">
+              <div>
+                <h2>Tool Description *</h2>
+                <p>Use the formatting toolbar or write/paste Markdown directly.</p>
+              </div>
             </div>
+            <RichMarkdownEditor
+              value={fullDescription}
+              onChange={setFullDescription}
+              placeholder="Write or paste tool description in Rich Text or Markdown..."
+            />
             <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
               <BulletListEditor
                 label="Pros"
@@ -1203,6 +1212,65 @@ function PlansAdmin({ onAction }) {
       <section className="admin-stats"><Stat icon={CreditCard} label="Payment gateway" value="Manual" detail="Connect Stripe/Razorpay webhook when ready" tone="amber" /><Stat icon={BadgeDollarSign} label="Plans configured" value={founderPricingPlans.length} detail="Active founder tiers" tone="green" /></section>
       <section className="admin-card"><div className="admin-card-head"><div><h2>Founder plans</h2><p>Published pricing configuration. Payment does not influence organic ranking.</p></div></div><div className="admin-taxonomy">{founderPricingPlans.map(plan => <div key={plan.id}><div><strong>{plan.name}</strong><p>{plan.description}</p></div><span>{plan.price} · {plan.period}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => onAction(`Managing "${plan.name}"`)}>Manage</button></div>)}</div></section>
     </>
+  );
+}
+
+function RichMarkdownEditor({ value, onChange, placeholder }) {
+  const [mode, setMode] = useState('rich');
+  const textareaRef = useRef(null);
+
+  const applyFormat = (before, after = '', fallbackText = 'text') => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? value.length;
+    const end = el.selectionEnd ?? value.length;
+    const selected = value.slice(start, end) || fallbackText;
+    const next = value.slice(0, start) + before + selected + after + value.slice(end);
+    onChange(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + before.length, start + before.length + selected.length);
+    });
+  };
+
+  return (
+    <div className="admin-rte">
+      <div className="admin-rte-bar">
+        {mode !== 'preview' && (
+          <div className="admin-rte-tools">
+            <button type="button" onClick={() => applyFormat('\n## ', '', 'Heading')} title="Heading 2"><Heading2 size={15} /></button>
+            <button type="button" onClick={() => applyFormat('\n### ', '', 'Subheading')} title="Heading 3"><Heading3 size={15} /></button>
+            <button type="button" onClick={() => applyFormat('**', '**', 'bold text')} title="Bold"><Bold size={15} /></button>
+            <button type="button" onClick={() => applyFormat('*', '*', 'italic text')} title="Italic"><Italic size={15} /></button>
+            <button type="button" onClick={() => applyFormat('[', '](https://example.com)', 'link text')} title="Link"><Link2 size={15} /></button>
+            <button type="button" onClick={() => applyFormat('\n- ', '', 'List item')} title="Bullet List"><List size={15} /></button>
+            <button type="button" onClick={() => applyFormat('\n1. ', '', 'Numbered item')} title="Numbered List"><ListOrdered size={15} /></button>
+            <button type="button" onClick={() => applyFormat('\n> ', '', 'Quote')} title="Quote"><Quote size={15} /></button>
+            <button type="button" onClick={() => applyFormat('`', '`', 'code')} title="Inline Code"><Code size={15} /></button>
+          </div>
+        )}
+        <div className="admin-rte-modes">
+          <button type="button" className={mode === 'rich' ? 'active' : ''} onClick={() => setMode('rich')}>Editor</button>
+          <button type="button" className={mode === 'markdown' ? 'active' : ''} onClick={() => setMode('markdown')}>Markdown</button>
+          <button type="button" className={mode === 'preview' ? 'active' : ''} onClick={() => setMode('preview')}><Eye size={13} /> Preview</button>
+        </div>
+      </div>
+
+      {mode === 'preview' ? (
+        <div className="admin-rte-preview tool-profile-markdown">
+          {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
+        </div>
+      ) : (
+        <textarea
+          ref={textareaRef}
+          className={`admin-rte-input ${mode === 'markdown' ? 'is-mono' : ''}`}
+          rows={9}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+    </div>
   );
 }
 
