@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
@@ -12,17 +12,18 @@ import { MAIN_SITE_URL } from '../utils/adminHost';
 import { clearCatalogOverridesCache } from '../utils/catalogOverrides';
 
 const navItems = [
-  ['Overview', LayoutDashboard],
-  ['Tools', Wrench],
-  ['Categories', FolderTree],
-  ['Submissions', Inbox],
-  ['Messages', Mail],
-  ['Users & Founders', Users],
-  ['Plans & Payments', CreditCard]
+  { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
+  { label: 'Tools', to: '/tools', icon: Wrench },
+  { label: 'Categories', to: '/categories', icon: FolderTree },
+  { label: 'Submissions', to: '/submissions', icon: Inbox },
+  { label: 'Messages', to: '/messages', icon: Mail },
+  { label: 'Users & Founders', to: '/users', icon: Users },
+  { label: 'Plans & Payments', to: '/plans', icon: CreditCard }
 ];
 
 export default function AdminPage() {
-  const [active, setActive] = useState('Overview');
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [submissions, setSubmissions] = useState([]);
@@ -31,10 +32,29 @@ export default function AdminPage() {
   const [toolOverrides, setToolOverrides] = useState({});
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [actionNotice, setActionNotice] = useState('');
-  const [editingTool, setEditingTool] = useState(null);
-  const [editingCategory, setEditingCategory] = useState(null);
   const [saving, setSaving] = useState(false);
   const [isDark, setIsDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
+
+  const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
+  const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
+  const editingTool = useMemo(
+    () => (toolEditMatch ? tools.find(t => t.slug === toolEditMatch[1]) || null : null),
+    [toolEditMatch?.[1]]
+  );
+  const editingCategory = useMemo(
+    () => (catEditMatch ? categories.find(c => c.slug === catEditMatch[1]) || null : null),
+    [catEditMatch?.[1]]
+  );
+
+  const active = useMemo(() => {
+    if (pathname.startsWith('/tools')) return 'Tools';
+    if (pathname.startsWith('/categories')) return 'Categories';
+    if (pathname.startsWith('/submissions')) return 'Submissions';
+    if (pathname.startsWith('/messages')) return 'Messages';
+    if (pathname.startsWith('/users')) return 'Users & Founders';
+    if (pathname.startsWith('/plans')) return 'Plans & Payments';
+    return 'Overview';
+  }, [pathname]);
 
   const [toolState, setToolState] = useState(() =>
     Object.fromEntries(tools.map(t => [t.id, { published: true, verified: t.verified, sponsored: t.sponsored, featured: t.featured }]))
@@ -161,8 +181,8 @@ export default function AdminPage() {
       setToolOverrides(prev => ({ ...prev, [payload.toolId]: contentRes.override }));
       setToolState(prev => ({ ...prev, [payload.toolId]: flags }));
       clearCatalogOverridesCache();
-      setEditingTool(null);
       setActionNotice(`Updated "${payload.name}" content, fields, and SEO metadata.`);
+      navigate('/tools');
     } catch (err) {
       setActionNotice(err.message || 'Failed to save tool changes.');
     } finally {
@@ -179,8 +199,8 @@ export default function AdminPage() {
       });
       setCategoryOverrides(prev => ({ ...prev, [payload.categoryId]: res.override }));
       clearCatalogOverridesCache();
-      setEditingCategory(null);
       setActionNotice(`Updated "${payload.name}" category content & SEO metadata.`);
+      navigate('/categories');
     } catch (err) {
       setActionNotice(err.message || 'Failed to save category changes.');
     } finally {
@@ -218,28 +238,22 @@ export default function AdminPage() {
     );
   }
 
-  const selectTab = (label) => {
-    setActive(label);
-    setEditingTool(null);
-    setEditingCategory(null);
-    setActionNotice('');
-  };
-
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <a href={MAIN_SITE_URL} className="admin-brand"><span>Online AI</span> Directory <small>Admin</small></a>
         <nav aria-label="Admin navigation">
-          {navItems.map(([label, Icon]) => (
-            <button
-              type="button"
+          {navItems.map(({ label, to, icon: Icon, end }) => (
+            <NavLink
               key={label}
-              className={active === label ? 'active' : ''}
-              onClick={() => selectTab(label)}
+              to={to}
+              end={end}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+              onClick={() => setActionNotice('')}
             >
               <Icon size={17} />{label}
               {label === 'Messages' && messages.length > 0 && <span className="admin-nav-count">{messages.length}</span>}
-            </button>
+            </NavLink>
           ))}
         </nav>
         <div className="admin-sidebar-note">
@@ -281,19 +295,19 @@ export default function AdminPage() {
 
         {editingTool ? (
           <UpdateToolView
+            key={editingTool.id}
             tool={editingTool}
             override={toolOverrides[editingTool.id]}
             flags={toolState[editingTool.id]}
             saving={saving}
-            onCancel={() => setEditingTool(null)}
             onSave={saveToolContent}
           />
         ) : editingCategory ? (
           <UpdateCategoryView
+            key={editingCategory.id}
             category={editingCategory}
             override={categoryOverrides[editingCategory.id]}
             saving={saving}
-            onCancel={() => setEditingCategory(null)}
             onSave={saveCategoryContent}
           />
         ) : (
@@ -313,9 +327,9 @@ export default function AdminPage() {
                         <h2>Recent submissions</h2>
                         <p>Latest founder submissions stored in Neon PostgreSQL.</p>
                       </div>
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => selectTab('Submissions')}>
+                      <Link to="/submissions" className="btn btn-secondary btn-sm">
                         All submissions <ChevronRight size={14} />
-                      </button>
+                      </Link>
                     </div>
                     <SubmissionsTable rows={submissions.slice(0, 5)} onUpdate={updateSubmission} compact />
                   </section>
@@ -327,18 +341,18 @@ export default function AdminPage() {
                       </div>
                     </div>
                     <div className="admin-quick-links">
-                      <button type="button" onClick={() => selectTab('Tools')}>
+                      <Link to="/tools">
                         <div><strong>Manage Tools &amp; Meta Tags</strong><small>{tools.length} tools · {Object.keys(toolOverrides).length} edited</small></div>
                         <ChevronRight size={16} />
-                      </button>
-                      <button type="button" onClick={() => selectTab('Categories')}>
+                      </Link>
+                      <Link to="/categories">
                         <div><strong>Manage Categories &amp; Meta Tags</strong><small>{categories.length} categories · {Object.keys(categoryOverrides).length} edited</small></div>
                         <ChevronRight size={16} />
-                      </button>
-                      <button type="button" onClick={() => selectTab('Messages')}>
+                      </Link>
+                      <Link to="/messages">
                         <div><strong>Review Contact Inquiries</strong><small>{messages.length} messages</small></div>
                         <ChevronRight size={16} />
-                      </button>
+                      </Link>
                     </div>
                   </section>
                 </div>
@@ -350,14 +364,12 @@ export default function AdminPage() {
                 states={toolState}
                 overrides={toolOverrides}
                 toggle={toggleTool}
-                onEdit={setEditingTool}
               />
             )}
 
             {active === 'Categories' && (
               <CategoriesTableView
                 overrides={categoryOverrides}
-                onEdit={setEditingCategory}
               />
             )}
 
@@ -375,7 +387,7 @@ export default function AdminPage() {
   );
 }
 
-function ToolsTableView({ states, overrides, toggle, onEdit }) {
+function ToolsTableView({ states, overrides, toggle }) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -473,7 +485,7 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
               return (
                 <tr key={tool.id}>
                   <td><img src={ex.logo || tool.logo} alt="" className="admin-table-logo" /></td>
-                  <td><strong>{displayName}</strong></td>
+                  <td><Link to={`/tools/${tool.slug}/edit`} className="admin-table-link"><strong>{displayName}</strong></Link></td>
                   <td>{ex.category || tool.category}</td>
                   <td>
                     <button type="button" className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`} onClick={() => toggle(tool.id, 'published')}>
@@ -491,9 +503,9 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
                       </button>
                       {openMenuId === tool.id && (
                         <div className="admin-action-menu">
-                          <button type="button" onClick={() => { setOpenMenuId(null); onEdit(tool); }}>
+                          <Link to={`/tools/${tool.slug}/edit`} onClick={() => setOpenMenuId(null)}>
                             <Pencil size={13} /> Edit Full Tool &amp; SEO
-                          </button>
+                          </Link>
                           <button type="button" onClick={() => { setOpenMenuId(null); toggle(tool.id, 'published'); }}>
                             <CheckCircle2 size={13} /> {isLive ? 'Set Offline' : 'Set Live'}
                           </button>
@@ -525,7 +537,7 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
   );
 }
 
-function CategoriesTableView({ overrides, onEdit }) {
+function CategoriesTableView({ overrides }) {
   const [query, setQuery] = useState('');
   const [openMenuId, setOpenMenuId] = useState(null);
 
@@ -575,7 +587,7 @@ function CategoriesTableView({ overrides, onEdit }) {
               const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
               return (
                 <tr key={row.id}>
-                  <td><strong>{name}</strong></td>
+                  <td><Link to={`/categories/${row.slug}/edit`} className="admin-table-link"><strong>{name}</strong></Link></td>
                   <td>{tools.filter(t => t.categorySlug === row.slug).length}</td>
                   <td>{createdDate}</td>
                   <td>{updatedDate}</td>
@@ -587,9 +599,9 @@ function CategoriesTableView({ overrides, onEdit }) {
                       </button>
                       {openMenuId === row.id && (
                         <div className="admin-action-menu">
-                          <button type="button" onClick={() => { setOpenMenuId(null); onEdit(row); }}>
+                          <Link to={`/categories/${row.slug}/edit`} onClick={() => setOpenMenuId(null)}>
                             <Pencil size={13} /> Edit Content &amp; SEO
-                          </button>
+                          </Link>
                           <a href={`${MAIN_SITE_URL}/categories/${row.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
                             <ExternalLink size={13} /> View Category
                           </a>
@@ -607,7 +619,7 @@ function CategoriesTableView({ overrides, onEdit }) {
   );
 }
 
-function UpdateToolView({ tool, override, flags, saving, onCancel, onSave }) {
+function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const ex = override?.extra_json || {};
   const defaultMetaTitle = `${tool.name}: Features, Pricing and Alternatives`;
   const defaultMetaDesc = `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
@@ -701,14 +713,14 @@ function UpdateToolView({ tool, override, flags, saving, onCancel, onSave }) {
   return (
     <form onSubmit={handleSubmit} className="admin-editor-wrap">
       <div className="admin-editor-head">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+        <Link to="/tools" className="btn btn-secondary btn-sm">
           <ArrowLeft size={14} /> Back to Tools
-        </button>
+        </Link>
         <div className="admin-editor-actions">
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
             {saving ? 'Saving...' : 'Submit & Save'}
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>
+          <Link to="/tools" className="btn btn-secondary btn-sm">Cancel</Link>
         </div>
       </div>
 
@@ -899,7 +911,7 @@ function UpdateToolView({ tool, override, flags, saving, onCancel, onSave }) {
   );
 }
 
-function UpdateCategoryView({ category, override, saving, onCancel, onSave }) {
+function UpdateCategoryView({ category, override, saving, onSave }) {
   const ex = override?.extra_json || {};
   const defaultMetaTitle = `Best ${category.name} AI Tools: Compare Features and Pricing`;
   const defaultMetaDesc = `Explore ${category.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${category.name.toLowerCase()} tasks.`;
@@ -925,14 +937,14 @@ function UpdateCategoryView({ category, override, saving, onCancel, onSave }) {
   return (
     <form onSubmit={handleSubmit} className="admin-editor-wrap">
       <div className="admin-editor-head">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+        <Link to="/categories" className="btn btn-secondary btn-sm">
           <ArrowLeft size={14} /> Back to Categories
-        </button>
+        </Link>
         <div className="admin-editor-actions">
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
             {saving ? 'Saving...' : 'Submit & Save'}
           </button>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>Cancel</button>
+          <Link to="/categories" className="btn btn-secondary btn-sm">Cancel</Link>
         </div>
       </div>
 
