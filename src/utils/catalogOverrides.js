@@ -81,6 +81,49 @@ export function mergeCategoryOverride(category, categoryMap) {
   };
 }
 
+export function getMergedToolsList(toolMap, flagMap) {
+  const baseIds = new Set(baseTools.map((t) => t.id));
+  const mergedBase = baseTools.map((t) => mergeToolOverride(t, toolMap, flagMap));
+  const customEntries = Object.values(toolMap || {})
+    .filter((o) => o && o.tool_id && !baseIds.has(o.tool_id))
+    .map((o) => {
+      const ex = o.extra_json && typeof o.extra_json === 'object' ? o.extra_json : {};
+      const f = flagMap?.[o.tool_id];
+      const pricingType = ex.pricing || 'Freemium';
+      return {
+        id: o.tool_id,
+        slug: ex.slug || o.tool_id,
+        category: ex.category || 'Productivity & Research',
+        categorySlug: ex.categorySlug || 'productivity-search',
+        rating: ex.rating ?? 4.8,
+        reviewsCount: ex.reviewsCount ?? 1,
+        startingPrice: ex.startingPrice || 'Free',
+        trending: false,
+        new: true,
+        features: ex.features || [],
+        tasks: ex.tasks || [],
+        bestFor: ex.bestFor || '',
+        notIdealFor: ex.notIdealFor || '',
+        websiteUrl: ex.websiteUrl || '',
+        ...ex,
+        name: o.name || o.tool_id,
+        tagline: o.tagline || '',
+        shortDescription: o.short_description || '',
+        fullDescription: o.full_description || '',
+        metaTitle: o.meta_title || '',
+        metaDescription: o.meta_description || '',
+        pricingType,
+        freeTrial: ['Free', 'Freemium', 'Free Trial'].includes(pricingType),
+        published: f ? Boolean(f.published) : true,
+        verified: f ? Boolean(f.verified) : false,
+        sponsored: f ? Boolean(f.sponsored) : false,
+        featured: f ? Boolean(f.featured) : false
+      };
+    });
+
+  return [...mergedBase, ...customEntries];
+}
+
 export function useCatalogData() {
   const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {} });
 
@@ -93,9 +136,7 @@ export function useCatalogData() {
   }, []);
 
   const tools = useMemo(
-    () => baseTools
-      .map((t) => mergeToolOverride(t, overrides.toolMap, overrides.flagMap))
-      .filter((t) => t.published !== false),
+    () => getMergedToolsList(overrides.toolMap, overrides.flagMap).filter((t) => t.published !== false),
     [overrides]
   );
 

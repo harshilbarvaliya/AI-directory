@@ -5,18 +5,19 @@ import {
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
   Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
-  Download, Copy, Crop, X
+  Download, Copy, Crop, X, Plus
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
-import { clearCatalogOverridesCache } from '../utils/catalogOverrides';
+import { clearCatalogOverridesCache, getMergedToolsList } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
 const navItems = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
   { label: 'Tools', to: '/tools', icon: Wrench },
+  { label: 'Admin Tools', to: '/admin-tools', icon: Plus },
   { label: 'Categories', to: '/categories', icon: FolderTree },
   { label: 'Submissions', to: '/submissions', icon: Inbox },
   { label: 'Messages', to: '/messages', icon: Mail },
@@ -38,15 +39,26 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [isDark, setIsDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
 
+  const isNewTool = /^\/(tools|admin-tools)\/new\/?$/.test(pathname);
   const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
   const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
+
+  const [toolState, setToolState] = useState(() =>
+    Object.fromEntries(tools.map(t => [t.id, { published: true, verified: t.verified, sponsored: t.sponsored, featured: t.featured }]))
+  );
+
+  const allTools = useMemo(
+    () => getMergedToolsList(toolOverrides, toolState),
+    [toolOverrides, toolState]
+  );
+
   const editingTool = useMemo(
     () => (
       toolEditMatch
-        ? tools.find(t => t.slug === toolEditMatch[1] || toolOverrides[t.id]?.extra_json?.slug === toolEditMatch[1]) || null
+        ? allTools.find(t => t.slug === toolEditMatch[1] || toolOverrides[t.id]?.extra_json?.slug === toolEditMatch[1]) || null
         : null
     ),
-    [toolEditMatch?.[1], toolOverrides]
+    [toolEditMatch?.[1], allTools, toolOverrides]
   );
   const editingCategory = useMemo(
     () => (
@@ -58,6 +70,7 @@ export default function AdminPage() {
   );
 
   const active = useMemo(() => {
+    if (pathname.startsWith('/admin-tools')) return 'Admin Tools';
     if (pathname.startsWith('/tools')) return 'Tools';
     if (pathname.startsWith('/categories')) return 'Categories';
     if (pathname.startsWith('/submissions')) return 'Submissions';
@@ -66,10 +79,6 @@ export default function AdminPage() {
     if (pathname.startsWith('/plans')) return 'Plans & Payments';
     return 'Overview';
   }, [pathname]);
-
-  const [toolState, setToolState] = useState(() =>
-    Object.fromEntries(tools.map(t => [t.id, { published: true, verified: t.verified, sponsored: t.sponsored, featured: t.featured }]))
-  );
 
   const sessionUser = getLocalSession();
 
@@ -85,14 +94,12 @@ export default function AdminPage() {
           setToolState((prev) => {
             const next = { ...prev };
             for (const flag of data.toolFlags) {
-              if (next[flag.tool_id]) {
-                next[flag.tool_id] = {
-                  published: Boolean(flag.published),
-                  verified: Boolean(flag.verified),
-                  sponsored: Boolean(flag.sponsored),
-                  featured: Boolean(flag.featured)
-                };
-              }
+              next[flag.tool_id] = {
+                published: Boolean(flag.published),
+                verified: Boolean(flag.verified),
+                sponsored: Boolean(flag.sponsored),
+                featured: Boolean(flag.featured)
+              };
             }
             return next;
           });
@@ -282,7 +289,7 @@ export default function AdminPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-kicker">Online AI Tools Directory · Admin Portal</span>
-            <h1>{editingTool ? `Update Tool · ${editingTool.name}` : editingCategory ? `Update Category · ${editingCategory.name}` : active}</h1>
+            <h1>{isNewTool ? 'Add New Tool' : editingTool ? `Update Tool · ${editingTool.name}` : editingCategory ? `Update Category · ${editingCategory.name}` : active}</h1>
           </div>
           <div className="admin-topbar-actions">
             <a href={MAIN_SITE_URL} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Website</a>
@@ -306,7 +313,33 @@ export default function AdminPage() {
           </div>
         )}
 
-        {editingTool ? (
+        {isNewTool ? (
+          <UpdateToolView
+            key="new-tool"
+            isNew
+            tool={{
+              id: '',
+              name: '',
+              slug: '',
+              tagline: '',
+              category: categories[0]?.name || 'Productivity & Research',
+              categorySlug: categories[0]?.slug || 'productivity-search',
+              websiteUrl: '',
+              pricingType: 'Freemium',
+              startingPrice: 'Free',
+              features: [],
+              tasks: [],
+              pros: [],
+              cons: [],
+              bestFor: '',
+              notIdealFor: ''
+            }}
+            override={null}
+            flags={{ published: true, verified: false, sponsored: false, featured: false }}
+            saving={saving}
+            onSave={saveToolContent}
+          />
+        ) : editingTool ? (
           <UpdateToolView
             key={editingTool.id}
             tool={editingTool}
@@ -374,9 +407,26 @@ export default function AdminPage() {
 
             {active === 'Tools' && (
               <ToolsTableView
+                toolsList={allTools}
                 states={toolState}
                 overrides={toolOverrides}
                 toggle={toggleTool}
+                title="Tools"
+                subtitle="Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status."
+                addNewTo="/tools/new"
+              />
+            )}
+
+            {active === 'Admin Tools' && (
+              <ToolsTableView
+                toolsList={allTools.filter(t => Boolean(toolOverrides[t.id]?.extra_json?.isCustom))}
+                states={toolState}
+                overrides={toolOverrides}
+                toggle={toggleTool}
+                title="Admin Tools"
+                subtitle="Add new tools directly from Admin and manage your custom-created tools."
+                addNewTo="/admin-tools/new"
+                emptyMessage="No custom tools added yet. Click '+ Add New Tool' to create one."
               />
             )}
 
@@ -400,7 +450,16 @@ export default function AdminPage() {
   );
 }
 
-function ToolsTableView({ states, overrides, toggle }) {
+function ToolsTableView({
+  toolsList = tools,
+  states,
+  overrides,
+  toggle,
+  title = 'Tools',
+  subtitle = 'Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status.',
+  addNewTo = '/tools/new',
+  emptyMessage = 'No tools match your filters.'
+}) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -410,20 +469,20 @@ function ToolsTableView({ states, overrides, toggle }) {
   const [openMenuId, setOpenMenuId] = useState(null);
 
   const filtered = useMemo(() => {
-    return tools.filter(t => {
+    return toolsList.filter(t => {
       const ov = overrides[t.id];
       const ex = ov?.extra_json || {};
       const name = ov?.name || t.name;
       const pricing = ex.pricing || t.pricingType || t.pricing || 'Freemium';
       const catSlug = ex.categorySlug || t.categorySlug;
-      const isLive = Boolean(states[t.id]?.published);
+      const isLive = Boolean(states[t.id]?.published ?? t.published ?? true);
       if (statusFilter === 'LIVE' && !isLive) return false;
       if (statusFilter === 'OFFLINE' && isLive) return false;
       if (categoryFilter !== 'All' && catSlug !== categoryFilter) return false;
       if (pricingFilter !== 'All' && pricing !== pricingFilter) return false;
       return `${name} ${t.category} ${ex.addedBy || ''}`.toLowerCase().includes(query.toLowerCase());
     });
-  }, [query, statusFilter, categoryFilter, pricingFilter, states, overrides]);
+  }, [toolsList, query, statusFilter, categoryFilter, pricingFilter, states, overrides]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -433,18 +492,23 @@ function ToolsTableView({ states, overrides, toggle }) {
     <section className="admin-card">
       <div className="admin-card-head">
         <div>
-          <h2>Tools</h2>
-          <p>Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status.</p>
+          <h2>{title}</h2>
+          <p>{subtitle}</p>
         </div>
-        <label className="admin-entries-select">
-          Show
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <Link to={addNewTo} className="btn btn-primary btn-sm">
+            <Plus size={14} /> Add New Tool
+          </Link>
+          <label className="admin-entries-select">
+            Show
           <select value={perPage} onChange={e => { setPerPage(Number(e.target.value)); setPage(1); }}>
             <option value={10}>10</option>
             <option value={25}>25</option>
             <option value={50}>50</option>
           </select>
-          entries
-        </label>
+            entries
+          </label>
+        </div>
       </div>
 
       <div className="admin-filter-bar">
@@ -486,7 +550,13 @@ function ToolsTableView({ states, overrides, toggle }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(tool => {
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  {emptyMessage}
+                </td>
+              </tr>
+            ) : rows.map(tool => {
               const ov = overrides[tool.id];
               const ex = ov?.extra_json || {};
               const displayName = ov?.name || tool.name;
@@ -634,25 +704,25 @@ function CategoriesTableView({ overrides }) {
   );
 }
 
-function UpdateToolView({ tool, override, flags, saving, onSave }) {
+function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }) {
   const ex = override?.extra_json || {};
-  const defaultMetaTitle = `${tool.name}: Features, Pricing and Alternatives`;
-  const defaultMetaDesc = `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
+  const defaultMetaTitle = isNew ? '' : `${tool.name}: Features, Pricing and Alternatives`;
+  const defaultMetaDesc = isNew ? '' : `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
 
   const [logo, setLogo] = useState(ex.logo || tool.logo || '');
   const [screenshot, setScreenshot] = useState(ex.screenshot || tool.screenshot || '');
   const [logoMeta, setLogoMeta] = useState(ex.logoMeta || {
-    fileName: `${tool.slug}-logo.webp`,
-    alt: `${tool.name} logo`,
-    caption: `${tool.name} logo`,
+    fileName: `${tool.slug || 'tool'}-logo.webp`,
+    alt: isNew ? '' : `${tool.name} logo`,
+    caption: isNew ? '' : `${tool.name} logo`,
     sizeText: '—',
     dimensions: '—',
     date: new Date().toLocaleDateString('en-US')
   });
   const [screenshotMeta, setScreenshotMeta] = useState(ex.screenshotMeta || {
-    fileName: `${tool.slug}-preview.webp`,
-    alt: `${tool.name} website preview`,
-    caption: `${tool.name} website preview`,
+    fileName: `${tool.slug || 'tool'}-preview.webp`,
+    alt: isNew ? '' : `${tool.name} website preview`,
+    caption: isNew ? '' : `${tool.name} website preview`,
     sizeText: '—',
     dimensions: '—',
     date: new Date().toLocaleDateString('en-US')
@@ -662,14 +732,15 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [galleryError, setGalleryError] = useState('');
   const [name, setName] = useState(override?.name || tool.name || '');
   const [slug, setSlug] = useState(ex.slug || tool.slug || '');
+  const [slugTouched, setSlugTouched] = useState(!isNew);
   const [websiteUrl, setWebsiteUrl] = useState(ex.websiteUrl || tool.websiteUrl || '');
   const [categorySlug, setCategorySlug] = useState(ex.categorySlug || tool.categorySlug || '');
   const [relatedCategory, setRelatedCategory] = useState(ex.relatedCategory || '');
   const [industrySlug, setIndustrySlug] = useState(ex.industrySlug || industriesMeta[0]?.slug || '');
   const [startingPrice, setStartingPrice] = useState(ex.startingPrice || tool.startingPrice || '');
   const [couponDeals, setCouponDeals] = useState(ex.couponDeals || '');
-  const defaultShortDesc = `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`;
-  const defaultFullDesc = 'This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.';
+  const defaultShortDesc = isNew ? '' : `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`;
+  const defaultFullDesc = isNew ? '' : 'This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.';
   const [tagline, setTagline] = useState(override?.tagline || tool.tagline || '');
   const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || defaultShortDesc);
   const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || defaultFullDesc);
@@ -739,17 +810,21 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       return;
     }
     const catObj = categories.find(c => c.slug === categorySlug);
-    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || tool.slug;
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || tool.slug || name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    const resolvedToolId = tool.id || cleanSlug || `tool-${Date.now()}`;
     onSave({
-      toolId: tool.id,
+      toolId: resolvedToolId,
       name,
       tagline,
       shortDescription,
       fullDescription,
-      metaTitle,
-      metaDescription,
+      metaTitle: metaTitle.trim() || `${name}: Features, Pricing and Alternatives`,
+      metaDescription: metaDescription.trim() || shortDescription,
       flags: { published, verified, sponsored, featured },
       extra: {
+        isCustom: isNew ? true : Boolean(ex.isCustom),
+        addedBy: ex.addedBy || (isNew ? 'Admin Tools' : 'Admin'),
+        createdAt: ex.createdAt || new Date().toISOString().slice(0, 10),
         slug: cleanSlug,
         logo,
         screenshot,
@@ -836,13 +911,15 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
           <ArrowLeft size={14} /> Back to Tools
         </Link>
         <div className="admin-editor-actions">
-          <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-            <ExternalLink size={14} /> View Live
-          </a>
+          {!isNew && (
+            <a href={`${MAIN_SITE_URL}/tool/${slug || tool.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+              <ExternalLink size={14} /> View Live
+            </a>
+          )}
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-            {saving ? 'Saving...' : 'Submit & Save'}
+            {saving ? 'Saving...' : isNew ? 'Create Tool' : 'Submit & Save'}
           </button>
-          <Link to="/tools" className="btn btn-secondary btn-sm">Cancel</Link>
+          <Link to={isNew ? '/admin-tools' : '/tools'} className="btn btn-secondary btn-sm">Cancel</Link>
         </div>
       </div>
 
@@ -895,17 +972,30 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
             <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
               <div className="admin-field">
                 <label>Tool Name *</label>
-                <input value={name} onChange={e => setName(e.target.value)} required />
+                <input
+                  value={name}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setName(val);
+                    if (!slugTouched) {
+                      setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                    }
+                  }}
+                  required
+                />
               </div>
               <div className="admin-field">
                 <label>Slug *</label>
                 <input
                   value={slug}
-                  onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))}
+                  onChange={e => {
+                    setSlugTouched(true);
+                    setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                  }}
                   placeholder="tool-slug"
                   required
                 />
-                <small className="admin-media-caption">URL: /tool/{slug || tool.slug}</small>
+                <small className="admin-media-caption">URL: /tool/{slug || tool.slug || 'tool-slug'}</small>
               </div>
               <div className="admin-field">
                 <label>Website URL *</label>

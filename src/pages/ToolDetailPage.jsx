@@ -16,7 +16,7 @@ import {
 import Badge from '../components/common/Badge';
 import NotFoundPage from './NotFoundPage';
 import { tools } from '../data/mockData';
-import { loadCatalogOverrides, mergeToolOverride } from '../utils/catalogOverrides';
+import { getMergedToolsList, loadCatalogOverrides } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
 const pricingCopy = {
@@ -30,17 +30,13 @@ export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
   const [overrideData, setOverrideData] = useState({ toolMap: null, flagMap: null });
-  const baseTool = useMemo(
-    () => (
-      tools.find((entry) => entry.slug === slug) ||
-      tools.find((entry) => overrideData.toolMap?.[entry.id]?.extra_json?.slug === slug) ||
-      null
-    ),
-    [slug, overrideData.toolMap]
+  const mergedTools = useMemo(
+    () => getMergedToolsList(overrideData.toolMap, overrideData.flagMap),
+    [overrideData]
   );
   const tool = useMemo(
-    () => mergeToolOverride(baseTool, overrideData.toolMap, overrideData.flagMap),
-    [baseTool, overrideData]
+    () => mergedTools.find((entry) => entry.slug === slug) || null,
+    [mergedTools, slug]
   );
 
   useEffect(() => {
@@ -53,13 +49,11 @@ export default function ToolDetailPage() {
 
   const relatedTools = useMemo(
     () => (tool
-      ? tools
-          .filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug)
-          .map((entry) => mergeToolOverride(entry, overrideData.toolMap, overrideData.flagMap))
-          .filter((entry) => entry.published !== false)
+      ? mergedTools
+          .filter((entry) => entry.id !== tool.id && entry.categorySlug === tool.categorySlug && entry.published !== false)
           .slice(0, 3)
       : []),
-    [tool, overrideData]
+    [tool, mergedTools]
   );
 
   useEffect(() => {
