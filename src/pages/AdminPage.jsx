@@ -635,11 +635,13 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [industrySlug, setIndustrySlug] = useState(ex.industrySlug || industriesMeta[0]?.slug || '');
   const [startingPrice, setStartingPrice] = useState(ex.startingPrice || tool.startingPrice || '');
   const [couponDeals, setCouponDeals] = useState(ex.couponDeals || '');
+  const defaultShortDesc = `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`;
+  const defaultFullDesc = 'This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.';
   const [tagline, setTagline] = useState(override?.tagline || tool.tagline || '');
-  const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || '');
-  const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || '');
-  const [prosText, setProsText] = useState((ex.pros || tool.pros || []).join('\n'));
-  const [consText, setConsText] = useState((ex.cons || tool.cons || []).join('\n'));
+  const [shortDescription, setShortDescription] = useState(override?.short_description || tool.shortDescription || defaultShortDesc);
+  const [fullDescription, setFullDescription] = useState(override?.full_description || tool.fullDescription || defaultFullDesc);
+  const [prosText, setProsText] = useState((ex.pros || tool.pros || tool.features?.slice(0, 3) || []).join('\n'));
+  const [consText, setConsText] = useState((ex.cons || tool.cons || [tool.notIdealFor, 'Pricing, usage limits and feature access can vary by plan or region.'].filter(Boolean)).join('\n'));
   const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
   const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
@@ -650,8 +652,8 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [featured, setFeatured] = useState(Boolean(flags?.featured));
   const [sponsored, setSponsored] = useState(Boolean(flags?.sponsored));
   const [rating, setRating] = useState(ex.rating ?? tool.rating ?? '4.8');
-  const [reviewCount, setReviewCount] = useState(ex.reviewCount ?? tool.reviewCount ?? '120');
-  const [pricing, setPricing] = useState(ex.pricing || tool.pricing || 'Freemium');
+  const [reviewCount, setReviewCount] = useState(ex.reviewsCount ?? ex.reviewCount ?? tool.reviewsCount ?? '120');
+  const [pricing, setPricing] = useState(ex.pricing || tool.pricingType || tool.pricing || 'Freemium');
   const [followType, setFollowType] = useState(ex.followType || 'No-follow');
   const [accessTags, setAccessTags] = useState(ex.accessTags || []);
 
@@ -693,7 +695,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         couponDeals,
         pricing,
         rating: Number(rating) || tool.rating,
-        reviewCount: Number(reviewCount) || tool.reviewCount,
+        reviewsCount: Number(reviewCount) || tool.reviewsCount,
         followType,
         accessTags,
         pros: prosText.split('\n').map(s => s.trim()).filter(Boolean),

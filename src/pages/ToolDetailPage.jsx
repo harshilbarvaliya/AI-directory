@@ -178,8 +178,13 @@ export default function ToolDetailPage() {
             <section className="tool-profile-section" id="overview">
               <span className="tool-profile-section-label">Product overview</span>
               <h2>What is {tool.name}?</h2>
-              {tool.shortDescription && <p className="tool-profile-lead">{tool.shortDescription}</p>}
-              {(tool.fullDescription || '').split('\n').filter(Boolean).map((para, i) => (
+              <p className="tool-profile-lead">
+                {tool.shortDescription || `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`}
+              </p>
+              {(tool.fullDescription
+                ? tool.fullDescription.split('\n').filter(Boolean)
+                : ['This profile brings the main decision points into one place: what the product does, who it may suit, its listed pricing model and the practical limitations to check before signing up.']
+              ).map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
             </section>
