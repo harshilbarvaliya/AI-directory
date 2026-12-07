@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
-  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye
+  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
@@ -653,6 +653,16 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
     return initial.length > 0 ? initial : [''];
   });
   const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
+  const [faqItems, setFaqItems] = useState(() => (
+    Array.isArray(ex.faqs) && ex.faqs.length > 0 ? ex.faqs : [{ q: '', a: '' }]
+  ));
+  const [keyFeatureItems, setKeyFeatureItems] = useState(() => {
+    if (Array.isArray(ex.keyFeatures) && ex.keyFeatures.length > 0) return ex.keyFeatures;
+    if (Array.isArray(tool.features) && tool.features.length > 0) {
+      return tool.features.map(f => ({ title: f, description: '' }));
+    }
+    return [{ title: '', description: '' }];
+  });
   const [tasksText, setTasksText] = useState((ex.tasks || tool.tasks || []).join(', '));
   const [bestFor, setBestFor] = useState(ex.bestFor || tool.bestFor || '');
   const [notIdealFor, setNotIdealFor] = useState(ex.notIdealFor || tool.notIdealFor || '');
@@ -710,7 +720,15 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
         accessTags,
         pros: prosList.map(s => s.trim()).filter(Boolean),
         cons: consList.map(s => s.trim()).filter(Boolean),
-        features: keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
+        features: keyFeatureItems.map(k => k.title.trim()).filter(Boolean).length > 0
+          ? keyFeatureItems.map(k => k.title.trim()).filter(Boolean)
+          : keyFeaturesText.split('\n').map(s => s.trim()).filter(Boolean),
+        keyFeatures: keyFeatureItems
+          .map(k => ({ title: k.title.trim(), description: k.description.trim() }))
+          .filter(k => k.title),
+        faqs: faqItems
+          .map(f => ({ q: f.q.trim(), a: f.a.trim() }))
+          .filter(f => f.q && f.a),
         tasks: tasksText.split(',').map(s => s.trim()).filter(Boolean),
         bestFor,
         notIdealFor,
@@ -866,6 +884,94 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               />
             </div>
           </section>
+
+          <div className="admin-form-grid">
+            <section className="admin-card">
+              <div className="admin-card-head"><div><h2>FAQs</h2></div></div>
+              <div className="admin-repeat-list">
+                {faqItems.map((faq, idx) => (
+                  <div className="admin-repeat-item" key={idx}>
+                    <div className="admin-repeat-head">
+                      <label>Question</label>
+                      <button
+                        type="button"
+                        className="admin-trash-btn"
+                        onClick={() => {
+                          const next = faqItems.filter((_, i) => i !== idx);
+                          setFaqItems(next.length > 0 ? next : [{ q: '', a: '' }]);
+                        }}
+                        aria-label="Remove FAQ"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                    <div className="admin-field">
+                      <input
+                        value={faq.q}
+                        onChange={e => setFaqItems(faqItems.map((item, i) => i === idx ? { ...item, q: e.target.value } : item))}
+                        placeholder="Enter question..."
+                      />
+                    </div>
+                    <div className="admin-field" style={{ marginTop: '0.65rem' }}>
+                      <label>Answer</label>
+                      <textarea
+                        rows={3}
+                        value={faq.a}
+                        onChange={e => setFaqItems(faqItems.map((item, i) => i === idx ? { ...item, a: e.target.value } : item))}
+                        placeholder="Enter answer..."
+                      />
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setFaqItems([...faqItems, { q: '', a: '' }])}>
+                  Add FAQ
+                </button>
+              </div>
+            </section>
+
+            <section className="admin-card">
+              <div className="admin-card-head"><div><h2>Key Features</h2></div></div>
+              <div className="admin-repeat-list">
+                {keyFeatureItems.map((feat, idx) => (
+                  <div className="admin-repeat-item" key={idx}>
+                    <div className="admin-repeat-head">
+                      <label>Title</label>
+                      <button
+                        type="button"
+                        className="admin-trash-btn"
+                        onClick={() => {
+                          const next = keyFeatureItems.filter((_, i) => i !== idx);
+                          setKeyFeatureItems(next.length > 0 ? next : [{ title: '', description: '' }]);
+                        }}
+                        aria-label="Remove Feature"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                    <div className="admin-field">
+                      <input
+                        value={feat.title}
+                        onChange={e => setKeyFeatureItems(keyFeatureItems.map((item, i) => i === idx ? { ...item, title: e.target.value } : item))}
+                        placeholder="Feature title..."
+                      />
+                    </div>
+                    <div className="admin-field" style={{ marginTop: '0.65rem' }}>
+                      <label>Description</label>
+                      <textarea
+                        rows={3}
+                        value={feat.description}
+                        onChange={e => setKeyFeatureItems(keyFeatureItems.map((item, i) => i === idx ? { ...item, description: e.target.value } : item))}
+                        placeholder="Feature description..."
+                      />
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setKeyFeatureItems([...keyFeatureItems, { title: '', description: '' }])}>
+                  Add Feature
+                </button>
+              </div>
+            </section>
+          </div>
         </div>
 
         <div className="admin-editor-col">

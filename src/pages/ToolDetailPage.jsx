@@ -193,11 +193,15 @@ export default function ToolDetailPage() {
               <span className="tool-profile-section-label">Key capabilities</span>
               <h2>What you can do with {tool.name}</h2>
               <div className="tool-profile-feature-grid">
-                {featureList.map((feature, index) => (
-                  <article key={feature}>
+                {(Array.isArray(tool.keyFeatures) && tool.keyFeatures.length > 0
+                  ? tool.keyFeatures
+                  : featureList.map(f => ({ title: f, description: '' }))
+                ).map((feature, index) => (
+                  <article key={`${feature.title}-${index}`}>
                     <span>{String(index + 1).padStart(2, '0')}</span>
                     <CheckCircle2 size={21} />
-                    <h3>{feature}</h3>
+                    <h3>{feature.title}</h3>
+                    {feature.description && <p>{feature.description}</p>}
                   </article>
                 ))}
               </div>
@@ -306,18 +310,19 @@ export default function ToolDetailPage() {
             <p>Useful checks before you create an account or choose a plan.</p>
           </div>
           <div className="tool-profile-faq-list">
-            <details open>
-              <summary>Is {tool.name} free to use?<span>+</span></summary>
-              <p>{priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.</p>
-            </details>
-            <details>
-              <summary>What is {tool.name} best for?<span>+</span></summary>
-              <p>{tool.bestFor}.</p>
-            </details>
-            <details>
-              <summary>What should I check before choosing it?<span>+</span></summary>
-              <p>Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.</p>
-            </details>
+            {(Array.isArray(tool.faqs) && tool.faqs.length > 0
+              ? tool.faqs
+              : [
+                  { q: `Is ${tool.name} free to use?`, a: `${priceSummary} Confirm the current plan limits with the provider before relying on a specific feature.` },
+                  { q: `What is ${tool.name} best for?`, a: `${tool.bestFor}.` },
+                  { q: 'What should I check before choosing it?', a: 'Review current pricing, privacy terms, usage limits, export options and whether the product fits your existing workflow.' }
+                ]
+            ).map((faq, idx) => (
+              <details key={faq.q} open={idx === 0}>
+                <summary>{faq.q}<span>+</span></summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 

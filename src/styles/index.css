@@ -19145,19 +19145,28 @@ main .page-hero-title {
   flex-direction: column;
   gap: 0.5rem;
 }
+
 .admin-bullet-row {
   display: flex;
   align-items: center;
   gap: 0.45rem;
 }
+
 .admin-bullet-dot {
   font-size: 1.2rem;
   line-height: 1;
   font-weight: 800;
   flex-shrink: 0;
 }
-.admin-bullet-dot.pro { color: #059669; }
-.admin-bullet-dot.con { color: #d97706; }
+
+.admin-bullet-dot.pro {
+  color: #059669;
+}
+
+.admin-bullet-dot.con {
+  color: #d97706;
+}
+
 .admin-bullet-remove {
   width: 30px;
   height: 30px;
@@ -19170,7 +19179,13 @@ main .page-hero-title {
   line-height: 1;
   cursor: pointer;
 }
-.admin-bullet-remove:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+
+.admin-bullet-remove:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
 .admin-bullet-add {
   align-self: flex-start;
   padding: 0.38rem 0.75rem;
@@ -19182,7 +19197,11 @@ main .page-hero-title {
   font-weight: 600;
   cursor: pointer;
 }
-.admin-bullet-add:hover { background: #eef2ff; border-color: #6366f1; }
+
+.admin-bullet-add:hover {
+  background: #eef2ff;
+  border-color: #6366f1;
+}
 
 /* Rich Text + Markdown Editor & Live Markdown Output */
 .admin-rte {
@@ -19278,3 +19297,30 @@ main .page-hero-title {
   border-radius: 0 6px 6px 0;
 }
 .tool-profile-markdown a { color: #4f46e5; text-decoration: underline; }
+
+/* Repeatable FAQs & Key Features Cards */
+.admin-repeat-list { display: flex; flex-direction: column; gap: 1rem; }
+.admin-repeat-item {
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+.admin-repeat-item:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.admin-repeat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+.admin-repeat-head label { font-size: 0.78rem; font-weight: 600; color: #334155; }
+.admin-trash-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #dc2626;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.admin-trash-btn:hover { background: #fee2e2; }
