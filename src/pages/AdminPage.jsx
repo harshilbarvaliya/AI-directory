@@ -389,14 +389,14 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
       const ov = overrides[t.id];
       const ex = ov?.extra_json || {};
       const name = ov?.name || t.name;
-      const pricing = ex.pricing || t.pricing;
+      const pricing = ex.pricing || t.pricingType || t.pricing || 'Freemium';
       const catSlug = ex.categorySlug || t.categorySlug;
       const isLive = Boolean(states[t.id]?.published);
       if (statusFilter === 'LIVE' && !isLive) return false;
       if (statusFilter === 'OFFLINE' && isLive) return false;
       if (categoryFilter !== 'All' && catSlug !== categoryFilter) return false;
       if (pricingFilter !== 'All' && pricing !== pricingFilter) return false;
-      return `${name} ${t.category} ${ov?.meta_title || ''}`.toLowerCase().includes(query.toLowerCase());
+      return `${name} ${t.category} ${ex.addedBy || ''}`.toLowerCase().includes(query.toLowerCase());
     });
   }, [query, statusFilter, categoryFilter, pricingFilter, states, overrides]);
 
@@ -452,11 +452,11 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
               <th>Logo</th>
               <th>Tool Name</th>
               <th>Category</th>
-              <th>Pricing</th>
               <th>LIVE OR OFFLINE</th>
-              <th>Verified</th>
-              <th>Featured</th>
-              <th>Meta Title</th>
+              <th>Payment Source</th>
+              <th>Add By</th>
+              <th>Created Date</th>
+              <th>Updated Date</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -465,26 +465,25 @@ function ToolsTableView({ states, overrides, toggle, onEdit }) {
               const ov = overrides[tool.id];
               const ex = ov?.extra_json || {};
               const displayName = ov?.name || tool.name;
-              const metaTitle = ov?.meta_title || `${displayName}: Features, Pricing and Alternatives`;
               const isLive = Boolean(states[tool.id]?.published);
+              const paymentSource = ex.paymentSource || (states[tool.id]?.sponsored ? 'Sponsored' : 'Manual');
+              const addedBy = ex.addedBy || 'Admin';
+              const createdDate = formatAdminDate(ex.createdAt || '2026-01-31');
+              const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
               return (
                 <tr key={tool.id}>
                   <td><img src={ex.logo || tool.logo} alt="" className="admin-table-logo" /></td>
                   <td><strong>{displayName}</strong></td>
-                  <td>{tool.category}</td>
-                  <td>{ex.pricing || tool.pricing}</td>
+                  <td>{ex.category || tool.category}</td>
                   <td>
                     <button type="button" className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`} onClick={() => toggle(tool.id, 'published')}>
                       {isLive ? 'LIVE' : 'OFFLINE'}
                     </button>
                   </td>
-                  <td>
-                    <button type="button" className={`admin-toggle ${states[tool.id].verified ? 'on' : ''}`} onClick={() => toggle(tool.id, 'verified')} aria-label={`Toggle verified for ${displayName}`}><span /></button>
-                  </td>
-                  <td>
-                    <button type="button" className={`admin-toggle ${states[tool.id].featured ? 'on' : ''}`} onClick={() => toggle(tool.id, 'featured')} aria-label={`Toggle featured for ${displayName}`}><span /></button>
-                  </td>
-                  <td className="admin-meta-cell" title={metaTitle}>{metaTitle}</td>
+                  <td><span className="admin-payment-text">{paymentSource}</span></td>
+                  <td>{addedBy}</td>
+                  <td>{createdDate}</td>
+                  <td>{updatedDate}</td>
                   <td>
                     <div className="admin-action-wrap">
                       <button type="button" className="admin-dots-btn" onClick={() => setOpenMenuId(openMenuId === tool.id ? null : tool.id)} aria-label={`Actions for ${displayName}`}>
@@ -562,8 +561,8 @@ function CategoriesTableView({ overrides, onEdit }) {
             <tr>
               <th>Category Name</th>
               <th>Tool Count</th>
-              <th>Description</th>
-              <th>Meta Title</th>
+              <th>Created Date</th>
+              <th>Updated Date</th>
               <th>Status</th>
               <th>Action</th>
             </tr>
@@ -572,14 +571,14 @@ function CategoriesTableView({ overrides, onEdit }) {
             {filtered.map(row => {
               const ov = overrides[row.id];
               const name = ov?.name || row.name;
-              const desc = ov?.description || row.description;
-              const metaTitle = ov?.meta_title || `Best ${name} AI Tools: Compare Features and Pricing`;
+              const createdDate = formatAdminDate('2026-01-31');
+              const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
               return (
                 <tr key={row.id}>
                   <td><strong>{name}</strong></td>
                   <td>{tools.filter(t => t.categorySlug === row.slug).length}</td>
-                  <td className="admin-meta-cell" title={desc}>{desc}</td>
-                  <td className="admin-meta-cell" title={metaTitle}>{metaTitle}</td>
+                  <td>{createdDate}</td>
+                  <td>{updatedDate}</td>
                   <td><span className="admin-status-text is-live">ACTIVE</span></td>
                   <td>
                     <div className="admin-action-wrap">
@@ -1141,3 +1140,9 @@ function PlansAdmin({ onAction }) {
 
 function Stat({ icon: Icon, label, value, detail, tone }) { return <div className="admin-stat"><div className={`admin-stat-icon ${tone}`}><Icon size={19} /></div><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></div>; }
 function Status({ value }) { return <span className={`status-pill ${String(value || '').toLowerCase().replaceAll(' ', '-')}`}>{value}</span>; }
+function formatAdminDate(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
