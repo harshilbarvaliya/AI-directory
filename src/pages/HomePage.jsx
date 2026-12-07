@@ -273,8 +273,8 @@ export default function HomePage() {
               <Link className="popular-tool-card" to={`/tool/${tool.slug}`} key={tool.id}>
                 <div className="popular-tool-preview">
                   <img
-                    src={getWebsitePreview(tool.websiteUrl)}
-                    alt={`${tool.name} website preview`}
+                    src={tool.screenshot || getWebsitePreview(tool.websiteUrl)}
+                    alt={tool.screenshotMeta?.alt || `${tool.name} website preview`}
                     width="800"
                     height="450"
                     loading="lazy"
