@@ -9,10 +9,14 @@ import { useCatalogData } from '../utils/catalogOverrides';
 export default function CategoryDetailPage() {
   const { slug } = useParams();
   const { tools: liveTools, categories: liveCategories } = useCatalogData();
-  const category = liveCategories.find(c => c.slug === slug);
+  const baseBySlug = categories.find(c => c.slug === slug);
+  const category = liveCategories.find(c => c.slug === slug) || (baseBySlug ? liveCategories.find(c => c.id === baseBySlug.id) : null);
 
   if (!category) return <NotFoundPage />;
-  const categoryTools = liveTools.filter(t => t.categorySlug === category.slug);
+  const baseCategory = categories.find(c => c.id === category.id);
+  const categoryTools = liveTools.filter(
+    t => t.categorySlug === category.slug || (baseCategory && t.categorySlug === baseCategory.slug)
+  );
 
   return (
     <div className="page-wrapper container">

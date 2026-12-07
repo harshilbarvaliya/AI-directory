@@ -49,8 +49,12 @@ export default function AdminPage() {
     [toolEditMatch?.[1], toolOverrides]
   );
   const editingCategory = useMemo(
-    () => (catEditMatch ? categories.find(c => c.slug === catEditMatch[1]) || null : null),
-    [catEditMatch?.[1]]
+    () => (
+      catEditMatch
+        ? categories.find(c => c.slug === catEditMatch[1] || categoryOverrides[c.id]?.extra_json?.slug === catEditMatch[1]) || null
+        : null
+    ),
+    [catEditMatch?.[1], categoryOverrides]
   );
 
   const active = useMemo(() => {
@@ -1224,6 +1228,7 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
   const defaultMetaDesc = `Explore ${category.name.toLowerCase()} AI tools. Compare pricing, features, free options and suitability for common ${category.name.toLowerCase()} tasks.`;
 
   const [name, setName] = useState(override?.name || category.name || '');
+  const [slug, setSlug] = useState(ex.slug || category.slug || '');
   const [description, setDescription] = useState(override?.description || category.description || '');
   const [popularTasksText, setPopularTasksText] = useState((ex.popularTasks || category.popularTasks || []).join(', '));
   const [color, setColor] = useState(ex.color || category.color || '#6366f1');
@@ -1234,6 +1239,7 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || category.slug;
     onSave({
       categoryId: category.id,
       name,
@@ -1241,6 +1247,7 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
       metaTitle,
       metaDescription,
       extra: {
+        slug: cleanSlug,
         metaKeywords,
         popularTasks: popularTasksText.split(',').map(s => s.trim()).filter(Boolean),
         color,
@@ -1256,7 +1263,7 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
           <ArrowLeft size={14} /> Back to Categories
         </Link>
         <div className="admin-editor-actions">
-          <a href={`${MAIN_SITE_URL}/categories/${category.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+          <a href={`${MAIN_SITE_URL}/categories/${slug || category.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
             <ExternalLink size={14} /> View Live
           </a>
           <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
@@ -1270,9 +1277,21 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
         <div className="admin-editor-col">
           <section className="admin-card">
             <div className="admin-card-head"><div><h2>Category Details</h2></div></div>
-            <div className="admin-field">
-              <label>Category Name *</label>
-              <input value={name} onChange={e => setName(e.target.value)} required />
+            <div className="admin-form-grid">
+              <div className="admin-field">
+                <label>Category Name *</label>
+                <input value={name} onChange={e => setName(e.target.value)} required />
+              </div>
+              <div className="admin-field">
+                <label>Slug *</label>
+                <input
+                  value={slug}
+                  onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))}
+                  placeholder="category-slug"
+                  required
+                />
+                <small className="admin-media-caption">URL: /categories/{slug || category.slug}</small>
+              </div>
             </div>
             <div className="admin-field" style={{ marginTop: '0.85rem' }}>
               <label>Category Content / Description *</label>
