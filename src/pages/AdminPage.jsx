@@ -41,8 +41,12 @@ export default function AdminPage() {
   const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
   const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
   const editingTool = useMemo(
-    () => (toolEditMatch ? tools.find(t => t.slug === toolEditMatch[1]) || null : null),
-    [toolEditMatch?.[1]]
+    () => (
+      toolEditMatch
+        ? tools.find(t => t.slug === toolEditMatch[1] || toolOverrides[t.id]?.extra_json?.slug === toolEditMatch[1]) || null
+        : null
+    ),
+    [toolEditMatch?.[1], toolOverrides]
   );
   const editingCategory = useMemo(
     () => (catEditMatch ? categories.find(c => c.slug === catEditMatch[1]) || null : null),
@@ -653,6 +657,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
   const [requireWebp, setRequireWebp] = useState(ex.requireWebp ?? true);
   const [galleryError, setGalleryError] = useState('');
   const [name, setName] = useState(override?.name || tool.name || '');
+  const [slug, setSlug] = useState(ex.slug || tool.slug || '');
   const [websiteUrl, setWebsiteUrl] = useState(ex.websiteUrl || tool.websiteUrl || '');
   const [categorySlug, setCategorySlug] = useState(ex.categorySlug || tool.categorySlug || '');
   const [relatedCategory, setRelatedCategory] = useState(ex.relatedCategory || '');
@@ -730,6 +735,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       return;
     }
     const catObj = categories.find(c => c.slug === categorySlug);
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || tool.slug;
     onSave({
       toolId: tool.id,
       name,
@@ -740,6 +746,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
       metaDescription,
       flags: { published, verified, sponsored, featured },
       extra: {
+        slug: cleanSlug,
         logo,
         screenshot,
         logoMeta,
@@ -885,6 +892,16 @@ function UpdateToolView({ tool, override, flags, saving, onSave }) {
               <div className="admin-field">
                 <label>Tool Name *</label>
                 <input value={name} onChange={e => setName(e.target.value)} required />
+              </div>
+              <div className="admin-field">
+                <label>Slug *</label>
+                <input
+                  value={slug}
+                  onChange={e => setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''))}
+                  placeholder="tool-slug"
+                  required
+                />
+                <small className="admin-media-caption">URL: /tool/{slug || tool.slug}</small>
               </div>
               <div className="admin-field">
                 <label>Website URL *</label>

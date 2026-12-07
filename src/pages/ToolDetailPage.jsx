@@ -30,7 +30,14 @@ export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
   const [overrideData, setOverrideData] = useState({ toolMap: null, flagMap: null });
-  const baseTool = tools.find((entry) => entry.slug === slug);
+  const baseTool = useMemo(
+    () => (
+      tools.find((entry) => entry.slug === slug) ||
+      tools.find((entry) => overrideData.toolMap?.[entry.id]?.extra_json?.slug === slug) ||
+      null
+    ),
+    [slug, overrideData.toolMap]
+  );
   const tool = useMemo(
     () => mergeToolOverride(baseTool, overrideData.toolMap, overrideData.flagMap),
     [baseTool, overrideData]
