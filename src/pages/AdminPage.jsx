@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
-  ShieldCheck, Star, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, X
+  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, X, MoreHorizontal
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
@@ -22,8 +22,6 @@ const navItems = [
 
 export default function AdminPage() {
   const [active, setActive] = useState('Overview');
-  const [query, setQuery] = useState('');
-  const [catQuery, setCatQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [submissions, setSubmissions] = useState([]);
@@ -90,23 +88,6 @@ export default function AdminPage() {
       });
     return () => { cancelled = true; };
   }, []);
-
-  const filteredTools = useMemo(() => {
-    return tools.filter(t => {
-      const ov = toolOverrides[t.id];
-      const name = ov?.name || t.name;
-      return `${name} ${t.category} ${ov?.meta_title || ''}`.toLowerCase().includes(query.toLowerCase());
-    });
-  }, [query, toolOverrides]);
-
-  const filteredCategories = useMemo(() => {
-    return categories.filter(c => {
-      const ov = categoryOverrides[c.id];
-      const name = ov?.name || c.name;
-      const desc = ov?.description || c.description;
-      return `${name} ${desc} ${ov?.meta_title || ''}`.toLowerCase().includes(catQuery.toLowerCase());
-    });
-  }, [catQuery, categoryOverrides]);
 
   const updateSubmission = async (id, status) => {
     const previous = submissions;
@@ -244,7 +225,7 @@ export default function AdminPage() {
       <div className="admin-main">
         <header className="admin-topbar">
           <div>
-            <span className="admin-kicker">Online AI Tools Directory · Content &amp; SEO Manager</span>
+            <span className="admin-kicker">Online AI Tools Directory · Admin Portal</span>
             <h1>{active}</h1>
           </div>
           <div className="admin-topbar-actions">
@@ -288,22 +269,22 @@ export default function AdminPage() {
                     All submissions <ChevronRight size={14} />
                   </button>
                 </div>
-                <SubmissionTable rows={submissions.slice(0, 4)} onUpdate={updateSubmission} compact />
+                <SubmissionsTable rows={submissions.slice(0, 5)} onUpdate={updateSubmission} compact />
               </section>
               <section className="admin-card">
                 <div className="admin-card-head">
                   <div>
                     <h2>Quick Content &amp; SEO</h2>
-                    <p>Jump straight to editing pages</p>
+                    <p>Manage website copy &amp; meta tags</p>
                   </div>
                 </div>
                 <div className="admin-quick-links">
                   <button type="button" onClick={() => setActive('Tools')}>
-                    <div><strong>Edit Tools &amp; Meta Tags</strong><small>{tools.length} tools · {Object.keys(toolOverrides).length} edited</small></div>
+                    <div><strong>Manage Tools &amp; Meta Tags</strong><small>{tools.length} tools · {Object.keys(toolOverrides).length} edited</small></div>
                     <ChevronRight size={16} />
                   </button>
                   <button type="button" onClick={() => setActive('Categories')}>
-                    <div><strong>Edit Categories &amp; Meta Tags</strong><small>{categories.length} categories · {Object.keys(categoryOverrides).length} edited</small></div>
+                    <div><strong>Manage Categories &amp; Meta Tags</strong><small>{categories.length} categories · {Object.keys(categoryOverrides).length} edited</small></div>
                     <ChevronRight size={16} />
                   </button>
                   <button type="button" onClick={() => setActive('Messages')}>
@@ -317,34 +298,23 @@ export default function AdminPage() {
         )}
 
         {active === 'Tools' && (
-          <ToolsAdmin
-            rows={filteredTools}
+          <ToolsTableView
             states={toolState}
             overrides={toolOverrides}
             toggle={toggleTool}
             onEdit={setEditingTool}
-            query={query}
-            setQuery={setQuery}
           />
         )}
 
         {active === 'Categories' && (
-          <CategoriesAdmin
-            rows={filteredCategories}
+          <CategoriesTableView
             overrides={categoryOverrides}
-            query={catQuery}
-            setQuery={setCatQuery}
             onEdit={setEditingCategory}
           />
         )}
 
         {active === 'Submissions' && (
-          <section className="admin-card">
-            <div className="admin-card-head">
-              <div><h2>Submission queue</h2><p>Approve, reject, or review founder tool submissions.</p></div>
-            </div>
-            <SubmissionTable rows={submissions} onUpdate={updateSubmission} />
-          </section>
+          <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} />
         )}
 
         {active === 'Messages' && <MessagesAdmin rows={messages} />}
@@ -375,7 +345,302 @@ export default function AdminPage() {
   );
 }
 
-function SubmissionTable({ rows, onUpdate, compact = false }) {
+function ToolsTableView({ states, overrides, toggle, onEdit }) {
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [pricingFilter, setPricingFilter] = useState('All');
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  const filtered = useMemo(() => {
+    return tools.filter(t => {
+      const ov = overrides[t.id];
+      const name = ov?.name || t.name;
+      const isLive = Boolean(states[t.id]?.published);
+      if (statusFilter === 'LIVE' && !isLive) return false;
+      if (statusFilter === 'OFFLINE' && isLive) return false;
+      if (categoryFilter !== 'All' && t.categorySlug !== categoryFilter) return false;
+      if (pricingFilter !== 'All' && t.pricing !== pricingFilter) return false;
+      return `${name} ${t.category} ${ov?.meta_title || ''}`.toLowerCase().includes(query.toLowerCase());
+    });
+  }, [query, statusFilter, categoryFilter, pricingFilter, states, overrides]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const rows = filtered.slice((safePage - 1) * perPage, safePage * perPage);
+
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>Tools</h2>
+          <p>Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status.</p>
+        </div>
+        <label className="admin-entries-select">
+          Show
+          <select value={perPage} onChange={e => { setPerPage(Number(e.target.value)); setPage(1); }}>
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+          entries
+        </label>
+      </div>
+
+      <div className="admin-filter-bar">
+        <div className="admin-search">
+          <Search size={15} />
+          <input value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} placeholder="Search Tools..." />
+        </div>
+        <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Filter by status">
+          <option value="All">All Status</option>
+          <option value="LIVE">LIVE</option>
+          <option value="OFFLINE">OFFLINE</option>
+        </select>
+        <select value={categoryFilter} onChange={e => { setCategoryFilter(e.target.value); setPage(1); }} aria-label="Filter by category">
+          <option value="All">All Categories</option>
+          {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
+        </select>
+        <select value={pricingFilter} onChange={e => { setPricingFilter(e.target.value); setPage(1); }} aria-label="Filter by pricing">
+          <option value="All">All Pricing</option>
+          <option value="Free">Free</option>
+          <option value="Freemium">Freemium</option>
+          <option value="Free Trial">Free Trial</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </div>
+
+      <div className="table-scroll">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Logo</th>
+              <th>Tool Name</th>
+              <th>Category</th>
+              <th>Pricing</th>
+              <th>LIVE OR OFFLINE</th>
+              <th>Verified</th>
+              <th>Featured</th>
+              <th>Meta Title</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(tool => {
+              const ov = overrides[tool.id];
+              const displayName = ov?.name || tool.name;
+              const metaTitle = ov?.meta_title || `${displayName}: Features, Pricing and Alternatives`;
+              const isLive = Boolean(states[tool.id]?.published);
+              return (
+                <tr key={tool.id}>
+                  <td><img src={tool.logo} alt="" className="admin-table-logo" /></td>
+                  <td><strong>{displayName}</strong></td>
+                  <td>{tool.category}</td>
+                  <td>{tool.pricing}</td>
+                  <td>
+                    <button type="button" className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`} onClick={() => toggle(tool.id, 'published')}>
+                      {isLive ? 'LIVE' : 'OFFLINE'}
+                    </button>
+                  </td>
+                  <td>
+                    <button type="button" className={`admin-toggle ${states[tool.id].verified ? 'on' : ''}`} onClick={() => toggle(tool.id, 'verified')} aria-label={`Toggle verified for ${displayName}`}><span /></button>
+                  </td>
+                  <td>
+                    <button type="button" className={`admin-toggle ${states[tool.id].featured ? 'on' : ''}`} onClick={() => toggle(tool.id, 'featured')} aria-label={`Toggle featured for ${displayName}`}><span /></button>
+                  </td>
+                  <td className="admin-meta-cell" title={metaTitle}>{metaTitle}</td>
+                  <td>
+                    <div className="admin-action-wrap">
+                      <button type="button" className="admin-dots-btn" onClick={() => setOpenMenuId(openMenuId === tool.id ? null : tool.id)} aria-label={`Actions for ${displayName}`}>
+                        <MoreHorizontal size={16} />
+                      </button>
+                      {openMenuId === tool.id && (
+                        <div className="admin-action-menu">
+                          <button type="button" onClick={() => { setOpenMenuId(null); onEdit(tool); }}>
+                            <Pencil size={13} /> Edit Content &amp; SEO
+                          </button>
+                          <button type="button" onClick={() => { setOpenMenuId(null); toggle(tool.id, 'published'); }}>
+                            <CheckCircle2 size={13} /> {isLive ? 'Set Offline' : 'Set Live'}
+                          </button>
+                          <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
+                            <ExternalLink size={13} /> View Live Page
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="admin-pagination">
+        <span>Page <strong>{safePage}</strong> of <strong>{totalPages}</strong> · Showing {rows.length} of {filtered.length} entries</span>
+        <div className="admin-page-btns">
+          <button type="button" disabled={safePage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>&lt;</button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+            <button type="button" key={n} className={n === safePage ? 'active' : ''} onClick={() => setPage(n)}>{n}</button>
+          ))}
+          <button type="button" disabled={safePage >= totalPages} onClick={() => setPage(p => Math.min(totalPages, p + 1))}>&gt;</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CategoriesTableView({ overrides, onEdit }) {
+  const [query, setQuery] = useState('');
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  const filtered = useMemo(() => {
+    return categories.filter(c => {
+      const ov = overrides[c.id];
+      const name = ov?.name || c.name;
+      const desc = ov?.description || c.description;
+      return `${name} ${desc} ${ov?.meta_title || ''}`.toLowerCase().includes(query.toLowerCase());
+    });
+  }, [query, overrides]);
+
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>Categories</h2>
+          <p>Edit category name, description, Meta Title, and Meta Description.</p>
+        </div>
+        <span style={{ fontSize: '0.82rem', color: '#64748b' }}>{filtered.length} categories</span>
+      </div>
+
+      <div className="admin-filter-bar">
+        <div className="admin-search">
+          <Search size={15} />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search Category..." />
+        </div>
+      </div>
+
+      <div className="table-scroll">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Category Name</th>
+              <th>Tool Count</th>
+              <th>Description</th>
+              <th>Meta Title</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map(row => {
+              const ov = overrides[row.id];
+              const name = ov?.name || row.name;
+              const desc = ov?.description || row.description;
+              const metaTitle = ov?.meta_title || `Best ${name} AI Tools: Compare Features and Pricing`;
+              return (
+                <tr key={row.id}>
+                  <td><strong>{name}</strong></td>
+                  <td>{tools.filter(t => t.categorySlug === row.slug).length}</td>
+                  <td className="admin-meta-cell" title={desc}>{desc}</td>
+                  <td className="admin-meta-cell" title={metaTitle}>{metaTitle}</td>
+                  <td><span className="admin-status-text is-live">ACTIVE</span></td>
+                  <td>
+                    <div className="admin-action-wrap">
+                      <button type="button" className="admin-dots-btn" onClick={() => setOpenMenuId(openMenuId === row.id ? null : row.id)} aria-label={`Actions for ${name}`}>
+                        <MoreHorizontal size={16} />
+                      </button>
+                      {openMenuId === row.id && (
+                        <div className="admin-action-menu">
+                          <button type="button" onClick={() => { setOpenMenuId(null); onEdit(row); }}>
+                            <Pencil size={13} /> Edit Content &amp; SEO
+                          </button>
+                          <a href={`${MAIN_SITE_URL}/categories/${row.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
+                            <ExternalLink size={13} /> View Category
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function SubmissionsFullView({ rows, onUpdate }) {
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [perPage, setPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+
+  const filtered = useMemo(() => {
+    return rows.filter(item => {
+      if (statusFilter !== 'All' && item.status !== statusFilter) return false;
+      return `${item.tool_name || ''} ${item.primary_category || ''} ${item.founder_email || ''}`.toLowerCase().includes(query.toLowerCase());
+    });
+  }, [rows, query, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * perPage, safePage * perPage);
+
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>User Tools / Submissions</h2>
+          <p>Approve, reject, or review founder tool submissions.</p>
+        </div>
+        <label className="admin-entries-select">
+          Show
+          <select value={perPage} onChange={e => { setPerPage(Number(e.target.value)); setPage(1); }}>
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+          entries
+        </label>
+      </div>
+
+      <div className="admin-filter-bar">
+        <div className="admin-search">
+          <Search size={15} />
+          <input value={query} onChange={e => { setQuery(e.target.value); setPage(1); }} placeholder="Search Tools..." />
+        </div>
+        <select value={statusFilter} onChange={e => { setStatusFilter(e.target.value); setPage(1); }}>
+          <option value="All">All Status</option>
+          <option value="Pending review">Pending review</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+
+      <SubmissionsTable rows={paged} onUpdate={onUpdate} />
+
+      {filtered.length > 0 && (
+        <div className="admin-pagination">
+          <span>Page <strong>{safePage}</strong> of <strong>{totalPages}</strong> · Showing {paged.length} of {filtered.length} entries</span>
+          <div className="admin-page-btns">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>&lt;</button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map(n => (
+              <button type="button" key={n} className={n === safePage ? 'active' : ''} onClick={() => setPage(n)}>{n}</button>
+            ))}
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage(p => Math.min(totalPages, p + 1))}>&gt;</button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function SubmissionsTable({ rows, onUpdate, compact = false }) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>No submissions in Neon database yet.</p>;
   }
@@ -383,7 +648,7 @@ function SubmissionTable({ rows, onUpdate, compact = false }) {
     <div className="table-scroll">
       <table className="admin-table">
         <thead>
-          <tr><th>Tool</th><th>Category</th>{!compact && <th>Founder</th>}<th>Plan</th><th>Status</th>{!compact && <th>Action</th>}</tr>
+          <tr><th>Tool Name</th><th>Category</th>{!compact && <th>Founder</th>}<th>Plan</th><th>Status</th>{!compact && <th>Created Date</th>}{!compact && <th>Action</th>}</tr>
         </thead>
         <tbody>
           {rows.map(item => (
@@ -393,6 +658,7 @@ function SubmissionTable({ rows, onUpdate, compact = false }) {
               {!compact && <td>{item.founder_name}<small>{item.founder_email}</small></td>}
               <td>{item.selected_plan}</td>
               <td><Status value={item.status} /></td>
+              {!compact && <td>{new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</td>}
               {!compact && (
                 <td>
                   <select value={item.status} onChange={e => onUpdate(item.id, e.target.value)} aria-label={`Status for ${item.tool_name}`}>
@@ -407,118 +673,6 @@ function SubmissionTable({ rows, onUpdate, compact = false }) {
         </tbody>
       </table>
     </div>
-  );
-}
-
-function ToolsAdmin({ rows, states, overrides, toggle, onEdit, query, setQuery }) {
-  return (
-    <section className="admin-card">
-      <div className="admin-card-head">
-        <div>
-          <h2>Tools Content &amp; SEO</h2>
-          <p>Edit tool copy, Meta Title, Meta Description, and Neon DB flags.</p>
-        </div>
-        <div className="admin-search">
-          <Search size={16} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search tools, categories or meta..." />
-        </div>
-      </div>
-      <div className="table-scroll">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>Tool</th>
-              <th>Category</th>
-              <th>Meta Title</th>
-              <th>Published</th>
-              <th>Verified</th>
-              <th>Featured</th>
-              <th>Edit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(tool => {
-              const ov = overrides[tool.id];
-              const displayName = ov?.name || tool.name;
-              const metaTitle = ov?.meta_title || `${displayName}: Features, Pricing and Alternatives`;
-              return (
-                <tr key={tool.id}>
-                  <td>
-                    <div className="tool-cell">
-                      <img src={tool.logo} alt="" />
-                      <div>
-                        <strong>{displayName}</strong>
-                        <small>{ov?.tagline || tool.tagline}</small>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{tool.category}</td>
-                  <td style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={metaTitle}>{metaTitle}</td>
-                  {['published', 'verified', 'featured'].map(key => (
-                    <td key={key}>
-                      <button type="button" className={`admin-toggle ${states[tool.id][key] ? 'on' : ''}`} onClick={() => toggle(tool.id, key)} aria-label={`Toggle ${key} for ${displayName}`}><span /></button>
-                    </td>
-                  ))}
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <button type="button" className="btn btn-primary btn-sm" onClick={() => onEdit(tool)}>
-                        <Pencil size={13} /> Edit
-                      </button>
-                      <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${displayName}`}>
-                        <ExternalLink size={15} />
-                      </a>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
-function CategoriesAdmin({ rows, overrides, query, setQuery, onEdit }) {
-  return (
-    <section className="admin-card">
-      <div className="admin-card-head">
-        <div>
-          <h2>Categories Content &amp; SEO</h2>
-          <p>Edit category name, description, Meta Title, and Meta Description.</p>
-        </div>
-        <div className="admin-search">
-          <Search size={16} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search categories..." />
-        </div>
-      </div>
-      <div className="admin-taxonomy">
-        {rows.map(row => {
-          const ov = overrides[row.id];
-          const name = ov?.name || row.name;
-          const desc = ov?.description || row.description;
-          const metaTitle = ov?.meta_title || `Best ${name} AI Tools: Compare Features and Pricing`;
-          return (
-            <div key={row.id} className="admin-cat-row">
-              <div>
-                <strong>{name}</strong>
-                <p>{desc}</p>
-                <small style={{ color: '#6366f1', display: 'block', marginTop: '0.25rem' }}>SEO: {metaTitle}</small>
-              </div>
-              <span>{tools.filter(t => t.categorySlug === row.slug).length} tools</span>
-              <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onEdit(row)}>
-                  <Pencil size={13} /> Edit
-                </button>
-                <a href={`${MAIN_SITE_URL}/categories/${row.slug}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${name}`}>
-                  <ExternalLink size={15} />
-                </a>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </section>
   );
 }
 
