@@ -1429,7 +1429,6 @@ function PlansAdmin({ onAction }) {
 function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onFinish }) {
   const [fileName, setFileName] = useState(meta?.fileName || 'asset.webp');
   const [alt, setAlt] = useState(meta?.alt || '');
-  const [caption, setCaption] = useState(meta?.caption || '');
   const [showResize, setShowResize] = useState(false);
   const [resizeWidth, setResizeWidth] = useState('');
   const [copied, setCopied] = useState(false);
@@ -1453,7 +1452,7 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
 
   const handleSave = () => {
     const cleanName = fileName.trim() || 'image.webp';
-    const nextMeta = { ...meta, fileName: cleanName, alt: alt.trim(), caption: caption.trim() };
+    const nextMeta = { ...meta, fileName: cleanName, alt: alt.trim() };
     const targetW = Number(resizeWidth);
     if (showResize && targetW >= 32 && src) {
       const img = new Image();
@@ -1530,11 +1529,6 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
               <label>Alternative text</label>
               <input value={alt} onChange={e => setAlt(e.target.value)} placeholder="Describe this image for SEO & accessibility" />
               <small className="admin-media-hint">This text will be displayed if the asset can&apos;t be shown.</small>
-            </div>
-
-            <div className="admin-field">
-              <label>Caption</label>
-              <input value={caption} onChange={e => setCaption(e.target.value)} placeholder="Optional caption" />
             </div>
           </div>
         </div>
