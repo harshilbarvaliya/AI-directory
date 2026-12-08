@@ -2038,7 +2038,20 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
 
       {imgError && <div className="admin-notice is-error" style={{ margin: '0.5rem 0.75rem 0' }}>{imgError}</div>}
 
-      {mode === 'preview' ? (
+      {expanded ? (
+        <div className="admin-rte-split">
+          <textarea
+            ref={textareaRef}
+            className="admin-rte-input is-mono"
+            value={value}
+            onChange={e => onChange(e.target.value)}
+            placeholder={placeholder}
+          />
+          <div className="admin-rte-preview tool-profile-markdown">
+            {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
+          </div>
+        </div>
+      ) : mode === 'preview' ? (
         <div className="admin-rte-preview tool-profile-markdown">
           {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
         </div>
@@ -2046,7 +2059,7 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
         <textarea
           ref={textareaRef}
           className={`admin-rte-input ${mode === 'markdown' ? 'is-mono' : ''}`}
-          rows={expanded ? 22 : rows}
+          rows={rows}
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}

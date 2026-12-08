@@ -20109,20 +20109,51 @@ main .page-hero-title {
 
 .admin-rte.is-expanded {
   position: fixed;
-  inset: 1.5rem;
+  inset: 0.75rem;
   z-index: 9998;
   display: flex;
   flex-direction: column;
   background: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: 14px;
   box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
 }
 
-.admin-rte.is-expanded .admin-rte-input,
-.admin-rte.is-expanded .admin-rte-preview {
+.admin-rte-split {
   flex: 1;
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.admin-rte-split .admin-rte-input {
+  height: 100%;
+  min-height: 0;
+  border-right: 1px solid #e2e8f0;
   overflow-y: auto;
+  resize: none;
+}
+
+.admin-rte-split .admin-rte-preview {
+  height: 100%;
+  min-height: 0;
+  margin-top: 0 !important;
+  padding: 1.15rem 1.35rem !important;
+  border-top: none !important;
+  overflow-y: auto;
+  background: #f8fafc;
+}
+
+@media (max-width: 860px) {
+  .admin-rte-split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .admin-rte-split .admin-rte-input {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
 }
 
 .admin-rte-foot {

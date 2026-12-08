@@ -53,7 +53,10 @@ export function renderMarkdown(source) {
       continue;
     }
 
-    if (trimmed.startsWith('### ')) {
+    if (trimmed === '---' || trimmed === '***') {
+      blocks.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '1.5rem 0' }} />);
+      i += 1;
+    } else if (trimmed.startsWith('### ')) {
       blocks.push(<h4 key={key++}>{parseInline(trimmed.slice(4))}</h4>);
       i += 1;
     } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
