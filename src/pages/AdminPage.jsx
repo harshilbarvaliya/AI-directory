@@ -4,8 +4,9 @@ import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, MoreHorizontal, ArrowLeft,
-  Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
-  Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound
+  Bold, Italic, Underline, Strikethrough, Link2, List, ListOrdered, Quote, Code, Eye, Trash2,
+  Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound,
+  Table, Minus, Undo2, Redo2
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { blogCategories } from '../data/blogData';
@@ -1957,15 +1958,39 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   const [mode, setMode] = useState('rich');
   const [expanded, setExpanded] = useState(false);
   const [imgError, setImgError] = useState('');
+  const [history, setHistory] = useState([]);
+  const [redoStack, setRedoStack] = useState([]);
   const textareaRef = useRef(null);
   const imageInputRef = useRef(null);
+
+  const commitValue = (next) => {
+    setHistory(prev => [...prev.slice(-24), value]);
+    setRedoStack([]);
+    onChange(next);
+  };
+
+  const handleUndo = () => {
+    if (history.length === 0) return;
+    const prev = history[history.length - 1];
+    setHistory(h => h.slice(0, -1));
+    setRedoStack(r => [...r, value]);
+    onChange(prev);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack(r => r.slice(0, -1));
+    setHistory(h => [...h, value]);
+    onChange(next);
+  };
 
   const insertAtCursor = (snippet) => {
     const el = textareaRef.current;
     const start = el?.selectionStart ?? value.length;
     const end = el?.selectionEnd ?? value.length;
     const next = value.slice(0, start) + snippet + value.slice(end);
-    onChange(next);
+    commitValue(next);
     requestAnimationFrame(() => {
       if (!el) return;
       el.focus();
@@ -1981,7 +2006,7 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
     const end = el.selectionEnd ?? value.length;
     const selected = value.slice(start, end) || fallbackText;
     const next = value.slice(0, start) + before + selected + after + value.slice(end);
-    onChange(next);
+    commitValue(next);
     requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(start + before.length, start + before.length + selected.length);
@@ -2004,18 +2029,39 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   return (
     <div className={`admin-rte${expanded ? ' is-expanded' : ''}`}>
       <div className="admin-rte-bar">
-        {mode !== 'preview' && (
+        {(mode !== 'preview' || expanded) && (
           <div className="admin-rte-tools">
-            <button type="button" onClick={() => applyFormat('\n## ', '', 'Heading')} title="Heading 2"><Heading2 size={15} /></button>
-            <button type="button" onClick={() => applyFormat('\n### ', '', 'Subheading')} title="Heading 3"><Heading3 size={15} /></button>
+            <select
+              className="admin-rte-heading-select"
+              value=""
+              onChange={e => {
+                const val = e.target.value;
+                if (!val) return;
+                if (val === 'p') applyFormat('\n', '', 'Paragraph');
+                else applyFormat(`\n${val} `, '', 'Heading');
+              }}
+              aria-label="Add a title"
+            >
+              <option value="">Add a title</option>
+              <option value="##">Heading 2 (H2)</option>
+              <option value="###">Heading 3 (H3)</option>
+              <option value="#">Heading 1 (H1)</option>
+              <option value="p">Paragraph</option>
+            </select>
             <button type="button" onClick={() => applyFormat('**', '**', 'bold text')} title="Bold"><Bold size={15} /></button>
             <button type="button" onClick={() => applyFormat('*', '*', 'italic text')} title="Italic"><Italic size={15} /></button>
+            <button type="button" onClick={() => applyFormat('<u>', '</u>', 'underlined text')} title="Underline"><Underline size={15} /></button>
+            <button type="button" onClick={() => applyFormat('~~', '~~', 'strikethrough')} title="Strikethrough"><Strikethrough size={15} /></button>
+            <button type="button" onClick={() => applyFormat('`', '`', 'code')} title="Inline Code"><Code size={15} /></button>
             <button type="button" onClick={() => applyFormat('[', '](https://example.com)', 'link text')} title="Link"><Link2 size={15} /></button>
+            <button type="button" onClick={() => imageInputRef.current?.click()} title="Insert .webp Image"><ImageIcon size={15} /></button>
+            <button type="button" onClick={() => insertAtCursor('\n| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n')} title="Insert Table"><Table size={15} /></button>
+            <button type="button" onClick={() => insertAtCursor('\n---\n')} title="Horizontal Divider"><Minus size={15} /></button>
+            <button type="button" onClick={() => applyFormat('\n> ', '', 'Quote')} title="Quote"><Quote size={15} /></button>
             <button type="button" onClick={() => applyFormat('\n- ', '', 'List item')} title="Bullet List"><List size={15} /></button>
             <button type="button" onClick={() => applyFormat('\n1. ', '', 'Numbered item')} title="Numbered List"><ListOrdered size={15} /></button>
-            <button type="button" onClick={() => applyFormat('\n> ', '', 'Quote')} title="Quote"><Quote size={15} /></button>
-            <button type="button" onClick={() => applyFormat('`', '`', 'code')} title="Inline Code"><Code size={15} /></button>
-            <button type="button" onClick={() => imageInputRef.current?.click()} title="Insert .webp Image"><ImageIcon size={15} /></button>
+            <button type="button" onClick={handleUndo} disabled={history.length === 0} title="Undo"><Undo2 size={15} /></button>
+            <button type="button" onClick={handleRedo} disabled={redoStack.length === 0} title="Redo"><Redo2 size={15} /></button>
             <input
               ref={imageInputRef}
               type="file"
@@ -2029,11 +2075,13 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
             />
           </div>
         )}
-        <div className="admin-rte-modes">
-          <button type="button" className={mode === 'rich' ? 'active' : ''} onClick={() => setMode('rich')}>Editor</button>
-          <button type="button" className={mode === 'markdown' ? 'active' : ''} onClick={() => setMode('markdown')}>Markdown</button>
-          <button type="button" className={mode === 'preview' ? 'active' : ''} onClick={() => setMode('preview')}><Eye size={13} /> Preview mode</button>
-        </div>
+        {!expanded && (
+          <div className="admin-rte-modes">
+            <button type="button" className={mode === 'rich' ? 'active' : ''} onClick={() => setMode('rich')}>Editor</button>
+            <button type="button" className={mode === 'markdown' ? 'active' : ''} onClick={() => setMode('markdown')}>Markdown</button>
+            <button type="button" className={mode === 'preview' ? 'active' : ''} onClick={() => setMode('preview')}><Eye size={13} /> Preview mode</button>
+          </div>
+        )}
       </div>
 
       {imgError && <div className="admin-notice is-error" style={{ margin: '0.5rem 0.75rem 0' }}>{imgError}</div>}

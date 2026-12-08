@@ -2,7 +2,7 @@ import React from 'react';
 
 function parseInline(text) {
   const parts = [];
-  const regex = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
   let match;
   let key = 0;
@@ -14,6 +14,10 @@ function parseInline(text) {
     const token = match[0];
     if (token.startsWith('**') && token.endsWith('**')) {
       parts.push(<strong key={key++}>{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith('~~') && token.endsWith('~~')) {
+      parts.push(<del key={key++}>{token.slice(2, -2)}</del>);
+    } else if (token.startsWith('<u>') && token.endsWith('</u>')) {
+      parts.push(<u key={key++}>{token.slice(3, -4)}</u>);
     } else if (token.startsWith('*') && token.endsWith('*')) {
       parts.push(<em key={key++}>{token.slice(1, -1)}</em>);
     } else if (token.startsWith('`') && token.endsWith('`')) {
@@ -81,6 +85,41 @@ export function renderMarkdown(source) {
     } else if (trimmed.startsWith('> ')) {
       blocks.push(<blockquote key={key++}>{parseInline(trimmed.slice(2))}</blockquote>);
       i += 1;
+    } else if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+      const parseRow = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = parseRow(trimmed);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i += 1;
+      }
+      blocks.push(
+        <div key={key++} style={{ overflowX: 'auto', margin: '1rem 0' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+            <thead>
+              <tr>
+                {headers.map((h, hi) => (
+                  <th key={hi} style={{ textAlign: 'left', padding: '0.6rem 0.75rem', borderBottom: '2px solid #e2e8f0', background: '#f8fafc', fontWeight: 700 }}>
+                    {parseInline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri}>
+                  {r.map((cell, ci) => (
+                    <td key={ci} style={{ padding: '0.55rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>
+                      {parseInline(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     } else if (/^[-*]\s+/.test(trimmed)) {
       const items = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
