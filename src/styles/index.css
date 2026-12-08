@@ -20360,17 +20360,19 @@ main .page-hero-title {
   font-weight: 500;
 }
 
-.admin-rte-heading-select {
+.admin-rte .admin-rte-heading-select {
   width: auto !important;
+  min-width: 112px;
   flex: none;
   height: 28px;
-  padding: 0 0.55rem;
+  padding: 0 0.5rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
-  background: #ffffff;
-  color: #334155;
+  background: #ffffff !important;
+  color: #334155 !important;
   font-size: 0.78rem;
   font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
 }
 
