@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/api/admin/blogs", "destination": "/api/admin/tools?resource=blogs" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
