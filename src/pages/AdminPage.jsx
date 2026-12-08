@@ -5,13 +5,14 @@ import {
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
   Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
-  Download, Copy, Crop, X, Plus
+  Download, Copy, Crop, X, Plus, FileText
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
+import { blogCategories } from '../data/blogData';
 import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
-import { clearCatalogOverridesCache, getMergedToolsList } from '../utils/catalogOverrides';
+import { clearCatalogOverridesCache, getMergedBlogArticles, getMergedToolsList } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
 const navItems = [
@@ -19,6 +20,7 @@ const navItems = [
   { label: 'Tools', to: '/tools', icon: Wrench },
   { label: 'Admin Tools', to: '/admin-tools', icon: Plus },
   { label: 'Categories', to: '/categories', icon: FolderTree },
+  { label: 'Blogs', to: '/blogs', icon: FileText },
   { label: 'Submissions', to: '/submissions', icon: Inbox },
   { label: 'Messages', to: '/messages', icon: Mail },
   { label: 'Users & Founders', to: '/users', icon: Users },
@@ -35,13 +37,16 @@ export default function AdminPage() {
   const [messages, setMessages] = useState([]);
   const [toolOverrides, setToolOverrides] = useState({});
   const [categoryOverrides, setCategoryOverrides] = useState({});
+  const [blogPosts, setBlogPosts] = useState({});
   const [actionNotice, setActionNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const [isDark, setIsDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
 
   const isNewTool = /^\/(tools|admin-tools)\/new\/?$/.test(pathname);
+  const isNewBlog = /^\/blogs\/new\/?$/.test(pathname);
   const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
   const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
+  const blogEditMatch = pathname.match(/^\/blogs\/([^/]+)\/edit\/?$/);
 
   const [toolState, setToolState] = useState(() =>
     Object.fromEntries(tools.map(t => [t.id, { published: true, verified: t.verified, sponsored: t.sponsored, featured: t.featured }]))
@@ -50,6 +55,10 @@ export default function AdminPage() {
   const allTools = useMemo(
     () => getMergedToolsList(toolOverrides, toolState),
     [toolOverrides, toolState]
+  );
+  const allBlogs = useMemo(
+    () => getMergedBlogArticles(blogPosts).filter(b => !b.deleted),
+    [blogPosts]
   );
 
   const editingTool = useMemo(
@@ -68,11 +77,20 @@ export default function AdminPage() {
     ),
     [catEditMatch?.[1], categoryOverrides]
   );
+  const editingBlog = useMemo(
+    () => (
+      blogEditMatch
+        ? allBlogs.find(b => b.slug === blogEditMatch[1] || b.id === blogEditMatch[1]) || null
+        : null
+    ),
+    [blogEditMatch?.[1], allBlogs]
+  );
 
   const active = useMemo(() => {
     if (pathname.startsWith('/admin-tools')) return 'Admin Tools';
     if (pathname.startsWith('/tools')) return 'Tools';
     if (pathname.startsWith('/categories')) return 'Categories';
+    if (pathname.startsWith('/blogs')) return 'Blogs';
     if (pathname.startsWith('/submissions')) return 'Submissions';
     if (pathname.startsWith('/messages')) return 'Messages';
     if (pathname.startsWith('/users')) return 'Users & Founders';
@@ -111,6 +129,10 @@ export default function AdminPage() {
         const cMap = {};
         for (const row of data.categoryOverrides || []) cMap[row.category_id] = row;
         setCategoryOverrides(cMap);
+
+        const bMap = {};
+        for (const row of data.blogPosts || []) bMap[row.blog_id] = row;
+        setBlogPosts(bMap);
 
         setAuthRequired(false);
       })
@@ -226,6 +248,93 @@ export default function AdminPage() {
     }
   };
 
+  const saveBlogPost = async (payload) => {
+    setSaving(true);
+    try {
+      const res = await apiFetch('/api/admin/blogs', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      setBlogPosts(prev => ({ ...prev, [payload.blogId]: res.post }));
+      clearCatalogOverridesCache();
+      setActionNotice(`Saved blog "${payload.title}" to Neon PostgreSQL.`);
+      navigate('/blogs');
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to save blog post.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleBlogPublished = async (blog) => {
+    const nextPublished = !(blog.published !== false);
+    const payload = {
+      blogId: blog.id || blog.slug,
+      slug: blog.slug,
+      title: blog.title,
+      excerpt: blog.excerpt,
+      category: blog.category,
+      author: blog.author,
+      published: nextPublished,
+      featured: Boolean(blog.featured),
+      metaTitle: blog.metaTitle || '',
+      metaDescription: blog.metaDescription || '',
+      extra: {
+        date: blog.date,
+        readTime: blog.readTime,
+        authorBio: blog.authorBio || '',
+        coverImage: blog.coverImage || '',
+        coverMeta: blog.coverMeta || null,
+        accent: blog.accent || 'indigo',
+        icon: blog.icon || 'sparkles',
+        logos: blog.logos || [],
+        intro: blog.intro || '',
+        content: blog.content || '',
+        points: blog.points || [],
+        calloutTitle: blog.calloutTitle || '',
+        calloutText: blog.calloutText || '',
+        faqs: blog.faqs || [],
+        metaKeywords: blog.metaKeywords || ''
+      }
+    };
+    try {
+      const res = await apiFetch('/api/admin/blogs', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      setBlogPosts(prev => ({ ...prev, [payload.blogId]: res.post }));
+      clearCatalogOverridesCache();
+      setActionNotice(`"${blog.title}" set to ${nextPublished ? 'LIVE' : 'DRAFT'}.`);
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to update blog status.');
+    }
+  };
+
+  const deleteBlogPost = async (blog) => {
+    const blogId = blog.id || blog.slug;
+    try {
+      const res = await apiFetch('/api/admin/blogs', {
+        method: 'PUT',
+        body: JSON.stringify({
+          blogId,
+          slug: blog.slug,
+          title: blog.title,
+          excerpt: blog.excerpt,
+          category: blog.category,
+          author: blog.author,
+          published: false,
+          featured: false,
+          extra: { deleted: true }
+        })
+      });
+      setBlogPosts(prev => ({ ...prev, [blogId]: res.post }));
+      clearCatalogOverridesCache();
+      setActionNotice(`Deleted "${blog.title}".`);
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to delete blog post.');
+    }
+  };
+
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
 
   if (loading) {
@@ -289,7 +398,19 @@ export default function AdminPage() {
         <header className="admin-topbar">
           <div>
             <span className="admin-kicker">Online AI Tools Directory · Admin Portal</span>
-            <h1>{isNewTool ? 'Add New Tool' : editingTool ? `Update Tool · ${editingTool.name}` : editingCategory ? `Update Category · ${editingCategory.name}` : active}</h1>
+            <h1>
+              {isNewTool
+                ? 'Add New Tool'
+                : isNewBlog
+                  ? 'Add New Blog'
+                  : editingTool
+                    ? `Update Tool · ${editingTool.name}`
+                    : editingCategory
+                      ? `Update Category · ${editingCategory.name}`
+                      : editingBlog
+                        ? `Update Blog · ${editingBlog.title}`
+                        : active}
+            </h1>
           </div>
           <div className="admin-topbar-actions">
             <a href={MAIN_SITE_URL} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Website</a>
@@ -347,6 +468,41 @@ export default function AdminPage() {
             flags={toolState[editingTool.id]}
             saving={saving}
             onSave={saveToolContent}
+          />
+        ) : isNewBlog ? (
+          <UpdateBlogView
+            key="new-blog"
+            isNew
+            blog={{
+              id: '',
+              slug: '',
+              title: '',
+              excerpt: '',
+              category: blogCategories.find(c => c !== 'All guides') || 'Buying guides',
+              date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+              readTime: '6 min read',
+              author: 'Online AI Tools Directory Editorial',
+              authorBio: 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.',
+              accent: 'indigo',
+              icon: 'sparkles',
+              logos: [],
+              coverImage: '',
+              intro: '',
+              content: '',
+              points: [''],
+              faqs: [{ q: '', a: '' }],
+              published: true,
+              featured: false
+            }}
+            saving={saving}
+            onSave={saveBlogPost}
+          />
+        ) : editingBlog ? (
+          <UpdateBlogView
+            key={editingBlog.id || editingBlog.slug}
+            blog={editingBlog}
+            saving={saving}
+            onSave={saveBlogPost}
           />
         ) : editingCategory ? (
           <UpdateCategoryView
@@ -433,6 +589,14 @@ export default function AdminPage() {
             {active === 'Categories' && (
               <CategoriesTableView
                 overrides={categoryOverrides}
+              />
+            )}
+
+            {active === 'Blogs' && (
+              <BlogsTableView
+                blogs={allBlogs}
+                onTogglePublished={toggleBlogPublished}
+                onDelete={deleteBlogPost}
               />
             )}
 
@@ -1784,6 +1948,501 @@ function RichMarkdownEditor({ value, onChange, placeholder }) {
         />
       )}
     </div>
+  );
+}
+
+function BlogsTableView({ blogs, onTogglePublished, onDelete }) {
+  const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const categoryOptions = blogCategories.filter(c => c !== 'All guides');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return blogs.filter(b => {
+      const isLive = b.published !== false;
+      if (statusFilter === 'LIVE' && !isLive) return false;
+      if (statusFilter === 'DRAFT' && isLive) return false;
+      if (categoryFilter !== 'All' && b.category !== categoryFilter) return false;
+      return `${b.title} ${b.category} ${b.author || ''}`.toLowerCase().includes(q);
+    });
+  }, [blogs, query, categoryFilter, statusFilter]);
+
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>Blogs</h2>
+          <p>Create, edit, publish, and manage A-to-Z blog posts, cover images, FAQs, and SEO metadata.</p>
+        </div>
+        <Link to="/blogs/new" className="btn btn-primary btn-sm">
+          <Plus size={14} /> Add New Blog
+        </Link>
+      </div>
+
+      <div className="admin-filter-bar">
+        <div className="admin-search">
+          <Search size={15} />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search Blogs..." />
+        </div>
+        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+          <option value="All">All Status</option>
+          <option value="LIVE">LIVE</option>
+          <option value="DRAFT">DRAFT</option>
+        </select>
+        <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+          <option value="All">All Categories</option>
+          {categoryOptions.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+        </select>
+      </div>
+
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Featured</th>
+              <th>Author</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  No blog posts found.
+                </td>
+              </tr>
+            ) : filtered.map(blog => {
+              const id = blog.id || blog.slug;
+              const isLive = blog.published !== false;
+              return (
+                <tr key={id}>
+                  <td>
+                    <Link to={`/blogs/${blog.slug}/edit`} className="admin-table-link">
+                      <strong>{blog.title}</strong>
+                    </Link>
+                  </td>
+                  <td>{blog.category}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`}
+                      onClick={() => onTogglePublished(blog)}
+                    >
+                      {isLive ? 'LIVE' : 'DRAFT'}
+                    </button>
+                  </td>
+                  <td>{blog.featured ? 'Featured' : '—'}</td>
+                  <td>{blog.author || 'Editorial'}</td>
+                  <td>{blog.date || '—'}</td>
+                  <td>
+                    <div className="admin-action-wrap">
+                      <button
+                        type="button"
+                        className="admin-dots-btn"
+                        onClick={() => setOpenMenuId(openMenuId === id ? null : id)}
+                        aria-label={`Actions for ${blog.title}`}
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+                      {openMenuId === id && (
+                        <div className="admin-action-menu">
+                          <Link to={`/blogs/${blog.slug}/edit`} onClick={() => setOpenMenuId(null)}>
+                            <Pencil size={13} /> Edit Blog &amp; SEO
+                          </Link>
+                          <button type="button" onClick={() => { setOpenMenuId(null); onTogglePublished(blog); }}>
+                            <CheckCircle2 size={13} /> {isLive ? 'Set Draft' : 'Set Live'}
+                          </button>
+                          <a href={`${MAIN_SITE_URL}/blog/${blog.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
+                            <ExternalLink size={13} /> View Live Blog
+                          </a>
+                          <button type="button" onClick={() => { setOpenMenuId(null); onDelete(blog); }} style={{ color: '#dc2626' }}>
+                            <Trash2 size={13} /> Delete Blog
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
+  const categoryOptions = blogCategories.filter(c => c !== 'All guides');
+  const [title, setTitle] = useState(blog.title || '');
+  const [slug, setSlug] = useState(blog.slug || '');
+  const [slugTouched, setSlugTouched] = useState(!isNew);
+  const [category, setCategory] = useState(blog.category || categoryOptions[0] || 'Buying guides');
+  const [excerpt, setExcerpt] = useState(blog.excerpt || '');
+  const [date, setDate] = useState(blog.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+  const [readTime, setReadTime] = useState(blog.readTime || '6 min read');
+  const [author, setAuthor] = useState(blog.author || 'Online AI Tools Directory Editorial');
+  const [authorBio, setAuthorBio] = useState(
+    blog.authorBio || 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.'
+  );
+  const [accent, setAccent] = useState(blog.accent || 'indigo');
+  const [logosText, setLogosText] = useState((blog.logos || []).join(', '));
+  const [coverImage, setCoverImage] = useState(blog.coverImage || '');
+  const [coverMeta, setCoverMeta] = useState(blog.coverMeta || {
+    fileName: `${blog.slug || 'blog-cover'}.webp`,
+    alt: blog.title ? `${blog.title} cover` : '',
+    sizeText: '—',
+    dimensions: '—',
+    date: new Date().toLocaleDateString('en-US')
+  });
+  const [showCoverModal, setShowCoverModal] = useState(false);
+  const [coverError, setCoverError] = useState('');
+
+  const [intro, setIntro] = useState(blog.intro || '');
+  const [content, setContent] = useState(blog.content || '');
+  const [points, setPoints] = useState(() => (
+    Array.isArray(blog.points) && blog.points.length > 0 ? blog.points : ['']
+  ));
+  const [calloutTitle, setCalloutTitle] = useState(blog.calloutTitle || 'Editorial reminder');
+  const [calloutText, setCalloutText] = useState(
+    blog.calloutText || 'Online AI Tools Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.'
+  );
+  const [faqs, setFaqs] = useState(() => (
+    Array.isArray(blog.faqs) && blog.faqs.length > 0 ? blog.faqs : [{ q: '', a: '' }]
+  ));
+
+  const [published, setPublished] = useState(blog.published !== false);
+  const [featured, setFeatured] = useState(Boolean(blog.featured));
+  const [metaTitle, setMetaTitle] = useState(blog.metaTitle || (blog.title ? `${blog.title} | Online AI Tools Directory` : ''));
+  const [metaDescription, setMetaDescription] = useState(blog.metaDescription || blog.excerpt || '');
+  const [metaKeywords, setMetaKeywords] = useState(blog.metaKeywords || `${blog.category || 'AI Tools'}, AI Guide`);
+
+  const handleCoverUpload = (file) => {
+    if (!file) return;
+    const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
+    if (!isWebp) {
+      setCoverError(`"${file.name}" rejected. Only .webp format is allowed.`);
+      return;
+    }
+    setCoverError('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxWidth = 1200;
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/webp', 0.88);
+        setCoverImage(dataUrl);
+        setCoverMeta(prev => ({
+          ...prev,
+          fileName: file.name,
+          sizeText: `${Math.max(1, Math.round(file.size / 1024))}KB`,
+          dimensions: `${canvas.width}×${canvas.height}`,
+          date: new Date().toLocaleDateString('en-US')
+        }));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
+    onSave({
+      blogId,
+      slug: cleanSlug,
+      title,
+      excerpt,
+      category,
+      author,
+      published,
+      featured,
+      metaTitle: metaTitle.trim() || `${title} | Online AI Tools Directory`,
+      metaDescription: metaDescription.trim() || excerpt,
+      extra: {
+        slug: cleanSlug,
+        date,
+        readTime,
+        authorBio,
+        accent,
+        icon: blog.icon || 'sparkles',
+        logos: logosText.split(',').map(s => s.trim()).filter(Boolean),
+        coverImage,
+        coverMeta,
+        intro,
+        content,
+        points: points.map(s => s.trim()).filter(Boolean),
+        calloutTitle,
+        calloutText,
+        faqs: faqs.map(f => ({ q: f.q.trim(), a: f.a.trim() })).filter(f => f.q && f.a),
+        metaKeywords
+      }
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="admin-editor-wrap">
+      <div className="admin-editor-head">
+        <Link to="/blogs" className="btn btn-secondary btn-sm">
+          <ArrowLeft size={14} /> Back to Blogs
+        </Link>
+        <div className="admin-editor-actions">
+          {!isNew && (
+            <a href={`${MAIN_SITE_URL}/blog/${slug || blog.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+              <ExternalLink size={14} /> View Live
+            </a>
+          )}
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : isNew ? 'Publish Blog' : 'Submit & Save'}
+          </button>
+          <Link to="/blogs" className="btn btn-secondary btn-sm">Cancel</Link>
+        </div>
+      </div>
+
+      <div className="admin-editor-grid">
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <h2>Blog Cover (.webp) &amp; Core Details</h2>
+                <p>Click the cover box to upload .webp media and set File Name &amp; Alternative Text.</p>
+              </div>
+            </div>
+
+            {coverError && <div className="admin-notice is-error" role="alert">{coverError}</div>}
+
+            <div className="admin-field">
+              <label>Cover Image (.webp)</label>
+              <button
+                type="button"
+                className="admin-gallery-preview is-wide admin-gallery-upload is-checkered"
+                onClick={() => setShowCoverModal(true)}
+              >
+                {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog cover'} /> : <span>Click to add .webp cover image (optional)</span>}
+              </button>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
+                <small className="admin-media-caption" style={{ marginTop: 0 }}>{coverMeta.fileName} · Alt: {coverMeta.alt || '—'}</small>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCoverModal(true)}>
+                  Edit / Replace .webp
+                </button>
+              </div>
+            </div>
+
+            <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
+              <div className="admin-field">
+                <label>Blog Title *</label>
+                <input
+                  value={title}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!slugTouched) {
+                      setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                    }
+                  }}
+                  placeholder="Best AI Tools for ..."
+                  required
+                />
+              </div>
+              <div className="admin-field">
+                <label>Slug *</label>
+                <input
+                  value={slug}
+                  onChange={e => {
+                    setSlugTouched(true);
+                    setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                  }}
+                  placeholder="best-ai-tools"
+                  required
+                />
+                <small className="admin-media-caption">URL: /blog/{slug || 'blog-slug'}</small>
+              </div>
+              <div className="admin-field">
+                <label>Category *</label>
+                <select value={category} onChange={e => setCategory(e.target.value)}>
+                  {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Visual Accent (fallback if no cover)</label>
+                <select value={accent} onChange={e => setAccent(e.target.value)}>
+                  <option value="indigo">Indigo</option>
+                  <option value="violet">Violet</option>
+                  <option value="cyan">Cyan</option>
+                  <option value="emerald">Emerald</option>
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Date / Last Updated</label>
+                <input value={date} onChange={e => setDate(e.target.value)} placeholder="8 Dec 2026" />
+              </div>
+              <div className="admin-field">
+                <label>Read Time</label>
+                <input value={readTime} onChange={e => setReadTime(e.target.value)} placeholder="6 min read" />
+              </div>
+              <div className="admin-field">
+                <label>Author Name</label>
+                <input value={author} onChange={e => setAuthor(e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Tool Domains for Visual (comma separated)</label>
+                <input value={logosText} onChange={e => setLogosText(e.target.value)} placeholder="chatgpt.com, claude.ai" />
+              </div>
+            </div>
+
+            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+              <label>Short Excerpt / Summary *</label>
+              <textarea rows={2} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on the /blog listing page..." required />
+            </div>
+
+            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+              <label>Author Bio</label>
+              <textarea rows={2} value={authorBio} onChange={e => setAuthorBio(e.target.value)} />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <h2>Article Content (Markdown)</h2>
+                <p>Headings (## / ###) automatically build the Table of Contents on the live blog page.</p>
+              </div>
+            </div>
+            <div className="admin-field" style={{ marginBottom: '0.9rem' }}>
+              <label>Introduction</label>
+              <textarea rows={3} value={intro} onChange={e => setIntro(e.target.value)} placeholder="Opening paragraph..." />
+            </div>
+            <RichMarkdownEditor
+              value={content}
+              onChange={setContent}
+              placeholder="Write full blog sections using ## Heading, bullet lists, **bold**, links, or quotes..."
+            />
+            <div style={{ marginTop: '1rem' }}>
+              <BulletListEditor
+                label="Key Checklist Points"
+                tone="pro"
+                items={points}
+                onChange={setPoints}
+                placeholder="Add a practical checklist point..."
+                addLabel="+ Add Point"
+              />
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Callout Note &amp; FAQs</h2></div></div>
+            <div className="admin-form-grid" style={{ marginBottom: '1rem' }}>
+              <div className="admin-field">
+                <label>Callout Title</label>
+                <input value={calloutTitle} onChange={e => setCalloutTitle(e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Callout Message</label>
+                <input value={calloutText} onChange={e => setCalloutText(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="admin-repeat-list">
+              {faqs.map((faq, idx) => (
+                <div className="admin-repeat-item" key={idx}>
+                  <div className="admin-repeat-head">
+                    <label>FAQ Question</label>
+                    <button
+                      type="button"
+                      className="admin-trash-btn"
+                      onClick={() => {
+                        const next = faqs.filter((_, i) => i !== idx);
+                        setFaqs(next.length > 0 ? next : [{ q: '', a: '' }]);
+                      }}
+                      aria-label="Remove FAQ"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  <div className="admin-field">
+                    <input
+                      value={faq.q}
+                      onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, q: e.target.value } : item))}
+                      placeholder="Enter question..."
+                    />
+                  </div>
+                  <div className="admin-field" style={{ marginTop: '0.65rem' }}>
+                    <label>Answer</label>
+                    <textarea
+                      rows={2}
+                      value={faq.a}
+                      onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, a: e.target.value } : item))}
+                      placeholder="Enter answer..."
+                    />
+                  </div>
+                </div>
+              ))}
+              <button type="button" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setFaqs([...faqs, { q: '', a: '' }])}>
+                Add FAQ
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Publish</h2></div></div>
+            <div className="admin-check-grid">
+              <label><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Is Live</label>
+              <label><input type="checkbox" checked={featured} onChange={e => setFeatured(e.target.checked)} /> Featured Guide</label>
+            </div>
+          </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>SEO Meta Information</h2></div></div>
+            <div className="admin-field">
+              <label>Meta Title</label>
+              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Description</label>
+              <textarea rows={4} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Meta Keywords</label>
+              <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} />
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {showCoverModal && (
+        <MediaDetailsModal
+          title="Blog Cover Details"
+          src={coverImage}
+          meta={coverMeta}
+          onClose={() => setShowCoverModal(false)}
+          onReplace={handleCoverUpload}
+          onDelete={() => {
+            setCoverImage('');
+            setShowCoverModal(false);
+          }}
+          onFinish={(updatedMeta, resizedSrc) => {
+            setCoverMeta(updatedMeta);
+            if (resizedSrc) setCoverImage(resizedSrc);
+            setShowCoverModal(false);
+          }}
+        />
+      )}
+    </form>
   );
 }
 

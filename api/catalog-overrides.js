@@ -12,14 +12,15 @@ export default async function handler(req, res) {
     const sql = getSql();
     await ensureSchema(sql);
 
-    const [toolOverrides, categoryOverrides, toolFlags] = await Promise.all([
+    const [toolOverrides, categoryOverrides, toolFlags, blogPosts] = await Promise.all([
       sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json FROM tool_overrides`,
       sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`,
-      sql`SELECT tool_id, published, verified, sponsored, featured FROM tool_flags`
+      sql`SELECT tool_id, published, verified, sponsored, featured FROM tool_flags`,
+      sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts`
     ]);
 
-    return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags });
+    return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags, blogPosts });
   } catch {
-    return sendJson(res, 200, { toolOverrides: [], categoryOverrides: [], toolFlags: [] });
+    return sendJson(res, 200, { toolOverrides: [], categoryOverrides: [], toolFlags: [], blogPosts: [] });
   }
 }

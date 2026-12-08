@@ -15,11 +15,13 @@ import {
   WandSparkles
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
-import { blogArticles, getBlogArticle } from '../data/blogData';
+import { useBlogData } from '../utils/catalogOverrides';
+import { renderMarkdown } from '../utils/renderMarkdown';
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
-  const article = getBlogArticle(slug);
+  const { articles: blogArticles } = useBlogData();
+  const article = blogArticles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
 
   if (!article) return <Navigate to="/blog" replace />;
@@ -37,20 +39,22 @@ export default function BlogArticlePage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const faqs = [
-    {
-      q: `How should I evaluate tools in ${article.category.toLowerCase()}?`,
-      a: 'Start with a concrete real-world task from your workflow, test at least two shortlisted tools with identical inputs, and compare output quality, editing time, and total monthly cost.'
-    },
-    {
-      q: 'Should I start with a free or paid plan?',
-      a: 'Use free tiers or trials first to validate output quality and export limits before committing to an annual or team subscription.'
-    },
-    {
-      q: 'What should teams check regarding data privacy?',
-      a: 'Confirm whether your prompts and uploaded files are excluded from model training by default, and check SOC 2, GDPR, or workspace access controls.'
-    }
-  ];
+  const faqs = Array.isArray(article.faqs) && article.faqs.length > 0
+    ? article.faqs
+    : [
+        {
+          q: `How should I evaluate tools in ${(article.category || 'this category').toLowerCase()}?`,
+          a: 'Start with a concrete real-world task from your workflow, test at least two shortlisted tools with identical inputs, and compare output quality, editing time, and total monthly cost.'
+        },
+        {
+          q: 'Should I start with a free or paid plan?',
+          a: 'Use free tiers or trials first to validate output quality and export limits before committing to an annual or team subscription.'
+        },
+        {
+          q: 'What should teams check regarding data privacy?',
+          a: 'Confirm whether your prompts and uploaded files are excluded from model training by default, and check SOC 2, GDPR, or workspace access controls.'
+        }
+      ];
 
   return (
     <article className="blog-detail-page blog-minimal-article-page">
@@ -102,34 +106,50 @@ export default function BlogArticlePage() {
             </div>
 
             <section id="overview" className="blog-minimal-section">
-              <h2>Start with the workflow, not the feature list</h2>
-              <p>{article.intro}</p>
-              <p>
-                Product pages are useful for understanding what a tool can do, but the final decision should reflect your own inputs, expected output quality, and the time required to review the result. Regional pricing and availability can also change, so confirm current terms directly with the provider.
-              </p>
+              {article.intro && <p>{article.intro}</p>}
+              {article.content ? (
+                <div className="tool-profile-markdown" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
+                  {renderMarkdown(article.content)}
+                </div>
+              ) : (
+                <>
+                  <h2>Start with the workflow, not the feature list</h2>
+                  <p>
+                    Product pages are useful for understanding what a tool can do, but the final decision should reflect your own inputs, expected output quality, and the time required to review the result. Regional pricing and availability can also change, so confirm current terms directly with the provider.
+                  </p>
+                </>
+              )}
             </section>
 
-            <section id="checklist" className="blog-minimal-section blog-checklist-panel">
-              <h2>What to check before you choose</h2>
-              <ul>
-                {article.points.map(point => (
-                  <li key={point}>
-                    <CheckCircle2 size={18} />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            {Array.isArray(article.points) && article.points.length > 0 && (
+              <section id="checklist" className="blog-minimal-section blog-checklist-panel">
+                <h2>What to check before you choose</h2>
+                <ul>
+                  {article.points.map(point => (
+                    <li key={point}>
+                      <CheckCircle2 size={18} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <section id="decision" className="blog-minimal-section">
-              <h2>Run one fair, repeatable comparison</h2>
-              <p>
-                Use the same brief, source material, and success criteria across every tool. Record output quality, required edits, processing time, and plan limits. A product that performs consistently on your real task is usually a safer choice than one with the longest feature list.
-              </p>
-              <div className="blog-callout">
-                <strong>Editorial reminder</strong>
-                <p>Online AI Tools Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.</p>
-              </div>
+              {!article.content && (
+                <>
+                  <h2>Run one fair, repeatable comparison</h2>
+                  <p>
+                    Use the same brief, source material, and success criteria across every tool. Record output quality, required edits, processing time, and plan limits. A product that performs consistently on your real task is usually a safer choice than one with the longest feature list.
+                  </p>
+                </>
+              )}
+              {(article.calloutText || !article.content) && (
+                <div className="blog-callout">
+                  <strong>{article.calloutTitle || 'Editorial reminder'}</strong>
+                  <p>{article.calloutText || 'Online AI Tools Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.'}</p>
+                </div>
+              )}
             </section>
 
             <section id="faqs" className="blog-minimal-section">
@@ -153,7 +173,7 @@ export default function BlogArticlePage() {
               </div>
               <div>
                 <strong>{article.author}</strong>
-                <p>Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.</p>
+                <p>{article.authorBio || 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.'}</p>
               </div>
             </section>
           </div>

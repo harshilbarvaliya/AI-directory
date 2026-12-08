@@ -10,7 +10,8 @@ import {
   UserRound
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
-import { blogArticles, blogCategories } from '../data/blogData';
+import { blogCategories } from '../data/blogData';
+import { useBlogData } from '../utils/catalogOverrides';
 
 function ArticleMeta({ article }) {
   return (
@@ -22,6 +23,7 @@ function ArticleMeta({ article }) {
 }
 
 export default function BlogPage() {
+  const { articles: blogArticles } = useBlogData();
   const [activeCategory, setActiveCategory] = useState('All guides');
   const [query, setQuery] = useState('');
   const featured = blogArticles.find(article => article.featured) || blogArticles[0];
@@ -33,7 +35,7 @@ export default function BlogPage() {
       const matchesQuery = !normalizedQuery || `${article.title} ${article.excerpt} ${article.category}`.toLowerCase().includes(normalizedQuery);
       return matchesCategory && matchesQuery;
     });
-  }, [activeCategory, query]);
+  }, [blogArticles, activeCategory, query]);
 
   return (
     <div className="blog-page">

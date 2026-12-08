@@ -25,6 +25,20 @@ const visualIcons = {
 };
 
 export default function BlogVisual({ article, large = false }) {
+  if (article?.coverImage) {
+    return (
+      <div className={`blog-visual is-cover${large ? ' is-large' : ''}`}>
+        <img
+          src={article.coverImage}
+          alt={article.coverMeta?.alt || article.title || 'Blog cover'}
+          loading="lazy"
+          decoding="async"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', borderRadius: 'inherit' }}
+        />
+      </div>
+    );
+  }
+
   const Icon = visualIcons[article.icon] || BarChart3;
 
   return (
