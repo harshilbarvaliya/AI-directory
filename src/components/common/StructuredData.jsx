@@ -62,10 +62,85 @@ export default function StructuredData() {
           const industry = industriesMeta.find(entry => entry.slug === pathname.split('/')[2]);
           if (industry) currentName = industry.name;
         }
-      } else if (pathname.startsWith('/blog/')) {
-        const { getBlogArticle } = await import('../../data/blogData');
-        const article = getBlogArticle(pathname.split('/')[2]);
-        if (article) currentName = article.title;
+      } else if (pathname === '/blog' || pathname.startsWith('/blog/')) {
+        const [{ loadCatalogOverrides, getMergedBlogArticles }] = await Promise.all([
+          import('../../utils/catalogOverrides')
+        ]);
+        const data = await loadCatalogOverrides();
+        const articles = getMergedBlogArticles(data.blogMap, data.authorMap).filter(
+          (a) => a.published !== false && !a.deleted
+        );
+
+        if (pathname === '/blog') {
+          graph.push(itemList('AI Tool Guides & Reviews', pathname, articles.slice(0, 12), 'BlogPosting', '/blog/'));
+          currentName = 'Blog';
+        } else {
+          const slug = pathname.split('/')[2];
+          const article = articles.find((a) => a.slug === slug);
+          if (article) {
+            currentName = article.title;
+            const parsedDate = article.date ? new Date(article.date) : null;
+            const isoDate = parsedDate && !Number.isNaN(parsedDate.getTime())
+              ? parsedDate.toISOString()
+              : undefined;
+            const rawImg = article.image || '';
+            const schemaImage = /^https?:\/\//i.test(rawImg)
+              ? rawImg
+              : rawImg.startsWith('/')
+                ? absolute(rawImg)
+                : absolute('/assets/brand-icon.jpg');
+            const rawAvatar = article.authorAvatar || '';
+            const schemaAvatar = /^https?:\/\//i.test(rawAvatar)
+              ? rawAvatar
+              : rawAvatar.startsWith('/')
+                ? absolute(rawAvatar)
+                : undefined;
+            const wordCount = article.content
+              ? String(article.content).trim().split(/\s+/).filter(Boolean).length
+              : 0;
+
+            graph.push({
+              '@type': 'BlogPosting',
+              headline: article.seoTitle || article.title,
+              description: article.seoDescription || article.intro || '',
+              image: schemaImage,
+              ...(isoDate ? { datePublished: isoDate, dateModified: isoDate } : {}),
+              author: {
+                '@type': 'Person',
+                name: article.author || 'Online AI Tools Directory Editorial',
+                ...(article.authorBio ? { description: article.authorBio } : {}),
+                ...(schemaAvatar ? { image: schemaAvatar } : {}),
+              },
+              publisher: {
+                '@type': 'Organization',
+                '@id': `${SITE_URL}/#organization`,
+                name: 'Online AI Tools Directory',
+                url: absolute('/'),
+                logo: { '@type': 'ImageObject', url: absolute('/assets/brand-icon.jpg') },
+              },
+              mainEntityOfPage: { '@type': 'WebPage', '@id': absolute(pathname) },
+              url: absolute(pathname),
+              ...(article.category ? { articleSection: article.category } : {}),
+              ...(article.seoKeywords ? { keywords: article.seoKeywords } : {}),
+              ...(wordCount > 0 ? { wordCount } : {}),
+              inLanguage: 'en',
+            });
+
+            const validFaqs = Array.isArray(article.faqs)
+              ? article.faqs.filter((f) => f?.q && f?.a)
+              : [];
+            if (validFaqs.length > 0) {
+              graph.push({
+                '@type': 'FAQPage',
+                mainEntity: validFaqs.map((f) => ({
+                  '@type': 'Question',
+                  name: f.q,
+                  acceptedAnswer: { '@type': 'Answer', text: f.a },
+                })),
+              });
+            }
+          }
+        }
       } else if (
         pathname === '/' ||
         pathname === '/categories' ||
