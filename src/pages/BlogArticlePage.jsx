@@ -107,7 +107,27 @@ export default function BlogArticlePage() {
 
             <section id="overview" className="blog-minimal-section">
               {article.intro && <p>{article.intro}</p>}
-              {article.content ? (
+              {Array.isArray(article.contentBlocks) && article.contentBlocks.length > 0 ? (
+                <div className="tool-profile-markdown" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
+                  {article.contentBlocks.map((block, bIdx) => (
+                    <div key={block.id || bIdx} style={{ marginBottom: '1.75rem' }}>
+                      {block.heading && <h2>{block.heading}</h2>}
+                      {block.markdown && renderMarkdown(block.markdown)}
+                      {block.image && (
+                        <figure style={{ margin: '1.15rem 0 0', borderRadius: '14px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+                          <img
+                            src={block.image}
+                            alt={block.imageAlt || block.heading || article.title}
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '100%', height: 'auto', display: 'block' }}
+                          />
+                        </figure>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : article.content ? (
                 <div className="tool-profile-markdown" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
                   {renderMarkdown(article.content)}
                 </div>

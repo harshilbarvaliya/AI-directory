@@ -2085,7 +2085,19 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
   const [showCoverModal, setShowCoverModal] = useState(false);
   const [coverError, setCoverError] = useState('');
 
-  const [content, setContent] = useState(blog.content || blog.intro || '');
+  const [contentBlocks, setContentBlocks] = useState(() => {
+    if (Array.isArray(blog.contentBlocks) && blog.contentBlocks.length > 0) {
+      return blog.contentBlocks.map((b, i) => ({
+        id: b.id || `sec-${i}`,
+        heading: b.heading || '',
+        markdown: b.markdown || '',
+        image: b.image || '',
+        imageAlt: b.imageAlt || '',
+        open: i === 0
+      }));
+    }
+    return [{ id: 'sec-0', heading: '', markdown: blog.content || blog.intro || '', image: '', imageAlt: '', open: true }];
+  });
   const [faqs, setFaqs] = useState(() => (
     Array.isArray(blog.faqs) && blog.faqs.length > 0 ? blog.faqs : [{ q: '', a: '' }]
   ));
@@ -2110,11 +2122,39 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
     });
   };
 
+  const handleBlockImageUpload = (idx, file) => {
+    compressWebpUpload(file, {
+      label: 'Section Image',
+      maxWidth: 960,
+      targetMaxChars: 85000,
+      onError: setCoverError,
+      onSuccess: (dataUrl, metaInfo) => {
+        setCoverError('');
+        setContentBlocks(prev => prev.map((b, i) => (
+          i === idx ? { ...b, image: dataUrl, imageAlt: b.imageAlt || metaInfo.fileName.replace(/\.webp$/i, '') } : b
+        )));
+      }
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
-    const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+    const cleanBlocks = contentBlocks
+      .map(({ id, heading, markdown, image, imageAlt }) => ({
+        id,
+        heading: heading.trim(),
+        markdown: markdown.trim(),
+        image,
+        imageAlt: imageAlt.trim()
+      }))
+      .filter(b => b.heading || b.markdown || b.image);
+    const combinedMarkdown = cleanBlocks
+      .map(b => [b.heading ? `## ${b.heading}` : '', b.markdown].filter(Boolean).join('\n\n'))
+      .filter(Boolean)
+      .join('\n\n');
+    const wordCount = combinedMarkdown.trim() ? combinedMarkdown.trim().split(/\s+/).length : 0;
     const autoReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
     onSave({
       blogId,
@@ -2137,7 +2177,8 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
         logos: blog.logos || [],
         coverImage,
         coverMeta,
-        content,
+        content: combinedMarkdown,
+        contentBlocks: cleanBlocks,
         faqs: faqs.map(f => ({ q: f.q.trim(), a: f.a.trim() })).filter(f => f.q && f.a),
         metaKeywords
       }
@@ -2168,85 +2209,194 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           <section className="admin-card">
             <div className="admin-card-head">
               <div>
-                <h2>Blog Image (.webp) &amp; Details</h2>
-                <p>Click the image box to upload .webp media and edit File Name &amp; Alternative Text.</p>
+                <h2>Blog Image (.webp) &amp; Core Details</h2>
+                <p>Strapi-style minimal header: cover media on the left, title, slug &amp; category on the right.</p>
               </div>
             </div>
 
             {coverError && <div className="admin-notice is-error" role="alert">{coverError}</div>}
 
-            <div className="admin-field">
-              <label>Blog Image (.webp)</label>
-              <button
-                type="button"
-                className="admin-gallery-preview is-wide admin-gallery-upload is-checkered"
-                onClick={() => setShowCoverModal(true)}
-              >
-                {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog image'} /> : <span>Click to add .webp blog image</span>}
-              </button>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
-                <small className="admin-media-caption" style={{ marginTop: 0 }}>{coverMeta.fileName} · Alt: {coverMeta.alt || '—'}</small>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCoverModal(true)}>
-                  Edit / Replace .webp
+            <div className="strapi-top-grid">
+              <div className="admin-field">
+                <label>Blog Image (.webp)</label>
+                <button
+                  type="button"
+                  className="admin-gallery-preview admin-gallery-upload is-checkered"
+                  onClick={() => setShowCoverModal(true)}
+                >
+                  {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog image'} /> : <span>Click to add .webp</span>}
                 </button>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
+                  <small className="admin-media-caption" style={{ marginTop: 0 }}>{coverMeta.fileName}</small>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCoverModal(true)}>
+                    Edit .webp
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
-              <div className="admin-field">
-                <label>Title *</label>
-                <input
-                  value={title}
-                  onChange={e => {
-                    const val = e.target.value;
-                    setTitle(val);
-                    if (!slugTouched) {
-                      setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
-                    }
-                  }}
-                  placeholder="Enter blog title..."
-                  required
-                />
+              <div className="strapi-top-fields">
+                <div className="admin-form-grid">
+                  <div className="admin-field">
+                    <label>Title *</label>
+                    <input
+                      value={title}
+                      onChange={e => {
+                        const val = e.target.value;
+                        setTitle(val);
+                        if (!slugTouched) {
+                          setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                        }
+                      }}
+                      placeholder="Enter blog title..."
+                      required
+                    />
+                  </div>
+                  <div className="admin-field">
+                    <label>Slug *</label>
+                    <input
+                      value={slug}
+                      onChange={e => {
+                        setSlugTouched(true);
+                        setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                      }}
+                      placeholder="blog-slug"
+                      required
+                    />
+                    <small className="admin-media-caption">URL: /blog/{slug || 'blog-slug'}</small>
+                  </div>
+                </div>
+                <div className="admin-form-grid" style={{ marginTop: '0.75rem' }}>
+                  <div className="admin-field">
+                    <label>Blog Category *</label>
+                    <select value={category} onChange={e => setCategory(e.target.value)}>
+                      {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </div>
+                  <div className="admin-field">
+                    <label>Short Description *</label>
+                    <input value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary..." required />
+                  </div>
+                </div>
               </div>
-              <div className="admin-field">
-                <label>Slug *</label>
-                <input
-                  value={slug}
-                  onChange={e => {
-                    setSlugTouched(true);
-                    setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
-                  }}
-                  placeholder="blog-slug"
-                  required
-                />
-                <small className="admin-media-caption">URL: /blog/{slug || 'blog-slug'}</small>
-              </div>
-              <div className="admin-field">
-                <label>Blog Category *</label>
-                <select value={category} onChange={e => setCategory(e.target.value)}>
-                  {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </div>
-            </div>
-
-            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>Short Description *</label>
-              <textarea rows={2} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on the blog listing page..." required />
             </div>
           </section>
 
           <section className="admin-card">
             <div className="admin-card-head">
               <div>
-                <h2>Blog Content</h2>
-                <p>Use the formatting toolbar or write Markdown directly.</p>
+                <h2>Blog Content ({contentBlocks.length})</h2>
+                <p>Modular Strapi-style sections — add headings, rich Markdown text, and optional .webp images.</p>
               </div>
             </div>
-            <RichMarkdownEditor
-              value={content}
-              onChange={setContent}
-              placeholder="Write full blog content in Rich Text or Markdown..."
-            />
+            <div className="strapi-zone-list">
+              {contentBlocks.map((block, idx) => (
+                <div className="strapi-zone-item" key={block.id || idx}>
+                  <div className="strapi-zone-head">
+                    <button
+                      type="button"
+                      className="strapi-zone-toggle"
+                      onClick={() => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, open: !b.open } : b))}
+                    >
+                      <span className="strapi-zone-badge">{idx + 1}</span>
+                      <strong>{block.heading || `Content Section ${idx + 1}`}</strong>
+                    </button>
+                    <div className="strapi-zone-actions">
+                      {idx > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setContentBlocks(prev => {
+                            const next = [...prev];
+                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+                            return next;
+                          })}
+                          title="Move up"
+                        >↑</button>
+                      )}
+                      {idx < contentBlocks.length - 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setContentBlocks(prev => {
+                            const next = [...prev];
+                            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
+                            return next;
+                          })}
+                          title="Move down"
+                        >↓</button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setContentBlocks(prev => (
+                          prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ id: 'sec-0', heading: '', markdown: '', image: '', imageAlt: '', open: true }]
+                        ))}
+                        aria-label="Remove section"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  {block.open && (
+                    <div className="strapi-zone-body">
+                      <div className="admin-field" style={{ marginBottom: '0.75rem' }}>
+                        <label>Section Heading (H2 — optional)</label>
+                        <input
+                          value={block.heading}
+                          onChange={e => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, heading: e.target.value } : b))}
+                          placeholder="e.g. How to choose the right AI tool"
+                        />
+                      </div>
+                      <RichMarkdownEditor
+                        value={block.markdown}
+                        onChange={val => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, markdown: val } : b))}
+                        placeholder="Write section paragraphs, bullet lists, **bold**, links, or quotes..."
+                      />
+                      <div className="strapi-zone-media">
+                        <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                          {block.image ? 'Replace Section .webp' : '+ Add Section .webp Image'}
+                          <input
+                            type="file"
+                            accept=".webp,image/webp"
+                            hidden
+                            onChange={e => {
+                              const file = e.target.files?.[0];
+                              if (file) handleBlockImageUpload(idx, file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                        {block.image && (
+                          <>
+                            <img src={block.image} alt={block.imageAlt || ''} className="strapi-zone-thumb" />
+                            <input
+                              value={block.imageAlt}
+                              onChange={e => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, imageAlt: e.target.value } : b))}
+                              placeholder="Image alt text"
+                              style={{ flex: 1, minWidth: '140px' }}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-secondary btn-sm"
+                              onClick={() => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, image: '', imageAlt: '' } : b))}
+                            >
+                              Remove
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                className="strapi-zone-add"
+                onClick={() => setContentBlocks(prev => [
+                  ...prev,
+                  { id: `sec-${Date.now()}`, heading: '', markdown: '', image: '', imageAlt: '', open: true }
+                ])}
+              >
+                <Plus size={15} /> Add a section to Blog Content
+              </button>
+            </div>
           </section>
 
           <section className="admin-card">
