@@ -1033,37 +1033,18 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
     });
   };
 
-  const handleImageUpload = (file, setter, metaSetter, label, maxWidth = 1200) => {
-    if (!file) return;
-    const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
-    if (!isWebp) {
-      setGalleryError(`${label}: "${file.name}" rejected. Only .webp format is allowed!`);
-      return;
-    }
-    setGalleryError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/webp', 0.88);
+  const handleImageUpload = (file, setter, metaSetter, label, maxWidth = 960, targetMaxChars = 95000) => {
+    compressWebpUpload(file, {
+      label,
+      maxWidth,
+      targetMaxChars,
+      onError: setGalleryError,
+      onSuccess: (dataUrl, metaInfo) => {
+        setGalleryError('');
         setter(dataUrl);
-        metaSetter(prev => ({
-          ...prev,
-          fileName: file.name,
-          sizeText: `${Math.max(1, Math.round(file.size / 1024))}KB`,
-          dimensions: `${canvas.width}×${canvas.height}`,
-          date: new Date().toLocaleDateString('en-US')
-        }));
-      };
-      img.src = String(reader.result || '');
-    };
-    reader.readAsDataURL(file);
+        metaSetter(prev => ({ ...prev, ...metaInfo }));
+      }
+    });
   };
 
   const previewScreenshot = screenshot || (websiteUrl ? `https://image.thum.io/get/width/1200/crop/800/noanimate/${websiteUrl}` : '');
@@ -1450,9 +1431,9 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
           onClose={() => setMediaModalTarget(null)}
           onReplace={(file) => {
             if (mediaModalTarget === 'logo') {
-              handleImageUpload(file, setLogo, setLogoMeta, 'Tool Logo', 512);
+              handleImageUpload(file, setLogo, setLogoMeta, 'Tool Logo', 256, 24000);
             } else {
-              handleImageUpload(file, setScreenshot, setScreenshotMeta, 'Website Image', 1200);
+              handleImageUpload(file, setScreenshot, setScreenshotMeta, 'Website Image', 960, 95000);
             }
           }}
           onDelete={() => {
@@ -1797,8 +1778,12 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
         const ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         try {
-          const nextSrc = canvas.toDataURL('image/webp', 0.88);
-          onFinish({ ...nextMeta, dimensions: `${canvas.width}×${canvas.height}` }, nextSrc);
+          const nextSrc = encodeCanvasWebp(canvas, 95000);
+          onFinish({
+            ...nextMeta,
+            sizeText: `${Math.max(1, Math.round((nextSrc.length * 0.75) / 1024))}KB`,
+            dimensions: `${canvas.width}×${canvas.height}`
+          }, nextSrc);
         } catch {
           onFinish(nextMeta, null);
         }
@@ -2124,37 +2109,17 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
   const [metaKeywords, setMetaKeywords] = useState(blog.metaKeywords || `${blog.category || 'AI Tools'}, AI Guide`);
 
   const handleCoverUpload = (file) => {
-    if (!file) return;
-    const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
-    if (!isWebp) {
-      setCoverError(`"${file.name}" rejected. Only .webp format is allowed.`);
-      return;
-    }
-    setCoverError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxWidth = 1200;
-        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/webp', 0.88);
+    compressWebpUpload(file, {
+      label: 'Blog Cover',
+      maxWidth: 960,
+      targetMaxChars: 95000,
+      onError: setCoverError,
+      onSuccess: (dataUrl, metaInfo) => {
+        setCoverError('');
         setCoverImage(dataUrl);
-        setCoverMeta(prev => ({
-          ...prev,
-          fileName: file.name,
-          sizeText: `${Math.max(1, Math.round(file.size / 1024))}KB`,
-          dimensions: `${canvas.width}×${canvas.height}`,
-          date: new Date().toLocaleDateString('en-US')
-        }));
-      };
-      img.src = String(reader.result || '');
-    };
-    reader.readAsDataURL(file);
+        setCoverMeta(prev => ({ ...prev, ...metaInfo }));
+      }
+    });
   };
 
   const handleSubmit = (e) => {
@@ -2481,6 +2446,44 @@ function BulletListEditor({ label, tone, items, onChange, placeholder, addLabel 
 
 function Stat({ icon: Icon, label, value, detail, tone }) { return <div className="admin-stat"><div className={`admin-stat-icon ${tone}`}><Icon size={19} /></div><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></div>; }
 function Status({ value }) { return <span className={`status-pill ${String(value || '').toLowerCase().replaceAll(' ', '-')}`}>{value}</span>; }
+function encodeCanvasWebp(canvas, targetMaxChars = 95000) {
+  let dataUrl = canvas.toDataURL('image/webp', 0.76);
+  if (dataUrl.length > targetMaxChars) dataUrl = canvas.toDataURL('image/webp', 0.65);
+  if (dataUrl.length > targetMaxChars) dataUrl = canvas.toDataURL('image/webp', 0.54);
+  return dataUrl;
+}
+
+function compressWebpUpload(file, { label, maxWidth, targetMaxChars, onSuccess, onError }) {
+  if (!file) return;
+  const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
+  if (!isWebp) {
+    onError?.(`${label}: "${file.name}" rejected. Only .webp format is allowed.`);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = encodeCanvasWebp(canvas, targetMaxChars);
+      const savedKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+      onSuccess(dataUrl, {
+        fileName: file.name,
+        sizeText: `${savedKb}KB`,
+        dimensions: `${canvas.width}×${canvas.height}`,
+        date: new Date().toLocaleDateString('en-US')
+      });
+    };
+    img.src = String(reader.result || '');
+  };
+  reader.readAsDataURL(file);
+}
+
 function formatAdminDate(value) {
   if (!value) return '—';
   const d = new Date(value);
