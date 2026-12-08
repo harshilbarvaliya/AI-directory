@@ -1,9 +1,12 @@
 import { ensureSchema, getSql } from '../_lib/db.js';
 import { getSessionUser } from '../_lib/auth.js';
 import { readBody, sendJson } from '../_lib/http.js';
-import { handleBlogsRequest } from '../_lib/blogs.js';
+import { handleAuthorsRequest, handleBlogsRequest } from '../_lib/blogs.js';
 
 export default async function handler(req, res) {
+  if (req.url?.includes('resource=authors') || req.url?.includes('/api/admin/authors')) {
+    return handleAuthorsRequest(req, res);
+  }
   if (req.url?.includes('resource=blogs') || req.url?.includes('/api/admin/blogs')) {
     return handleBlogsRequest(req, res);
   }

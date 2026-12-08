@@ -189,7 +189,15 @@ export default function BlogArticlePage() {
 
             <section id="author" className="blog-author-card">
               <div className="blog-author-avatar">
-                <UserRound size={20} />
+                {article.authorAvatar ? (
+                  <img
+                    src={article.authorAvatar}
+                    alt={article.author}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+                  />
+                ) : (
+                  <UserRound size={20} />
+                )}
               </div>
               <div>
                 <strong>{article.author}</strong>

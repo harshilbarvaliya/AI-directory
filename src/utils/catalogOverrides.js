@@ -27,11 +27,15 @@ export async function loadCatalogOverrides() {
         for (const item of payload.blogPosts || []) {
           blogMap[item.blog_id] = item;
         }
-        cachedData = { toolMap, categoryMap, flagMap, blogMap };
+        const authorMap = {};
+        for (const item of payload.authors || []) {
+          authorMap[item.author_id] = item;
+        }
+        cachedData = { toolMap, categoryMap, flagMap, blogMap, authorMap };
         return cachedData;
       })
       .catch(() => {
-        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {} };
+        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {} };
         return cachedData;
       });
   }
@@ -155,8 +159,9 @@ export function useCatalogData() {
   return { tools, categories, overrides };
 }
 
-function mapBlogRecord(record, fallback = {}) {
+function mapBlogRecord(record, fallback = {}, authorMap = {}) {
   const ex = record?.extra_json && typeof record.extra_json === 'object' ? record.extra_json : {};
+  const linkedAuthor = ex.authorId ? authorMap?.[ex.authorId] : null;
   return {
     ...fallback,
     ...ex,
@@ -165,7 +170,9 @@ function mapBlogRecord(record, fallback = {}) {
     title: record?.title || fallback.title || '',
     excerpt: record?.excerpt || fallback.excerpt || '',
     category: record?.category || fallback.category || 'Buying guides',
-    author: record?.author || fallback.author || 'Online AI Tools Directory Editorial',
+    author: linkedAuthor?.name || record?.author || fallback.author || 'Online AI Tools Directory Editorial',
+    authorBio: linkedAuthor?.bio || ex.authorBio || fallback.authorBio || '',
+    authorAvatar: linkedAuthor?.avatar || ex.authorAvatar || '',
     published: record ? Boolean(record.published) : (fallback.published ?? true),
     featured: record ? Boolean(record.featured) : Boolean(fallback.featured),
     metaTitle: record?.meta_title || fallback.metaTitle || '',
@@ -176,21 +183,21 @@ function mapBlogRecord(record, fallback = {}) {
   };
 }
 
-export function getMergedBlogArticles(blogMap) {
+export function getMergedBlogArticles(blogMap, authorMap = {}) {
   const baseIds = new Set(baseBlogArticles.map((b) => b.slug));
   const mergedBase = baseBlogArticles.map((b) => {
     const rec = blogMap?.[b.slug];
-    return rec ? mapBlogRecord(rec, { ...b, id: b.slug }) : { ...b, id: b.slug, published: true };
+    return rec ? mapBlogRecord(rec, { ...b, id: b.slug }, authorMap) : { ...b, id: b.slug, published: true };
   });
   const customPosts = Object.values(blogMap || {})
     .filter((rec) => rec && rec.blog_id && !baseIds.has(rec.blog_id))
-    .map((rec) => mapBlogRecord(rec, { accent: 'indigo', icon: 'sparkles', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), readTime: '5 min read' }));
+    .map((rec) => mapBlogRecord(rec, { accent: 'indigo', icon: 'sparkles', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), readTime: '5 min read' }, authorMap));
 
   return [...customPosts, ...mergedBase];
 }
 
 export function useBlogData() {
-  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {} });
+  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {} });
 
   useEffect(() => {
     let cancelled = false;
@@ -201,9 +208,9 @@ export function useBlogData() {
   }, []);
 
   const articles = useMemo(
-    () => getMergedBlogArticles(overrides.blogMap).filter((a) => a.published !== false && !a.deleted),
-    [overrides.blogMap]
+    () => getMergedBlogArticles(overrides.blogMap, overrides.authorMap).filter((a) => a.published !== false && !a.deleted),
+    [overrides.blogMap, overrides.authorMap]
   );
 
-  return { articles, blogMap: overrides.blogMap };
+  return { articles, blogMap: overrides.blogMap, authorMap: overrides.authorMap };
 }

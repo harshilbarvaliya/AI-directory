@@ -5,7 +5,7 @@ import {
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
   Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
-  Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2
+  Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { blogCategories } from '../data/blogData';
@@ -21,6 +21,7 @@ const navItems = [
   { label: 'Admin Tools', to: '/admin-tools', icon: Plus },
   { label: 'Categories', to: '/categories', icon: FolderTree },
   { label: 'Blogs', to: '/blogs', icon: FileText },
+  { label: 'AddAuthor', to: '/authors', icon: UserRound },
   { label: 'Submissions', to: '/submissions', icon: Inbox },
   { label: 'Messages', to: '/messages', icon: Mail },
   { label: 'Users & Founders', to: '/users', icon: Users },
@@ -38,15 +39,18 @@ export default function AdminPage() {
   const [toolOverrides, setToolOverrides] = useState({});
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [blogPosts, setBlogPosts] = useState({});
+  const [authorsMap, setAuthorsMap] = useState({});
   const [actionNotice, setActionNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const [isDark, setIsDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
 
   const isNewTool = /^\/(tools|admin-tools)\/new\/?$/.test(pathname);
   const isNewBlog = /^\/blogs\/new\/?$/.test(pathname);
+  const isNewAuthor = /^\/authors\/new\/?$/.test(pathname);
   const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
   const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
   const blogEditMatch = pathname.match(/^\/blogs\/([^/]+)\/edit\/?$/);
+  const authorEditMatch = pathname.match(/^\/authors\/([^/]+)\/edit\/?$/);
 
   const [toolState, setToolState] = useState(() =>
     Object.fromEntries(tools.map(t => [t.id, { published: true, verified: t.verified, sponsored: t.sponsored, featured: t.featured }]))
@@ -56,9 +60,13 @@ export default function AdminPage() {
     () => getMergedToolsList(toolOverrides, toolState),
     [toolOverrides, toolState]
   );
+  const allAuthors = useMemo(
+    () => Object.values(authorsMap || {}),
+    [authorsMap]
+  );
   const allBlogs = useMemo(
-    () => getMergedBlogArticles(blogPosts).filter(b => !b.deleted),
-    [blogPosts]
+    () => getMergedBlogArticles(blogPosts, authorsMap).filter(b => !b.deleted),
+    [blogPosts, authorsMap]
   );
 
   const editingTool = useMemo(
@@ -85,12 +93,17 @@ export default function AdminPage() {
     ),
     [blogEditMatch?.[1], allBlogs]
   );
+  const editingAuthor = useMemo(
+    () => (authorEditMatch ? authorsMap[authorEditMatch[1]] || null : null),
+    [authorEditMatch?.[1], authorsMap]
+  );
 
   const active = useMemo(() => {
     if (pathname.startsWith('/admin-tools')) return 'Admin Tools';
     if (pathname.startsWith('/tools')) return 'Tools';
     if (pathname.startsWith('/categories')) return 'Categories';
     if (pathname.startsWith('/blogs')) return 'Blogs';
+    if (pathname.startsWith('/authors')) return 'AddAuthor';
     if (pathname.startsWith('/submissions')) return 'Submissions';
     if (pathname.startsWith('/messages')) return 'Messages';
     if (pathname.startsWith('/users')) return 'Users & Founders';
@@ -133,6 +146,10 @@ export default function AdminPage() {
         const bMap = {};
         for (const row of data.blogPosts || []) bMap[row.blog_id] = row;
         setBlogPosts(bMap);
+
+        const aMap = {};
+        for (const row of data.authors || []) aMap[row.author_id] = row;
+        setAuthorsMap(aMap);
 
         setAuthRequired(false);
       })
@@ -335,6 +352,43 @@ export default function AdminPage() {
     }
   };
 
+  const saveAuthor = async (payload) => {
+    setSaving(true);
+    try {
+      const res = await apiFetch('/api/admin/authors', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      setAuthorsMap(prev => ({ ...prev, [payload.authorId]: res.author }));
+      clearCatalogOverridesCache();
+      setActionNotice(`Saved author "${payload.name}".`);
+      navigate('/authors');
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to save author.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const deleteAuthor = async (author) => {
+    const authorId = author.author_id;
+    try {
+      await apiFetch('/api/admin/authors', {
+        method: 'DELETE',
+        body: JSON.stringify({ authorId })
+      });
+      setAuthorsMap(prev => {
+        const next = { ...prev };
+        delete next[authorId];
+        return next;
+      });
+      clearCatalogOverridesCache();
+      setActionNotice(`Deleted author "${author.name}".`);
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to delete author.');
+    }
+  };
+
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
 
   if (loading) {
@@ -403,13 +457,17 @@ export default function AdminPage() {
                 ? 'Add New Tool'
                 : isNewBlog
                   ? 'Add New Blog'
-                  : editingTool
-                    ? `Update Tool · ${editingTool.name}`
-                    : editingCategory
-                      ? `Update Category · ${editingCategory.name}`
-                      : editingBlog
-                        ? `Update Blog · ${editingBlog.title}`
-                        : active}
+                  : isNewAuthor
+                    ? 'AddAuthor'
+                    : editingTool
+                      ? `Update Tool · ${editingTool.name}`
+                      : editingCategory
+                        ? `Update Category · ${editingCategory.name}`
+                        : editingBlog
+                          ? `Update Blog · ${editingBlog.title}`
+                          : editingAuthor
+                            ? `Update Author · ${editingAuthor.name}`
+                            : active}
             </h1>
           </div>
           <div className="admin-topbar-actions">
@@ -494,6 +552,7 @@ export default function AdminPage() {
               published: true,
               featured: false
             }}
+            authors={allAuthors}
             saving={saving}
             onSave={saveBlogPost}
           />
@@ -501,8 +560,24 @@ export default function AdminPage() {
           <UpdateBlogView
             key={editingBlog.id || editingBlog.slug}
             blog={editingBlog}
+            authors={allAuthors}
             saving={saving}
             onSave={saveBlogPost}
+          />
+        ) : isNewAuthor ? (
+          <UpdateAuthorView
+            key="new-author"
+            isNew
+            author={{ author_id: '', name: '', bio: '', avatar: '' }}
+            saving={saving}
+            onSave={saveAuthor}
+          />
+        ) : editingAuthor ? (
+          <UpdateAuthorView
+            key={editingAuthor.author_id}
+            author={editingAuthor}
+            saving={saving}
+            onSave={saveAuthor}
           />
         ) : editingCategory ? (
           <UpdateCategoryView
@@ -597,6 +672,13 @@ export default function AdminPage() {
                 blogs={allBlogs}
                 onTogglePublished={toggleBlogPublished}
                 onDelete={deleteBlogPost}
+              />
+            )}
+
+            {active === 'AddAuthor' && (
+              <AuthorsTableView
+                authors={allAuthors}
+                onDelete={deleteAuthor}
               />
             )}
 
@@ -2113,17 +2195,19 @@ function BlogsTableView({ blogs, onTogglePublished, onDelete }) {
   );
 }
 
-function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
+function UpdateBlogView({ blog, authors = [], saving, onSave, isNew = false }) {
   const categoryOptions = blogCategories.filter(c => c !== 'All guides');
   const [title, setTitle] = useState(blog.title || '');
   const [slug, setSlug] = useState(blog.slug || '');
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [category, setCategory] = useState(blog.category || categoryOptions[0] || 'Buying guides');
   const [excerpt, setExcerpt] = useState(blog.excerpt || '');
+  const [authorId, setAuthorId] = useState(blog.authorId || '');
   const [author, setAuthor] = useState(blog.author || 'Online AI Tools Directory Editorial');
   const [authorBio, setAuthorBio] = useState(
     blog.authorBio || 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.'
   );
+  const [authorAvatar, setAuthorAvatar] = useState(blog.authorAvatar || '');
   const [coverImage, setCoverImage] = useState(blog.coverImage || '');
   const [coverMeta, setCoverMeta] = useState(blog.coverMeta || {
     fileName: `${blog.slug || 'blog-cover'}.webp`,
@@ -2189,7 +2273,9 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
         slug: cleanSlug,
         date: blog.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
         readTime: blog.readTime || autoReadTime,
+        authorId,
         authorBio,
+        authorAvatar,
         accent: blog.accent || 'indigo',
         icon: blog.icon || 'sparkles',
         logos: blog.logos || [],
@@ -2358,15 +2444,48 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           </section>
 
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Author Details</h2></div></div>
+            <div className="admin-card-head">
+              <div>
+                <h2>Author</h2>
+                <p>Select an author from AddAuthor or manage authors in the sidebar.</p>
+              </div>
+              <Link to="/authors/new" className="btn btn-secondary btn-sm">
+                <Plus size={14} /> AddAuthor
+              </Link>
+            </div>
             <div className="admin-field">
-              <label>Author Name</label>
-              <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+              <label>add_author (Relation)</label>
+              <select
+                value={authorId}
+                onChange={e => {
+                  const id = e.target.value;
+                  setAuthorId(id);
+                  const found = authors.find(a => a.author_id === id);
+                  if (found) {
+                    setAuthor(found.name);
+                    setAuthorBio(found.bio || '');
+                    setAuthorAvatar(found.avatar || '');
+                  }
+                }}
+              >
+                <option value="">Custom / Default ({author})</option>
+                {authors.map(a => (
+                  <option key={a.author_id} value={a.author_id}>{a.name}</option>
+                ))}
+              </select>
             </div>
-            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
-              <label>Author Bio</label>
-              <textarea rows={2} value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
-            </div>
+            {!authorId && (
+              <div className="admin-form-grid" style={{ marginTop: '0.75rem' }}>
+                <div className="admin-field">
+                  <label>Author Name</label>
+                  <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+                </div>
+                <div className="admin-field">
+                  <label>Author Bio</label>
+                  <input value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
+                </div>
+              </div>
+            )}
           </section>
         </div>
 
@@ -2415,6 +2534,154 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           }}
         />
       )}
+    </form>
+  );
+}
+
+function AuthorsTableView({ authors, onDelete }) {
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>AddAuthor</h2>
+          <p>Manage blog authors and select them directly via relation when creating a blog.</p>
+        </div>
+        <Link to="/authors/new" className="btn btn-primary btn-sm">
+          <Plus size={14} /> Add Author
+        </Link>
+      </div>
+
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Avatar</th>
+              <th>Author Name</th>
+              <th>Bio</th>
+              <th>Updated</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {authors.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  No authors added yet. Click &quot;+ Add Author&quot; to create one.
+                </td>
+              </tr>
+            ) : authors.map(a => (
+              <tr key={a.author_id}>
+                <td>
+                  {a.avatar ? (
+                    <img src={a.avatar} alt={a.name} className="admin-table-logo" />
+                  ) : (
+                    <span className="admin-table-logo" style={{ display: 'inline-grid', placeItems: 'center', background: '#eef2ff', color: '#4f46e5', fontWeight: 700 }}>
+                      {(a.name || 'A').charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </td>
+                <td>
+                  <Link to={`/authors/${a.author_id}/edit`} className="admin-table-link">
+                    <strong>{a.name}</strong>
+                  </Link>
+                </td>
+                <td style={{ maxWidth: '340px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.bio || '—'}</td>
+                <td>{formatAdminDate(a.updated_at)}</td>
+                <td>
+                  <div style={{ display: 'flex', gap: '0.45rem' }}>
+                    <Link to={`/authors/${a.author_id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => onDelete(a)} style={{ color: '#dc2626' }}>
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function UpdateAuthorView({ author, saving, onSave, isNew = false }) {
+  const [name, setName] = useState(author.name || '');
+  const [bio, setBio] = useState(author.bio || '');
+  const [avatar, setAvatar] = useState(author.avatar || '');
+  const [avatarError, setAvatarError] = useState('');
+
+  const handleAvatarUpload = (file) => {
+    compressWebpUpload(file, {
+      label: 'Author Avatar',
+      maxWidth: 256,
+      targetMaxChars: 24000,
+      onError: setAvatarError,
+      onSuccess: (dataUrl) => {
+        setAvatarError('');
+        setAvatar(dataUrl);
+      }
+    });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const authorId = author.author_id || name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '') || `author-${Date.now()}`;
+    onSave({ authorId, name, bio, avatar });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="admin-editor-wrap">
+      <div className="admin-editor-head">
+        <Link to="/authors" className="btn btn-secondary btn-sm">
+          <ArrowLeft size={14} /> Back to AddAuthor
+        </Link>
+        <div className="admin-editor-actions">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : isNew ? 'Save Author' : 'Update Author'}
+          </button>
+          <Link to="/authors" className="btn btn-secondary btn-sm">Cancel</Link>
+        </div>
+      </div>
+
+      <section className="admin-card" style={{ maxWidth: '680px' }}>
+        <div className="admin-card-head"><div><h2>Author Details</h2></div></div>
+        {avatarError && <div className="admin-notice is-error" role="alert">{avatarError}</div>}
+
+        <div className="admin-field">
+          <label>Author Name *</label>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Harshil Barvaliya" required />
+        </div>
+
+        <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+          <label>Author Bio</label>
+          <textarea rows={3} value={bio} onChange={e => setBio(e.target.value)} placeholder="Short bio shown on blog articles..." />
+        </div>
+
+        <div className="admin-field" style={{ marginTop: '0.85rem' }}>
+          <label>Author Avatar (.webp — optional)</label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+            {avatar && <img src={avatar} alt={name} className="admin-table-logo" style={{ width: '48px', height: '48px', borderRadius: '50%' }} />}
+            <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+              {avatar ? 'Replace .webp Avatar' : 'Upload .webp Avatar'}
+              <input
+                type="file"
+                accept=".webp,image/webp"
+                hidden
+                onChange={e => {
+                  const file = e.target.files?.[0];
+                  if (file) handleAvatarUpload(file);
+                  e.target.value = '';
+                }}
+              />
+            </label>
+            {avatar && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAvatar('')}>
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
     </form>
   );
 }

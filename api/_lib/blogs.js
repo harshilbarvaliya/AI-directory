@@ -80,3 +80,49 @@ export async function handleBlogsRequest(req, res) {
     return sendJson(res, 500, { error: error.message || 'Failed to save blog post.' });
   }
 }
+
+export async function handleAuthorsRequest(req, res) {
+  if (!['PUT', 'DELETE'].includes(req.method)) {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const user = await getSessionUser(req);
+    if (!user || user.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Admin access required.' });
+    }
+
+    const body = await readBody(req);
+    const authorId = String(body.authorId || '').trim();
+    if (!authorId) {
+      return sendJson(res, 400, { error: 'authorId is required.' });
+    }
+
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    if (req.method === 'DELETE') {
+      await sql`DELETE FROM authors WHERE author_id = ${authorId}`;
+      return sendJson(res, 200, { deleted: true, authorId });
+    }
+
+    const name = String(body.name || '').trim();
+    const bio = String(body.bio || '').trim();
+    const avatar = String(body.avatar || '').trim();
+
+    const rows = await sql`
+      INSERT INTO authors (author_id, name, bio, avatar, updated_at)
+      VALUES (${authorId}, ${name}, ${bio}, ${avatar}, NOW())
+      ON CONFLICT (author_id) DO UPDATE SET
+        name = EXCLUDED.name,
+        bio = EXCLUDED.bio,
+        avatar = EXCLUDED.avatar,
+        updated_at = NOW()
+      RETURNING author_id, name, bio, avatar, updated_at
+    `;
+
+    return sendJson(res, 200, { author: rows[0] });
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || 'Failed to save author.' });
+  }
+}
