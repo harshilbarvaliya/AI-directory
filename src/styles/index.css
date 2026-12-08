@@ -9260,7 +9260,7 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .directory-faq-list details[open] summary::after {
-  content: 'âˆ’';
+  content: '\2212';
   color: var(--home-accent);
   border-color: color-mix(in srgb, var(--home-accent) 45%, var(--home-border));
   background: var(--home-accent-soft);
