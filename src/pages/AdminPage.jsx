@@ -2045,7 +2045,9 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
               <option value="">Add a title</option>
               <option value="##">Heading 2 (H2)</option>
               <option value="###">Heading 3 (H3)</option>
-              <option value="#">Heading 1 (H1)</option>
+              <option value="####">Heading 4 (H4)</option>
+              <option value="#####">Heading 5 (H5)</option>
+              <option value="######">Heading 6 (H6)</option>
               <option value="p">Paragraph</option>
             </select>
             <button type="button" onClick={() => applyFormat('**', '**', 'bold text')} title="Bold"><Bold size={15} /></button>

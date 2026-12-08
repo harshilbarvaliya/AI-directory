@@ -20150,6 +20150,7 @@ main .page-hero-title {
     grid-template-columns: 1fr;
     grid-template-rows: 1fr 1fr;
   }
+
   .admin-rte-split .admin-rte-input {
     border-right: none;
     border-bottom: 1px solid #e2e8f0;
@@ -20360,8 +20361,10 @@ main .page-hero-title {
 }
 
 .admin-rte-heading-select {
+  width: auto !important;
+  flex: none;
   height: 28px;
-  padding: 0 0.5rem;
+  padding: 0 0.55rem;
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background: #ffffff;

@@ -60,8 +60,11 @@ export function renderMarkdown(source) {
     if (trimmed === '---' || trimmed === '***') {
       blocks.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '1.5rem 0' }} />);
       i += 1;
-    } else if (trimmed.startsWith('### ')) {
-      blocks.push(<h4 key={key++}>{parseInline(trimmed.slice(4))}</h4>);
+    } else if (/^#{2,6}\s+/.test(trimmed)) {
+      const hMatch = trimmed.match(/^(#{2,6})\s+(.*)$/);
+      const level = hMatch[1].length;
+      const Tag = `h${level}`;
+      blocks.push(<Tag key={key++}>{parseInline(hMatch[2])}</Tag>);
       i += 1;
     } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
       const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
@@ -139,7 +142,7 @@ export function renderMarkdown(source) {
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(#{1,3}\s+|>\s+|[-*]\s+|\d+\.\s+)/.test(lines[i].trim())
+        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+)/.test(lines[i].trim())
       ) {
         paraLines.push(lines[i].trim());
         i += 1;
