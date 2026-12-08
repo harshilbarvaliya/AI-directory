@@ -20107,6 +20107,61 @@ main .page-hero-title {
   color: #f8fafc;
 }
 
+.admin-rte.is-expanded {
+  position: fixed;
+  inset: 1.5rem;
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+
+.admin-rte.is-expanded .admin-rte-input,
+.admin-rte.is-expanded .admin-rte-preview {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.admin-rte-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.45rem 0.75rem;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.admin-rte-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-rte-expand:hover {
+  color: #4f46e5;
+}
+
+[data-theme="dark"] .admin-rte.is-expanded {
+  background: #0f172a;
+}
+
+[data-theme="dark"] .admin-rte-foot {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .admin-rte-expand {
+  color: #cbd5e1;
+}
+
 /* Strapi-style minimal blog editor layout */
 .strapi-top-grid {
   display: grid;

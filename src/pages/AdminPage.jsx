@@ -5,7 +5,7 @@ import {
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
   ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
   Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
-  Download, Copy, Crop, X, Plus, FileText
+  Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { blogCategories } from '../data/blogData';
@@ -1877,9 +1877,26 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
   );
 }
 
-function RichMarkdownEditor({ value, onChange, placeholder }) {
+function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   const [mode, setMode] = useState('rich');
+  const [expanded, setExpanded] = useState(false);
+  const [imgError, setImgError] = useState('');
   const textareaRef = useRef(null);
+  const imageInputRef = useRef(null);
+
+  const insertAtCursor = (snippet) => {
+    const el = textareaRef.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const next = value.slice(0, start) + snippet + value.slice(end);
+    onChange(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
 
   const applyFormat = (before, after = '', fallbackText = 'text') => {
     const el = textareaRef.current;
@@ -1895,8 +1912,21 @@ function RichMarkdownEditor({ value, onChange, placeholder }) {
     });
   };
 
+  const handleInsertImage = (file) => {
+    compressWebpUpload(file, {
+      label: 'Inline Image',
+      maxWidth: 960,
+      targetMaxChars: 85000,
+      onError: setImgError,
+      onSuccess: (dataUrl, metaInfo) => {
+        setImgError('');
+        insertAtCursor(`\n\n![${metaInfo.fileName}](${dataUrl})\n\n`);
+      }
+    });
+  };
+
   return (
-    <div className="admin-rte">
+    <div className={`admin-rte${expanded ? ' is-expanded' : ''}`}>
       <div className="admin-rte-bar">
         {mode !== 'preview' && (
           <div className="admin-rte-tools">
@@ -1909,14 +1939,28 @@ function RichMarkdownEditor({ value, onChange, placeholder }) {
             <button type="button" onClick={() => applyFormat('\n1. ', '', 'Numbered item')} title="Numbered List"><ListOrdered size={15} /></button>
             <button type="button" onClick={() => applyFormat('\n> ', '', 'Quote')} title="Quote"><Quote size={15} /></button>
             <button type="button" onClick={() => applyFormat('`', '`', 'code')} title="Inline Code"><Code size={15} /></button>
+            <button type="button" onClick={() => imageInputRef.current?.click()} title="Insert .webp Image"><ImageIcon size={15} /></button>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept=".webp,image/webp"
+              hidden
+              onChange={e => {
+                const file = e.target.files?.[0];
+                if (file) handleInsertImage(file);
+                e.target.value = '';
+              }}
+            />
           </div>
         )}
         <div className="admin-rte-modes">
           <button type="button" className={mode === 'rich' ? 'active' : ''} onClick={() => setMode('rich')}>Editor</button>
           <button type="button" className={mode === 'markdown' ? 'active' : ''} onClick={() => setMode('markdown')}>Markdown</button>
-          <button type="button" className={mode === 'preview' ? 'active' : ''} onClick={() => setMode('preview')}><Eye size={13} /> Preview</button>
+          <button type="button" className={mode === 'preview' ? 'active' : ''} onClick={() => setMode('preview')}><Eye size={13} /> Preview mode</button>
         </div>
       </div>
+
+      {imgError && <div className="admin-notice is-error" style={{ margin: '0.5rem 0.75rem 0' }}>{imgError}</div>}
 
       {mode === 'preview' ? (
         <div className="admin-rte-preview tool-profile-markdown">
@@ -1926,12 +1970,18 @@ function RichMarkdownEditor({ value, onChange, placeholder }) {
         <textarea
           ref={textareaRef}
           className={`admin-rte-input ${mode === 'markdown' ? 'is-mono' : ''}`}
-          rows={9}
+          rows={expanded ? 22 : rows}
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
         />
       )}
+
+      <div className="admin-rte-foot">
+        <button type="button" className="admin-rte-expand" onClick={() => setExpanded(v => !v)}>
+          {expanded ? <><Minimize2 size={13} /> Collapse</> : <><Maximize2 size={13} /> Expand</>}
+        </button>
+      </div>
     </div>
   );
 }
@@ -2085,18 +2135,14 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
   const [showCoverModal, setShowCoverModal] = useState(false);
   const [coverError, setCoverError] = useState('');
 
-  const [contentBlocks, setContentBlocks] = useState(() => {
+  const [content, setContent] = useState(() => {
+    if (blog.content) return blog.content;
     if (Array.isArray(blog.contentBlocks) && blog.contentBlocks.length > 0) {
-      return blog.contentBlocks.map((b, i) => ({
-        id: b.id || `sec-${i}`,
-        heading: b.heading || '',
-        markdown: b.markdown || '',
-        image: b.image || '',
-        imageAlt: b.imageAlt || '',
-        open: i === 0
-      }));
+      return blog.contentBlocks
+        .map(b => [b.heading ? `## ${b.heading}` : '', b.markdown, b.image ? `![${b.imageAlt || 'image'}](${b.image})` : ''].filter(Boolean).join('\n\n'))
+        .join('\n\n');
     }
-    return [{ id: 'sec-0', heading: '', markdown: blog.content || blog.intro || '', image: '', imageAlt: '', open: true }];
+    return blog.intro || '';
   });
   const [faqs, setFaqs] = useState(() => (
     Array.isArray(blog.faqs) && blog.faqs.length > 0 ? blog.faqs : [{ q: '', a: '' }]
@@ -2122,39 +2168,11 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
     });
   };
 
-  const handleBlockImageUpload = (idx, file) => {
-    compressWebpUpload(file, {
-      label: 'Section Image',
-      maxWidth: 960,
-      targetMaxChars: 85000,
-      onError: setCoverError,
-      onSuccess: (dataUrl, metaInfo) => {
-        setCoverError('');
-        setContentBlocks(prev => prev.map((b, i) => (
-          i === idx ? { ...b, image: dataUrl, imageAlt: b.imageAlt || metaInfo.fileName.replace(/\.webp$/i, '') } : b
-        )));
-      }
-    });
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
-    const cleanBlocks = contentBlocks
-      .map(({ id, heading, markdown, image, imageAlt }) => ({
-        id,
-        heading: heading.trim(),
-        markdown: markdown.trim(),
-        image,
-        imageAlt: imageAlt.trim()
-      }))
-      .filter(b => b.heading || b.markdown || b.image);
-    const combinedMarkdown = cleanBlocks
-      .map(b => [b.heading ? `## ${b.heading}` : '', b.markdown].filter(Boolean).join('\n\n'))
-      .filter(Boolean)
-      .join('\n\n');
-    const wordCount = combinedMarkdown.trim() ? combinedMarkdown.trim().split(/\s+/).length : 0;
+    const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
     const autoReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
     onSave({
       blogId,
@@ -2177,8 +2195,8 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
         logos: blog.logos || [],
         coverImage,
         coverMeta,
-        content: combinedMarkdown,
-        contentBlocks: cleanBlocks,
+        content,
+        contentBlocks: [],
         faqs: faqs.map(f => ({ q: f.q.trim(), a: f.a.trim() })).filter(f => f.q && f.a),
         metaKeywords
       }
@@ -2284,119 +2302,16 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           <section className="admin-card">
             <div className="admin-card-head">
               <div>
-                <h2>Blog Content ({contentBlocks.length})</h2>
-                <p>Modular Strapi-style sections — add headings, rich Markdown text, and optional .webp images.</p>
+                <h2>Blog Content</h2>
+                <p>Write or paste Markdown, insert .webp images inline, and toggle Preview mode.</p>
               </div>
             </div>
-            <div className="strapi-zone-list">
-              {contentBlocks.map((block, idx) => (
-                <div className="strapi-zone-item" key={block.id || idx}>
-                  <div className="strapi-zone-head">
-                    <button
-                      type="button"
-                      className="strapi-zone-toggle"
-                      onClick={() => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, open: !b.open } : b))}
-                    >
-                      <span className="strapi-zone-badge">{idx + 1}</span>
-                      <strong>{block.heading || `Content Section ${idx + 1}`}</strong>
-                    </button>
-                    <div className="strapi-zone-actions">
-                      {idx > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => setContentBlocks(prev => {
-                            const next = [...prev];
-                            [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
-                            return next;
-                          })}
-                          title="Move up"
-                        >↑</button>
-                      )}
-                      {idx < contentBlocks.length - 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setContentBlocks(prev => {
-                            const next = [...prev];
-                            [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
-                            return next;
-                          })}
-                          title="Move down"
-                        >↓</button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setContentBlocks(prev => (
-                          prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ id: 'sec-0', heading: '', markdown: '', image: '', imageAlt: '', open: true }]
-                        ))}
-                        aria-label="Remove section"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                  {block.open && (
-                    <div className="strapi-zone-body">
-                      <div className="admin-field" style={{ marginBottom: '0.75rem' }}>
-                        <label>Section Heading (H2 — optional)</label>
-                        <input
-                          value={block.heading}
-                          onChange={e => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, heading: e.target.value } : b))}
-                          placeholder="e.g. How to choose the right AI tool"
-                        />
-                      </div>
-                      <RichMarkdownEditor
-                        value={block.markdown}
-                        onChange={val => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, markdown: val } : b))}
-                        placeholder="Write section paragraphs, bullet lists, **bold**, links, or quotes..."
-                      />
-                      <div className="strapi-zone-media">
-                        <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
-                          {block.image ? 'Replace Section .webp' : '+ Add Section .webp Image'}
-                          <input
-                            type="file"
-                            accept=".webp,image/webp"
-                            hidden
-                            onChange={e => {
-                              const file = e.target.files?.[0];
-                              if (file) handleBlockImageUpload(idx, file);
-                              e.target.value = '';
-                            }}
-                          />
-                        </label>
-                        {block.image && (
-                          <>
-                            <img src={block.image} alt={block.imageAlt || ''} className="strapi-zone-thumb" />
-                            <input
-                              value={block.imageAlt}
-                              onChange={e => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, imageAlt: e.target.value } : b))}
-                              placeholder="Image alt text"
-                              style={{ flex: 1, minWidth: '140px' }}
-                            />
-                            <button
-                              type="button"
-                              className="btn btn-secondary btn-sm"
-                              onClick={() => setContentBlocks(prev => prev.map((b, i) => i === idx ? { ...b, image: '', imageAlt: '' } : b))}
-                            >
-                              Remove
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-              <button
-                type="button"
-                className="strapi-zone-add"
-                onClick={() => setContentBlocks(prev => [
-                  ...prev,
-                  { id: `sec-${Date.now()}`, heading: '', markdown: '', image: '', imageAlt: '', open: true }
-                ])}
-              >
-                <Plus size={15} /> Add a section to Blog Content
-              </button>
-            </div>
+            <RichMarkdownEditor
+              value={content}
+              onChange={setContent}
+              rows={16}
+              placeholder="Write full blog post using ## Heading, ### Subheading, bullet lists, **bold**, links, or ![alt](image.webp)..."
+            />
           </section>
 
           <section className="admin-card">

@@ -56,6 +56,19 @@ export function renderMarkdown(source) {
     if (trimmed.startsWith('### ')) {
       blocks.push(<h4 key={key++}>{parseInline(trimmed.slice(4))}</h4>);
       i += 1;
+    } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
+      const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      const alt = imgMatch[1] || '';
+      const src = imgMatch[2].trim();
+      const safeSrc = /^(https?:\/\/|\/|data:image\/)/i.test(src) ? src : '';
+      if (safeSrc) {
+        blocks.push(
+          <figure key={key++} style={{ margin: '1.15rem 0', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
+            <img src={safeSrc} alt={alt} loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          </figure>
+        );
+      }
+      i += 1;
     } else if (trimmed.startsWith('## ')) {
       blocks.push(<h3 key={key++}>{parseInline(trimmed.slice(3))}</h3>);
       i += 1;
