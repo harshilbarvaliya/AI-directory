@@ -2059,7 +2059,10 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
         />
       )}
 
-      <div className="admin-rte-foot">
+      <div className="admin-rte-foot" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <span className="admin-rte-counts">
+          Words: {value?.trim() ? value.trim().split(/\s+/).length : 0} · Characters: {(value || '').length}
+        </span>
         <button type="button" className="admin-rte-expand" onClick={() => setExpanded(v => !v)}>
           {expanded ? <><Minimize2 size={13} /> Collapse</> : <><Maximize2 size={13} /> Expand</>}
         </button>
@@ -2234,9 +2237,14 @@ function UpdateBlogView({ blog, authors = [], saving, onSave, isNew = false }) {
 
   const [published, setPublished] = useState(blog.published !== false);
   const [featured, setFeatured] = useState(Boolean(blog.featured));
+  const [seoOpen, setSeoOpen] = useState(Boolean(blog.metaTitle || blog.metaDescription || blog.metaKeywords));
+  const [faqOpen, setFaqOpen] = useState(Array.isArray(blog.faqs) && blog.faqs.length > 0);
   const [metaTitle, setMetaTitle] = useState(blog.metaTitle || (blog.title ? `${blog.title} | Online AI Tools Directory` : ''));
   const [metaDescription, setMetaDescription] = useState(blog.metaDescription || blog.excerpt || '');
   const [metaKeywords, setMetaKeywords] = useState(blog.metaKeywords || `${blog.category || 'AI Tools'}, AI Guide`);
+
+  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const estReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
 
   const handleCoverUpload = (file) => {
     compressWebpUpload(file, {
@@ -2290,230 +2298,273 @@ function UpdateBlogView({ blog, authors = [], saving, onSave, isNew = false }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="admin-editor-wrap">
-      <div className="admin-editor-head">
-        <Link to="/blogs" className="btn btn-secondary btn-sm">
-          <ArrowLeft size={14} /> Back to Blogs
-        </Link>
+    <form onSubmit={handleSubmit} className="admin-editor-wrap strapi-entry-wrap">
+      <div className="strapi-entry-topbar">
+        <div>
+          <Link to="/blogs" className="strapi-back-link">
+            <ArrowLeft size={14} /> Back
+          </Link>
+          <h2 className="strapi-entry-title">{isNew ? 'Create an entry' : (title || 'Edit blog')}</h2>
+          <small className="strapi-entry-api-id">API ID: blog · /blog/{slug || blog.slug || 'slug'}</small>
+        </div>
         <div className="admin-editor-actions">
           {!isNew && (
             <a href={`${MAIN_SITE_URL}/blog/${slug || blog.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
               <ExternalLink size={14} /> View Live
             </a>
           )}
-          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-            {saving ? 'Saving...' : isNew ? 'Publish Blog' : 'Submit & Save'}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPublished(v => !v)}>
+            <CheckCircle2 size={14} /> {published ? 'Published' : 'Draft'}
           </button>
-          <Link to="/blogs" className="btn btn-secondary btn-sm">Cancel</Link>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
+          </button>
         </div>
       </div>
 
-      <div className="admin-editor-grid">
-        <div className="admin-editor-col">
-          <section className="admin-card">
-            <div className="admin-card-head">
-              <div>
-                <h2>Blog Image (.webp) &amp; Core Details</h2>
-                <p>Strapi-style minimal header: cover media on the left, title, slug &amp; category on the right.</p>
-              </div>
-            </div>
-
+      <div className="strapi-entry-grid">
+        <div className="strapi-entry-main">
+          <section className="admin-card strapi-entry-card">
             {coverError && <div className="admin-notice is-error" role="alert">{coverError}</div>}
 
-            <div className="strapi-top-grid">
+            <div className="admin-form-grid">
               <div className="admin-field">
-                <label>Blog Image (.webp)</label>
+                <label>title *</label>
+                <input
+                  value={title}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setTitle(val);
+                    if (!slugTouched) {
+                      setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                    }
+                  }}
+                  placeholder="Enter blog title..."
+                  required
+                />
+              </div>
+              <div className="admin-field">
+                <label>slug *</label>
+                <div className="strapi-slug-wrap">
+                  <input
+                    value={slug}
+                    onChange={e => {
+                      setSlugTouched(true);
+                      setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                    }}
+                    placeholder="blog-slug"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="strapi-slug-regen"
+                    title="Regenerate slug from title"
+                    onClick={() => {
+                      setSlugTouched(true);
+                      setSlug(title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
+                    }}
+                  >↻</button>
+                </div>
+              </div>
+            </div>
+
+            <div className="strapi-media-row">
+              <div className="admin-field">
+                <label>coverImage (.webp)</label>
                 <button
                   type="button"
-                  className="admin-gallery-preview admin-gallery-upload is-checkered"
+                  className="admin-gallery-preview admin-gallery-upload is-checkered strapi-cover-box"
                   onClick={() => setShowCoverModal(true)}
                 >
-                  {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog image'} /> : <span>Click to add .webp</span>}
+                  {coverImage ? (
+                    <img src={coverImage} alt={coverMeta.alt || title || 'Blog image'} />
+                  ) : (
+                    <span><ImageIcon size={20} /><br />Click to add .webp asset</span>
+                  )}
                 </button>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
-                  <small className="admin-media-caption" style={{ marginTop: 0 }}>{coverMeta.fileName}</small>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => setShowCoverModal(true)}>
-                    Edit .webp
-                  </button>
-                </div>
+                <small className="admin-media-caption">{coverMeta.fileName} · Alt: {coverMeta.alt || '—'}</small>
               </div>
 
-              <div className="strapi-top-fields">
+              <div className="strapi-media-side">
+                <div className="admin-field">
+                  <label>blog_categories *</label>
+                  <select value={category} onChange={e => setCategory(e.target.value)}>
+                    {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="admin-field">
+                  <label>shortDescription *</label>
+                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
+                </div>
+              </div>
+            </div>
+
+            <div className="strapi-subbox">
+              <div className="strapi-subbox-head">
+                <span>author</span>
+                <Link to="/authors/new" className="strapi-inline-link">+ AddAuthor</Link>
+              </div>
+              <div className="admin-field">
+                <label>add_author</label>
+                <select
+                  value={authorId}
+                  onChange={e => {
+                    const id = e.target.value;
+                    setAuthorId(id);
+                    const found = authors.find(a => a.author_id === id);
+                    if (found) {
+                      setAuthor(found.name);
+                      setAuthorBio(found.bio || '');
+                      setAuthorAvatar(found.avatar || '');
+                    }
+                  }}
+                >
+                  <option value="">Add relation (Default: {author})</option>
+                  {authors.map(a => (
+                    <option key={a.author_id} value={a.author_id}>{a.name}</option>
+                  ))}
+                </select>
+              </div>
+              {!authorId && (
+                <div className="admin-form-grid" style={{ marginTop: '0.65rem' }}>
+                  <div className="admin-field">
+                    <label>Author Name</label>
+                    <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+                  </div>
+                  <div className="admin-field">
+                    <label>Author Bio</label>
+                    <input value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="strapi-subbox">
+              <div className="strapi-subbox-head">
+                <span>seo</span>
+                <button type="button" className="strapi-inline-link" onClick={() => setSeoOpen(v => !v)}>
+                  {seoOpen ? 'Collapse' : '+ Edit SEO metadata'}
+                </button>
+              </div>
+              {!seoOpen ? (
+                <button type="button" className="strapi-empty-component" onClick={() => setSeoOpen(true)}>
+                  <span className="strapi-empty-plus">+</span>
+                  <span>{metaTitle ? `${metaTitle.slice(0, 60)}…` : 'No entry yet. Click to add metaTitle, metaDescription & keywords.'}</span>
+                </button>
+              ) : (
                 <div className="admin-form-grid">
                   <div className="admin-field">
-                    <label>Title *</label>
-                    <input
-                      value={title}
-                      onChange={e => {
-                        const val = e.target.value;
-                        setTitle(val);
-                        if (!slugTouched) {
-                          setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
-                        }
-                      }}
-                      placeholder="Enter blog title..."
-                      required
-                    />
+                    <label>metaTitle</label>
+                    <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
                   </div>
                   <div className="admin-field">
-                    <label>Slug *</label>
-                    <input
-                      value={slug}
-                      onChange={e => {
-                        setSlugTouched(true);
-                        setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
-                      }}
-                      placeholder="blog-slug"
-                      required
-                    />
-                    <small className="admin-media-caption">URL: /blog/{slug || 'blog-slug'}</small>
+                    <label>keywords</label>
+                    <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} />
+                  </div>
+                  <div className="admin-field" style={{ gridColumn: '1 / -1' }}>
+                    <label>metaDescription</label>
+                    <textarea rows={2} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
                   </div>
                 </div>
-                <div className="admin-form-grid" style={{ marginTop: '0.75rem' }}>
-                  <div className="admin-field">
-                    <label>Blog Category *</label>
-                    <select value={category} onChange={e => setCategory(e.target.value)}>
-                      {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </div>
-                  <div className="admin-field">
-                    <label>Short Description *</label>
-                    <input value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary..." required />
-                  </div>
-                </div>
-              </div>
+              )}
             </div>
-          </section>
 
-          <section className="admin-card">
-            <div className="admin-card-head">
-              <div>
-                <h2>Blog Content</h2>
-                <p>Write or paste Markdown, insert .webp images inline, and toggle Preview mode.</p>
-              </div>
-            </div>
-            <RichMarkdownEditor
-              value={content}
-              onChange={setContent}
-              rows={16}
-              placeholder="Write full blog post using ## Heading, ### Subheading, bullet lists, **bold**, links, or ![alt](image.webp)..."
-            />
-          </section>
-
-          <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Blog FAQs</h2></div></div>
-            <div className="admin-repeat-list">
-              {faqs.map((faq, idx) => (
-                <div className="admin-repeat-item" key={idx}>
-                  <div className="admin-repeat-head">
-                    <label>Question</label>
-                    <button
-                      type="button"
-                      className="admin-trash-btn"
-                      onClick={() => {
-                        const next = faqs.filter((_, i) => i !== idx);
-                        setFaqs(next.length > 0 ? next : [{ q: '', a: '' }]);
-                      }}
-                      aria-label="Remove FAQ"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                  <div className="admin-field">
-                    <input
-                      value={faq.q}
-                      onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, q: e.target.value } : item))}
-                      placeholder="Enter question..."
-                    />
-                  </div>
-                  <div className="admin-field" style={{ marginTop: '0.65rem' }}>
-                    <label>Answer</label>
-                    <textarea
-                      rows={2}
-                      value={faq.a}
-                      onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, a: e.target.value } : item))}
-                      placeholder="Enter answer..."
-                    />
-                  </div>
-                </div>
-              ))}
-              <button type="button" className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setFaqs([...faqs, { q: '', a: '' }])}>
-                Add FAQ
-              </button>
-            </div>
-          </section>
-
-          <section className="admin-card">
-            <div className="admin-card-head">
-              <div>
-                <h2>Author</h2>
-                <p>Select an author from AddAuthor or manage authors in the sidebar.</p>
-              </div>
-              <Link to="/authors/new" className="btn btn-secondary btn-sm">
-                <Plus size={14} /> AddAuthor
-              </Link>
-            </div>
             <div className="admin-field">
-              <label>add_author (Relation)</label>
-              <select
-                value={authorId}
-                onChange={e => {
-                  const id = e.target.value;
-                  setAuthorId(id);
-                  const found = authors.find(a => a.author_id === id);
-                  if (found) {
-                    setAuthor(found.name);
-                    setAuthorBio(found.bio || '');
-                    setAuthorAvatar(found.avatar || '');
-                  }
-                }}
-              >
-                <option value="">Custom / Default ({author})</option>
-                {authors.map(a => (
-                  <option key={a.author_id} value={a.author_id}>{a.name}</option>
-                ))}
-              </select>
+              <label>blogDetails</label>
+              <RichMarkdownEditor
+                value={content}
+                onChange={setContent}
+                rows={16}
+                placeholder="Write full blog post using ## Heading, ### Subheading, bullet lists, **bold**, links, or ![alt](image.webp)..."
+              />
             </div>
-            {!authorId && (
-              <div className="admin-form-grid" style={{ marginTop: '0.75rem' }}>
-                <div className="admin-field">
-                  <label>Author Name</label>
-                  <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
-                </div>
-                <div className="admin-field">
-                  <label>Author Bio</label>
-                  <input value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
-                </div>
+
+            <div className="strapi-subbox">
+              <div className="strapi-subbox-head">
+                <span>blogFAQ ({faqs.filter(f => f.q.trim()).length})</span>
+                <button
+                  type="button"
+                  className="strapi-inline-link"
+                  onClick={() => {
+                    setFaqOpen(true);
+                    if (faqs.length === 0) setFaqs([{ q: '', a: '' }]);
+                  }}
+                >
+                  {faqOpen ? 'Collapse' : '+ Add FAQ'}
+                </button>
               </div>
-            )}
+              {!faqOpen ? (
+                <button type="button" className="strapi-empty-component" onClick={() => setFaqOpen(true)}>
+                  <span className="strapi-empty-plus">+</span>
+                  <span>No entry yet. Click to add Blog FAQs.</span>
+                </button>
+              ) : (
+                <div className="admin-repeat-list">
+                  {faqs.map((faq, idx) => (
+                    <div className="admin-repeat-item" key={idx}>
+                      <div className="admin-repeat-head">
+                        <label>Question {idx + 1}</label>
+                        <button
+                          type="button"
+                          className="admin-trash-btn"
+                          onClick={() => {
+                            const next = faqs.filter((_, i) => i !== idx);
+                            setFaqs(next.length > 0 ? next : [{ q: '', a: '' }]);
+                          }}
+                          aria-label="Remove FAQ"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                      <div className="admin-field">
+                        <input
+                          value={faq.q}
+                          onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, q: e.target.value } : item))}
+                          placeholder="Enter question..."
+                        />
+                      </div>
+                      <div className="admin-field" style={{ marginTop: '0.5rem' }}>
+                        <label>Answer</label>
+                        <textarea
+                          rows={2}
+                          value={faq.a}
+                          onChange={e => setFaqs(faqs.map((item, i) => i === idx ? { ...item, a: e.target.value } : item))}
+                          placeholder="Enter answer..."
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  <button type="button" className="btn btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => setFaqs([...faqs, { q: '', a: '' }])}>
+                    + Add FAQ
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
         </div>
 
-        <div className="admin-editor-col">
-          <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Publish</h2></div></div>
-            <div className="admin-check-grid">
-              <label><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Is Live</label>
-              <label><input type="checkbox" checked={featured} onChange={e => setFeatured(e.target.checked)} /> Featured Guide</label>
+        <aside className="strapi-entry-side">
+          <div className="strapi-side-card">
+            <div className={`strapi-status-pill ${published ? 'is-live' : 'is-draft'}`}>
+              <span />
+              {published ? 'Publishing live version' : 'Editing draft version'}
             </div>
-          </section>
+            <label className="strapi-featured-check">
+              <input type="checkbox" checked={featured} onChange={e => setFeatured(e.target.checked)} />
+              <span>Featured Guide</span>
+            </label>
+          </div>
 
-          <section className="admin-card">
-            <div className="admin-card-head"><div><h2>SEO Data</h2></div></div>
-            <div className="admin-field">
-              <label>Meta Title</label>
-              <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
-            </div>
-            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
-              <label>Meta Description</label>
-              <textarea rows={4} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
-            </div>
-            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
-              <label>Meta Keywords</label>
-              <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} />
-            </div>
-          </section>
-        </div>
+          <div className="strapi-side-card">
+            <span className="strapi-side-heading">INFORMATION</span>
+            <dl className="strapi-info-dl">
+              <div><dt>Date</dt><dd>{blog.date || 'Today'}</dd></div>
+              <div><dt>Author</dt><dd>{author || '—'}</dd></div>
+              <div><dt>Read time</dt><dd>{estReadTime}</dd></div>
+              <div><dt>Words</dt><dd>{wordCount}</dd></div>
+            </dl>
+          </div>
+        </aside>
       </div>
 
       {showCoverModal && (
