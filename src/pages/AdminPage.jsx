@@ -1960,6 +1960,7 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   const [imgError, setImgError] = useState('');
   const [history, setHistory] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
+  const [linkDraft, setLinkDraft] = useState(null);
   const textareaRef = useRef(null);
   const imageInputRef = useRef(null);
 
@@ -2013,6 +2014,43 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
     });
   };
 
+  const openLinkBar = () => {
+    if (linkDraft) {
+      setLinkDraft(null);
+      return;
+    }
+    const el = textareaRef.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    setLinkDraft({
+      text: value.slice(start, end),
+      url: '',
+      rel: 'dofollow',
+      start,
+      end,
+    });
+  };
+
+  const handleInsertLink = () => {
+    if (!linkDraft) return;
+    const url = linkDraft.url.trim() || 'https://example.com';
+    const label = linkDraft.text.trim() || url;
+    const snippet = linkDraft.rel === 'nofollow'
+      ? `[${label}](${url} "nofollow")`
+      : `[${label}](${url})`;
+    const { start, end } = linkDraft;
+    const next = value.slice(0, start) + snippet + value.slice(end);
+    commitValue(next);
+    setLinkDraft(null);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
   const handleInsertImage = (file) => {
     compressWebpUpload(file, {
       label: 'Inline Image',
@@ -2055,7 +2093,7 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
             <button type="button" onClick={() => applyFormat('<u>', '</u>', 'underlined text')} title="Underline"><Underline size={15} /></button>
             <button type="button" onClick={() => applyFormat('~~', '~~', 'strikethrough')} title="Strikethrough"><Strikethrough size={15} /></button>
             <button type="button" onClick={() => applyFormat('`', '`', 'code')} title="Inline Code"><Code size={15} /></button>
-            <button type="button" onClick={() => applyFormat('[', '](https://example.com)', 'link text')} title="Link"><Link2 size={15} /></button>
+            <button type="button" className={linkDraft ? 'is-active' : ''} onClick={openLinkBar} title="Insert Link (Dofollow / Nofollow)"><Link2 size={15} /></button>
             <button type="button" onClick={() => imageInputRef.current?.click()} title="Insert .webp Image"><ImageIcon size={15} /></button>
             <button type="button" onClick={() => insertAtCursor('\n| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n')} title="Insert Table"><Table size={15} /></button>
             <button type="button" onClick={() => insertAtCursor('\n---\n')} title="Horizontal Divider"><Minus size={15} /></button>
@@ -2085,6 +2123,54 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
           </div>
         )}
       </div>
+
+      {linkDraft && (
+        <div className="admin-rte-linkbar">
+          <input
+            type="text"
+            value={linkDraft.text}
+            onChange={e => setLinkDraft(d => ({ ...d, text: e.target.value }))}
+            onKeyDown={e => {
+              if (e.key === 'Enter') { e.preventDefault(); handleInsertLink(); }
+              if (e.key === 'Escape') setLinkDraft(null);
+            }}
+            placeholder="Anchor text (e.g. AI Checker)"
+          />
+          <input
+            type="text"
+            value={linkDraft.url}
+            onChange={e => setLinkDraft(d => ({ ...d, url: e.target.value }))}
+            onKeyDown={e => {
+              if (e.key === 'Enter') { e.preventDefault(); handleInsertLink(); }
+              if (e.key === 'Escape') setLinkDraft(null);
+            }}
+            placeholder="https://... or /blog/slug"
+            autoFocus
+          />
+          <div className="admin-rte-linkbar-rel" role="group" aria-label="Link rel">
+            <button
+              type="button"
+              className={linkDraft.rel === 'dofollow' ? 'active' : ''}
+              onClick={() => setLinkDraft(d => ({ ...d, rel: 'dofollow' }))}
+            >
+              Dofollow
+            </button>
+            <button
+              type="button"
+              className={linkDraft.rel === 'nofollow' ? 'active' : ''}
+              onClick={() => setLinkDraft(d => ({ ...d, rel: 'nofollow' }))}
+            >
+              Nofollow
+            </button>
+          </div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={handleInsertLink}>
+            Insert
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setLinkDraft(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
 
       {imgError && <div className="admin-notice is-error" style={{ margin: '0.5rem 0.75rem 0' }}>{imgError}</div>}
 

@@ -20376,6 +20376,61 @@ main .page-hero-title {
   cursor: pointer;
 }
 
+.admin-rte-tools button.is-active {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.admin-rte .admin-rte-linkbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-rte .admin-rte-linkbar input {
+  width: auto;
+  flex: 1 1 160px;
+  min-width: 140px;
+  height: 30px;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.8rem;
+}
+
+.admin-rte .admin-rte-linkbar-rel {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  gap: 2px;
+}
+
+.admin-rte .admin-rte-linkbar-rel button {
+  height: 24px;
+  padding: 0 0.55rem;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-rte .admin-rte-linkbar-rel button.active {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
 .strapi-entry-topbar {
   display: flex;
   align-items: flex-end;

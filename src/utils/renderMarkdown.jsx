@@ -2,7 +2,7 @@ import React from 'react';
 
 function parseInline(text) {
   const parts = [];
-  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|<a\s+[^>]+>[\s\S]*?<\/a>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/gi;
   let lastIndex = 0;
   let match;
   let key = 0;
@@ -16,8 +16,26 @@ function parseInline(text) {
       parts.push(<strong key={key++}>{token.slice(2, -2)}</strong>);
     } else if (token.startsWith('~~') && token.endsWith('~~')) {
       parts.push(<del key={key++}>{token.slice(2, -2)}</del>);
-    } else if (token.startsWith('<u>') && token.endsWith('</u>')) {
+    } else if (token.toLowerCase().startsWith('<u>') && token.toLowerCase().endsWith('</u>')) {
       parts.push(<u key={key++}>{token.slice(3, -4)}</u>);
+    } else if (/^<a\s+/i.test(token)) {
+      const aMatch = token.match(/^<a\s+([^>]+)>([\s\S]*?)<\/a>$/i);
+      const attrs = aMatch?.[1] || '';
+      const label = aMatch?.[2] || '';
+      const hrefMatch = attrs.match(/href\s*=\s*["']([^"']+)["']/i);
+      const relMatch = attrs.match(/rel\s*=\s*["']([^"']+)["']/i);
+      const href = (hrefMatch?.[1] || '').trim();
+      const isExternal = /^https?:\/\//i.test(href);
+      const safeHref = isExternal || href.startsWith('/') || href.startsWith('#') ? href : '#';
+      const isNofollow = /\bnofollow\b/i.test(relMatch?.[1] || '');
+      const rel = isExternal
+        ? (isNofollow ? 'nofollow noopener noreferrer' : 'noopener noreferrer')
+        : (isNofollow ? 'nofollow' : undefined);
+      parts.push(
+        <a key={key++} href={safeHref} target={isExternal ? '_blank' : undefined} rel={rel}>
+          {label}
+        </a>
+      );
     } else if (token.startsWith('*') && token.endsWith('*')) {
       parts.push(<em key={key++}>{token.slice(1, -1)}</em>);
     } else if (token.startsWith('`') && token.endsWith('`')) {
@@ -25,10 +43,18 @@ function parseInline(text) {
     } else if (token.startsWith('[')) {
       const mid = token.indexOf('](');
       const label = token.slice(1, mid);
-      const href = token.slice(mid + 2, -1).trim();
-      const safeHref = /^https?:\/\//i.test(href) || href.startsWith('/') ? href : '#';
+      const rawTarget = token.slice(mid + 2, -1).trim();
+      const targetMatch = rawTarget.match(/^([^\s"]+)\s*(?:"([^"]*)")?$/);
+      const href = (targetMatch ? targetMatch[1] : rawTarget).trim();
+      const relFlag = (targetMatch?.[2] || '').trim().toLowerCase();
+      const isExternal = /^https?:\/\//i.test(href);
+      const safeHref = isExternal || href.startsWith('/') || href.startsWith('#') ? href : '#';
+      const isNofollow = relFlag === 'nofollow';
+      const rel = isExternal
+        ? (isNofollow ? 'nofollow noopener noreferrer' : 'noopener noreferrer')
+        : (isNofollow ? 'nofollow' : undefined);
       parts.push(
-        <a key={key++} href={safeHref} target="_blank" rel="noopener noreferrer">
+        <a key={key++} href={safeHref} target={isExternal ? '_blank' : undefined} rel={rel}>
           {label}
         </a>
       );
