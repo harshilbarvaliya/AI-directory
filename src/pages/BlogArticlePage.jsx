@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -71,6 +71,9 @@ export default function BlogArticlePage() {
       ];
 
   const [activeTocId, setActiveTocId] = useState(tocItems[0]?.id || 'overview');
+  const [readProgress, setReadProgress] = useState(0);
+  const tocListRef = useRef(null);
+  const articleBodyRef = useRef(null);
 
   useEffect(() => {
     const ids = tocItems.map(t => t.id);
@@ -85,7 +88,7 @@ export default function BlogArticlePage() {
           setActiveTocId(visible[0].target.id);
         }
       },
-      { rootMargin: '-18% 0px -65% 0px', threshold: 0 }
+      { rootMargin: '-15% 0px -65% 0px', threshold: 0 }
     );
     ids.forEach(id => {
       const el = document.getElementById(id);
@@ -93,6 +96,29 @@ export default function BlogArticlePage() {
     });
     return () => observer.disconnect();
   }, [article.slug, article.content]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = articleBodyRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
+      const passed = Math.min(total, Math.max(0, -rect.top + window.innerHeight * 0.2));
+      setReadProgress(Math.round((passed / total) * 100));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [article.slug]);
+
+  useEffect(() => {
+    const list = tocListRef.current;
+    if (!list) return;
+    const activeLink = list.querySelector('a.is-active');
+    if (activeLink) {
+      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeTocId]);
 
   return (
     <article className="blog-detail-page blog-minimal-article-page">
@@ -133,14 +159,25 @@ export default function BlogArticlePage() {
           {/* Left Sticky TOC */}
           <aside className="blog-minimal-left" aria-label="Table of contents">
             <div className="blog-toc-card">
-              <strong>Table of Contents</strong>
-              <ul>
+              <div className="blog-toc-header">
+                <strong>Table of Contents</strong>
+                <span className="blog-toc-pct">{readProgress}%</span>
+              </div>
+              <div className="blog-toc-progress" aria-hidden="true">
+                <span style={{ width: `${readProgress}%` }} />
+              </div>
+              <ul ref={tocListRef}>
                 {tocItems.map(item => (
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
                       className={activeTocId === item.id ? 'is-active' : ''}
-                      onClick={() => setActiveTocId(item.id)}
+                      title={item.text}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTocId(item.id);
+                        document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                      }}
                     >
                       {item.text}
                     </a>
@@ -151,7 +188,7 @@ export default function BlogArticlePage() {
           </aside>
 
           {/* Center Main Article */}
-          <div className="blog-minimal-main">
+          <div className="blog-minimal-main" ref={articleBodyRef}>
             <div className="blog-minimal-cover">
               <BlogVisual article={article} large />
             </div>

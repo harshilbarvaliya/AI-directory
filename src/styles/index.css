@@ -105,7 +105,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -17772,10 +17772,11 @@ footer [style*="linear-gradient"] {
 .blog-minimal-left,
 .blog-minimal-right {
   position: sticky;
-  top: 6.5rem;
+  top: 5.25rem;
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  align-self: start;
 }
 
 .blog-toc-card,
@@ -20459,35 +20460,74 @@ main .page-hero-title {
   margin-top: 0;
 }
 
+.blog-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.blog-toc-header strong {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+
+.blog-toc-pct {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-toc-progress {
+  height: 3px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+}
+
+.blog-toc-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  border-radius: 999px;
+  transition: width 120ms ease-out;
+}
+
 .blog-toc-card ul {
-  max-height: calc(100vh - 10rem);
+  max-height: calc(100vh - 11.5rem);
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
-  padding-right: 0.2rem;
+  scrollbar-width: none;
+  padding: 0;
 }
 
 .blog-toc-card ul::-webkit-scrollbar {
-  width: 4px;
-}
-
-.blog-toc-card ul::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.blog-toc-card ul::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 999px;
+  width: 0;
+  height: 0;
 }
 
 .blog-toc-card a {
-  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  padding: 0.34rem 0.55rem;
+  font-size: 0.77rem;
+  line-height: 1.35;
   border-left: 2px solid transparent;
+  border-radius: 0 7px 7px 0;
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .blog-toc-card a.is-active {
-  background: rgba(79, 70, 229, 0.08);
+  background: rgba(79, 70, 229, 0.09);
   color: var(--accent-primary);
   border-left-color: var(--accent-primary);
   font-weight: 700;
