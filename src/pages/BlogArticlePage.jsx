@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
 import { useBlogData } from '../utils/catalogOverrides';
-import { extractMarkdownHeadings, renderMarkdown } from '../utils/renderMarkdown';
+import { renderMarkdown, splitMarkdownByH2 } from '../utils/renderMarkdown';
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
@@ -56,10 +56,10 @@ export default function BlogArticlePage() {
         }
       ];
 
-  const mdHeadings = article.content ? extractMarkdownHeadings(article.content) : [];
-  const tocItems = mdHeadings.length > 0
+  const mdSections = article.content ? splitMarkdownByH2(article.content) : [];
+  const tocItems = mdSections.length > 0
     ? [
-        ...mdHeadings.filter(h => h.text.toLowerCase() !== 'faqs'),
+        ...mdSections.map(s => ({ id: s.id, text: s.heading || 'Overview' })),
         { id: 'faqs', text: 'FAQs' },
         { id: 'author', text: 'About the author' },
       ]
@@ -69,6 +69,30 @@ export default function BlogArticlePage() {
         { id: 'faqs', text: 'FAQs' },
         { id: 'author', text: 'About the author' },
       ];
+
+  const [activeTocId, setActiveTocId] = useState(tocItems[0]?.id || 'overview');
+
+  useEffect(() => {
+    const ids = tocItems.map(t => t.id);
+    if (!ids.length) return;
+    setActiveTocId(ids[0]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveTocId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-18% 0px -65% 0px', threshold: 0 }
+    );
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [article.slug, article.content]);
 
   return (
     <article className="blog-detail-page blog-minimal-article-page">
@@ -112,7 +136,15 @@ export default function BlogArticlePage() {
               <strong>Table of Contents</strong>
               <ul>
                 {tocItems.map(item => (
-                  <li key={item.id}><a href={`#${item.id}`}>{item.text}</a></li>
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      className={activeTocId === item.id ? 'is-active' : ''}
+                      onClick={() => setActiveTocId(item.id)}
+                    >
+                      {item.text}
+                    </a>
+                  </li>
                 ))}
               </ul>
             </div>
@@ -124,8 +156,21 @@ export default function BlogArticlePage() {
               <BlogVisual article={article} large />
             </div>
 
-            <div className="blog-article-surface">
-            <section id="overview" className="blog-minimal-section">
+            {mdSections.length > 0 ? (
+              <>
+                {mdSections.map((sec, sIdx) => (
+                  <section key={sec.id} id={sec.id} className="blog-minimal-section blog-section-card">
+                    <div className="tool-profile-markdown blog-markdown-prose" style={{ borderTop: 'none', paddingTop: 0, marginTop: 0 }}>
+                      {sIdx === 0 && !sec.heading && article.intro && <p>{article.intro}</p>}
+                      {sec.heading && <h2>{sec.heading}</h2>}
+                      {sec.body && renderMarkdown(sec.body)}
+                    </div>
+                  </section>
+                ))}
+              </>
+            ) : (
+            <>
+            <section id="overview" className="blog-minimal-section blog-section-card">
               {article.intro && <p>{article.intro}</p>}
               {Array.isArray(article.contentBlocks) && article.contentBlocks.length > 0 ? (
                 <div className="tool-profile-markdown" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
@@ -191,8 +236,10 @@ export default function BlogArticlePage() {
                 </div>
               )}
             </section>
+            </>
+            )}
 
-            <section id="faqs" className="blog-minimal-section">
+            <section id="faqs" className="blog-minimal-section blog-section-card">
               <h2>FAQs</h2>
               <div className="blog-faq-list">
                 {faqs.map((faq, idx) => (
@@ -206,7 +253,6 @@ export default function BlogArticlePage() {
                 ))}
               </div>
             </section>
-            </div>
 
             <section id="author" className="blog-author-card">
               <div className="blog-author-avatar">

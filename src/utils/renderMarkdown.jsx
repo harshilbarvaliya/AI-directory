@@ -26,6 +26,50 @@ export function extractMarkdownHeadings(source) {
   return headings;
 }
 
+export function splitMarkdownByH2(source) {
+  const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
+  const sections = [];
+  const seen = new Map();
+  let currentHeading = '';
+  let currentId = 'overview';
+  let buffer = [];
+
+  const flush = () => {
+    // Trim leading/trailing blank lines and standalone horizontal rules at card boundaries
+    while (buffer.length > 0 && (!buffer[0].trim() || buffer[0].trim() === '---' || buffer[0].trim() === '***')) {
+      buffer.shift();
+    }
+    while (buffer.length > 0 && (!buffer[buffer.length - 1].trim() || buffer[buffer.length - 1].trim() === '---' || buffer[buffer.length - 1].trim() === '***')) {
+      buffer.pop();
+    }
+    const body = buffer.join('\n').trim();
+    if (currentHeading && /^faqs?$/i.test(currentHeading) && !body) {
+      return;
+    }
+    if (currentHeading || body) {
+      sections.push({ id: currentId, heading: currentHeading, body });
+    }
+  };
+
+  for (const line of lines) {
+    const m = line.trim().match(/^##\s+(.*)$/);
+    if (m) {
+      flush();
+      const raw = m[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`~]/g, '').trim();
+      const base = slugifyHeading(raw) || 'section';
+      const count = (seen.get(base) || 0) + 1;
+      seen.set(base, count);
+      currentId = count > 1 ? `${base}-${count}` : base;
+      currentHeading = raw;
+      buffer = [];
+    } else {
+      buffer.push(line);
+    }
+  }
+  flush();
+  return sections;
+}
+
 function parseInline(text) {
   const parts = [];
   const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|<a\s+[^>]+>[\s\S]*?<\/a>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/gi;
