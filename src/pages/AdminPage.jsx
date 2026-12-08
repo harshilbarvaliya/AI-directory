@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
-  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, Moon, Sun, MoreHorizontal, ArrowLeft,
+  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, MoreHorizontal, ArrowLeft,
   Bold, Italic, Link2, List, ListOrdered, Quote, Code, Heading2, Heading3, Eye, Trash2,
   Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound
 } from 'lucide-react';
@@ -42,7 +42,10 @@ export default function AdminPage() {
   const [authorsMap, setAuthorsMap] = useState({});
   const [actionNotice, setActionNotice] = useState('');
   const [saving, setSaving] = useState(false);
-  const [isDark, setIsDark] = useState(() => document.documentElement.getAttribute('data-theme') === 'dark');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }, []);
 
   const isNewTool = /^\/(tools|admin-tools)\/new\/?$/.test(pathname);
   const isNewBlog = /^\/blogs\/new\/?$/.test(pathname);
@@ -166,12 +169,6 @@ export default function AdminPage() {
       });
     return () => { cancelled = true; };
   }, []);
-
-  const toggleTheme = () => {
-    const next = !isDark;
-    setIsDark(next);
-    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light');
-  };
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -472,9 +469,6 @@ export default function AdminPage() {
           </div>
           <div className="admin-topbar-actions">
             <a href={MAIN_SITE_URL} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Website</a>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={toggleTheme} aria-label="Toggle theme">
-              {isDark ? <Sun size={14} /> : <Moon size={14} />}
-            </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
               <LogOut size={14} /> Logout
             </button>

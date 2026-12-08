@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
@@ -11,6 +11,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const adminPortal = isAdminHost();
+
+  useEffect(() => {
+    if (adminPortal) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  }, [adminPortal]);
 
   const signIn = async (event) => {
     event.preventDefault();
