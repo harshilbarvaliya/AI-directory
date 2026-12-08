@@ -5695,7 +5695,7 @@ footer [style*="linear-gradient"] {
   --page-mouse-x: 50%;
   --page-mouse-y: 20%;
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
 }
 
@@ -20456,7 +20456,7 @@ main .page-hero-title {
   scroll-margin-top: 6.5rem;
 }
 
-.blog-section-card .blog-markdown-prose > h2:first-child {
+.blog-section-card .blog-markdown-prose>h2:first-child {
   margin-top: 0;
 }
 
