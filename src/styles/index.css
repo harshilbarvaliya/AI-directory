@@ -20432,6 +20432,40 @@ main .page-hero-title {
 }
 
 /* Clean Editorial Blog Prose (themed to Online AI Tools Directory tokens) */
+.blog-header-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.1);
+  color: var(--accent-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.blog-article-surface {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.blog-toc-card ul {
+  max-height: calc(100vh - 11rem);
+  overflow-y: auto;
+}
+
+.blog-markdown-prose h2[id] {
+  scroll-margin-top: 6.5rem;
+}
+
 .blog-markdown-prose {
   font-size: 1rem;
   line-height: 1.78;
@@ -20725,6 +20759,7 @@ main .page-hero-title {
   .blog-md-cta-card {
     grid-template-columns: 1fr;
   }
+
   .blog-md-cta-action {
     align-items: flex-start;
   }

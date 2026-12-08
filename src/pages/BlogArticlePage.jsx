@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
 import { useBlogData } from '../utils/catalogOverrides';
-import { renderMarkdown } from '../utils/renderMarkdown';
+import { extractMarkdownHeadings, renderMarkdown } from '../utils/renderMarkdown';
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
@@ -56,6 +56,20 @@ export default function BlogArticlePage() {
         }
       ];
 
+  const mdHeadings = article.content ? extractMarkdownHeadings(article.content) : [];
+  const tocItems = mdHeadings.length > 0
+    ? [
+        ...mdHeadings.filter(h => h.text.toLowerCase() !== 'faqs'),
+        { id: 'faqs', text: 'FAQs' },
+        { id: 'author', text: 'About the author' },
+      ]
+    : [
+        { id: 'overview', text: 'Overview' },
+        ...(Array.isArray(article.points) && article.points.length > 0 ? [{ id: 'checklist', text: 'Practical checklist' }] : []),
+        { id: 'faqs', text: 'FAQs' },
+        { id: 'author', text: 'About the author' },
+      ];
+
   return (
     <article className="blog-detail-page blog-minimal-article-page">
       <div className="container blog-minimal-shell">
@@ -76,11 +90,18 @@ export default function BlogArticlePage() {
         </div>
 
         <header className="blog-minimal-header">
+          {article.category && <span className="blog-header-pill">{article.category}</span>}
           <h1>{article.title}</h1>
           <div className="blog-minimal-meta">
             <span>Last Updated: <time>{article.date}</time></span>
             <span>·</span>
             <span><UserRound size={13} /> {article.author}</span>
+            {article.readTime && (
+              <>
+                <span>·</span>
+                <span><Clock3 size={13} /> {article.readTime}</span>
+              </>
+            )}
           </div>
         </header>
 
@@ -90,11 +111,9 @@ export default function BlogArticlePage() {
             <div className="blog-toc-card">
               <strong>Table of Contents</strong>
               <ul>
-                <li><a href="#overview">Overview</a></li>
-                <li><a href="#checklist">Practical checklist</a></li>
-                <li><a href="#decision">Decision framework</a></li>
-                <li><a href="#faqs">FAQs</a></li>
-                <li><a href="#author">About the author</a></li>
+                {tocItems.map(item => (
+                  <li key={item.id}><a href={`#${item.id}`}>{item.text}</a></li>
+                ))}
               </ul>
             </div>
           </aside>
@@ -105,6 +124,7 @@ export default function BlogArticlePage() {
               <BlogVisual article={article} large />
             </div>
 
+            <div className="blog-article-surface">
             <section id="overview" className="blog-minimal-section">
               {article.intro && <p>{article.intro}</p>}
               {Array.isArray(article.contentBlocks) && article.contentBlocks.length > 0 ? (
@@ -186,6 +206,7 @@ export default function BlogArticlePage() {
                 ))}
               </div>
             </section>
+            </div>
 
             <section id="author" className="blog-author-card">
               <div className="blog-author-avatar">

@@ -1,5 +1,31 @@
 import React from 'react';
 
+export function slugifyHeading(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
+
+export function extractMarkdownHeadings(source) {
+  const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
+  const seen = new Map();
+  const headings = [];
+  for (const line of lines) {
+    const m = line.trim().match(/^##\s+(.*)$/);
+    if (!m) continue;
+    const raw = m[1].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`~]/g, '').trim();
+    if (!raw) continue;
+    const base = slugifyHeading(raw) || 'section';
+    const count = (seen.get(base) || 0) + 1;
+    seen.set(base, count);
+    const id = count > 1 ? `${base}-${count}` : base;
+    headings.push({ id, text: raw });
+  }
+  return headings;
+}
+
 function parseInline(text) {
   const parts = [];
   const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|<a\s+[^>]+>[\s\S]*?<\/a>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/gi;
@@ -143,6 +169,7 @@ function renderHtmlCtaBlock(html, key) {
 export function renderMarkdown(source) {
   const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
   const blocks = [];
+  const headingSeen = new Map();
   let i = 0;
   let key = 0;
 
@@ -175,7 +202,15 @@ export function renderMarkdown(source) {
       const hMatch = trimmed.match(/^(#{2,6})\s+(.*)$/);
       const level = hMatch[1].length;
       const Tag = `h${level}`;
-      blocks.push(<Tag key={key++}>{parseInline(hMatch[2])}</Tag>);
+      let id;
+      if (level === 2) {
+        const plain = hMatch[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`~]/g, '').trim();
+        const base = slugifyHeading(plain) || 'section';
+        const count = (headingSeen.get(base) || 0) + 1;
+        headingSeen.set(base, count);
+        id = count > 1 ? `${base}-${count}` : base;
+      }
+      blocks.push(<Tag key={key++} id={id}>{parseInline(hMatch[2])}</Tag>);
       i += 1;
     } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
       const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
