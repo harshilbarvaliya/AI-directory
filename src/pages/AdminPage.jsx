@@ -2070,14 +2070,10 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [category, setCategory] = useState(blog.category || categoryOptions[0] || 'Buying guides');
   const [excerpt, setExcerpt] = useState(blog.excerpt || '');
-  const [date, setDate] = useState(blog.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
-  const [readTime, setReadTime] = useState(blog.readTime || '6 min read');
   const [author, setAuthor] = useState(blog.author || 'Online AI Tools Directory Editorial');
   const [authorBio, setAuthorBio] = useState(
     blog.authorBio || 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.'
   );
-  const [accent, setAccent] = useState(blog.accent || 'indigo');
-  const [logosText, setLogosText] = useState((blog.logos || []).join(', '));
   const [coverImage, setCoverImage] = useState(blog.coverImage || '');
   const [coverMeta, setCoverMeta] = useState(blog.coverMeta || {
     fileName: `${blog.slug || 'blog-cover'}.webp`,
@@ -2089,15 +2085,7 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
   const [showCoverModal, setShowCoverModal] = useState(false);
   const [coverError, setCoverError] = useState('');
 
-  const [intro, setIntro] = useState(blog.intro || '');
-  const [content, setContent] = useState(blog.content || '');
-  const [points, setPoints] = useState(() => (
-    Array.isArray(blog.points) && blog.points.length > 0 ? blog.points : ['']
-  ));
-  const [calloutTitle, setCalloutTitle] = useState(blog.calloutTitle || 'Editorial reminder');
-  const [calloutText, setCalloutText] = useState(
-    blog.calloutText || 'Online AI Tools Directory provides independent discovery information. Features, pricing, and provider terms can change, so verify important commercial details before purchasing.'
-  );
+  const [content, setContent] = useState(blog.content || blog.intro || '');
   const [faqs, setFaqs] = useState(() => (
     Array.isArray(blog.faqs) && blog.faqs.length > 0 ? blog.faqs : [{ q: '', a: '' }]
   ));
@@ -2110,7 +2098,7 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
 
   const handleCoverUpload = (file) => {
     compressWebpUpload(file, {
-      label: 'Blog Cover',
+      label: 'Blog Image',
       maxWidth: 960,
       targetMaxChars: 95000,
       onError: setCoverError,
@@ -2126,6 +2114,8 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
     e.preventDefault();
     const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
+    const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+    const autoReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
     onSave({
       blogId,
       slug: cleanSlug,
@@ -2139,19 +2129,15 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
       metaDescription: metaDescription.trim() || excerpt,
       extra: {
         slug: cleanSlug,
-        date,
-        readTime,
+        date: blog.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+        readTime: blog.readTime || autoReadTime,
         authorBio,
-        accent,
+        accent: blog.accent || 'indigo',
         icon: blog.icon || 'sparkles',
-        logos: logosText.split(',').map(s => s.trim()).filter(Boolean),
+        logos: blog.logos || [],
         coverImage,
         coverMeta,
-        intro,
         content,
-        points: points.map(s => s.trim()).filter(Boolean),
-        calloutTitle,
-        calloutText,
         faqs: faqs.map(f => ({ q: f.q.trim(), a: f.a.trim() })).filter(f => f.q && f.a),
         metaKeywords
       }
@@ -2182,21 +2168,21 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           <section className="admin-card">
             <div className="admin-card-head">
               <div>
-                <h2>Blog Cover (.webp) &amp; Core Details</h2>
-                <p>Click the cover box to upload .webp media and set File Name &amp; Alternative Text.</p>
+                <h2>Blog Image (.webp) &amp; Details</h2>
+                <p>Click the image box to upload .webp media and edit File Name &amp; Alternative Text.</p>
               </div>
             </div>
 
             {coverError && <div className="admin-notice is-error" role="alert">{coverError}</div>}
 
             <div className="admin-field">
-              <label>Cover Image (.webp)</label>
+              <label>Blog Image (.webp)</label>
               <button
                 type="button"
                 className="admin-gallery-preview is-wide admin-gallery-upload is-checkered"
                 onClick={() => setShowCoverModal(true)}
               >
-                {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog cover'} /> : <span>Click to add .webp cover image (optional)</span>}
+                {coverImage ? <img src={coverImage} alt={coverMeta.alt || title || 'Blog image'} /> : <span>Click to add .webp blog image</span>}
               </button>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
                 <small className="admin-media-caption" style={{ marginTop: 0 }}>{coverMeta.fileName} · Alt: {coverMeta.alt || '—'}</small>
@@ -2208,7 +2194,7 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
 
             <div className="admin-form-grid" style={{ marginTop: '1rem' }}>
               <div className="admin-field">
-                <label>Blog Title *</label>
+                <label>Title *</label>
                 <input
                   value={title}
                   onChange={e => {
@@ -2218,7 +2204,7 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
                       setSlug(val.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
                     }
                   }}
-                  placeholder="Best AI Tools for ..."
+                  placeholder="Enter blog title..."
                   required
                 />
               </div>
@@ -2230,101 +2216,46 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
                     setSlugTouched(true);
                     setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
                   }}
-                  placeholder="best-ai-tools"
+                  placeholder="blog-slug"
                   required
                 />
                 <small className="admin-media-caption">URL: /blog/{slug || 'blog-slug'}</small>
               </div>
               <div className="admin-field">
-                <label>Category *</label>
+                <label>Blog Category *</label>
                 <select value={category} onChange={e => setCategory(e.target.value)}>
                   {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
-              <div className="admin-field">
-                <label>Visual Accent (fallback if no cover)</label>
-                <select value={accent} onChange={e => setAccent(e.target.value)}>
-                  <option value="indigo">Indigo</option>
-                  <option value="violet">Violet</option>
-                  <option value="cyan">Cyan</option>
-                  <option value="emerald">Emerald</option>
-                </select>
-              </div>
-              <div className="admin-field">
-                <label>Date / Last Updated</label>
-                <input value={date} onChange={e => setDate(e.target.value)} placeholder="8 Dec 2026" />
-              </div>
-              <div className="admin-field">
-                <label>Read Time</label>
-                <input value={readTime} onChange={e => setReadTime(e.target.value)} placeholder="6 min read" />
-              </div>
-              <div className="admin-field">
-                <label>Author Name</label>
-                <input value={author} onChange={e => setAuthor(e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Tool Domains for Visual (comma separated)</label>
-                <input value={logosText} onChange={e => setLogosText(e.target.value)} placeholder="chatgpt.com, claude.ai" />
-              </div>
             </div>
 
             <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>Short Excerpt / Summary *</label>
-              <textarea rows={2} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on the /blog listing page..." required />
-            </div>
-
-            <div className="admin-field" style={{ marginTop: '0.85rem' }}>
-              <label>Author Bio</label>
-              <textarea rows={2} value={authorBio} onChange={e => setAuthorBio(e.target.value)} />
+              <label>Short Description *</label>
+              <textarea rows={2} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on the blog listing page..." required />
             </div>
           </section>
 
           <section className="admin-card">
             <div className="admin-card-head">
               <div>
-                <h2>Article Content (Markdown)</h2>
-                <p>Headings (## / ###) automatically build the Table of Contents on the live blog page.</p>
+                <h2>Blog Content</h2>
+                <p>Use the formatting toolbar or write Markdown directly.</p>
               </div>
-            </div>
-            <div className="admin-field" style={{ marginBottom: '0.9rem' }}>
-              <label>Introduction</label>
-              <textarea rows={3} value={intro} onChange={e => setIntro(e.target.value)} placeholder="Opening paragraph..." />
             </div>
             <RichMarkdownEditor
               value={content}
               onChange={setContent}
-              placeholder="Write full blog sections using ## Heading, bullet lists, **bold**, links, or quotes..."
+              placeholder="Write full blog content in Rich Text or Markdown..."
             />
-            <div style={{ marginTop: '1rem' }}>
-              <BulletListEditor
-                label="Key Checklist Points"
-                tone="pro"
-                items={points}
-                onChange={setPoints}
-                placeholder="Add a practical checklist point..."
-                addLabel="+ Add Point"
-              />
-            </div>
           </section>
 
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Callout Note &amp; FAQs</h2></div></div>
-            <div className="admin-form-grid" style={{ marginBottom: '1rem' }}>
-              <div className="admin-field">
-                <label>Callout Title</label>
-                <input value={calloutTitle} onChange={e => setCalloutTitle(e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Callout Message</label>
-                <input value={calloutText} onChange={e => setCalloutText(e.target.value)} />
-              </div>
-            </div>
-
+            <div className="admin-card-head"><div><h2>Blog FAQs</h2></div></div>
             <div className="admin-repeat-list">
               {faqs.map((faq, idx) => (
                 <div className="admin-repeat-item" key={idx}>
                   <div className="admin-repeat-head">
-                    <label>FAQ Question</label>
+                    <label>Question</label>
                     <button
                       type="button"
                       className="admin-trash-btn"
@@ -2360,6 +2291,18 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
               </button>
             </div>
           </section>
+
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Author Details</h2></div></div>
+            <div className="admin-field">
+              <label>Author Name</label>
+              <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+            </div>
+            <div className="admin-field" style={{ marginTop: '0.75rem' }}>
+              <label>Author Bio</label>
+              <textarea rows={2} value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
+            </div>
+          </section>
         </div>
 
         <div className="admin-editor-col">
@@ -2372,7 +2315,7 @@ function UpdateBlogView({ blog, saving, onSave, isNew = false }) {
           </section>
 
           <section className="admin-card">
-            <div className="admin-card-head"><div><h2>SEO Meta Information</h2></div></div>
+            <div className="admin-card-head"><div><h2>SEO Data</h2></div></div>
             <div className="admin-field">
               <label>Meta Title</label>
               <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
