@@ -2183,12 +2183,12 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
             onChange={e => onChange(e.target.value)}
             placeholder={placeholder}
           />
-          <div className="admin-rte-preview tool-profile-markdown">
+          <div className="admin-rte-preview tool-profile-markdown blog-markdown-prose">
             {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
           </div>
         </div>
       ) : mode === 'preview' ? (
-        <div className="admin-rte-preview tool-profile-markdown">
+        <div className="admin-rte-preview tool-profile-markdown blog-markdown-prose">
           {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
         </div>
       ) : (

@@ -128,7 +128,7 @@ export default function BlogArticlePage() {
                   ))}
                 </div>
               ) : article.content ? (
-                <div className="tool-profile-markdown" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
+                <div className="tool-profile-markdown blog-markdown-prose" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
                   {renderMarkdown(article.content)}
                 </div>
               ) : (

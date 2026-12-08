@@ -68,6 +68,78 @@ function parseInline(text) {
   return parts;
 }
 
+function extractTagText(html, regex) {
+  const m = html.match(regex);
+  return m ? m[1].replace(/<[^>]+>/g, '').trim() : '';
+}
+
+function safeUrl(url, fallback = '#') {
+  const val = String(url || '').trim();
+  return /^(https?:\/\/|\/|#)/i.test(val) ? val : fallback;
+}
+
+function renderHtmlCtaBlock(html, key) {
+  const isHorizontal = /horizontal-cta-banner/i.test(html);
+  const imgSrcMatch = html.match(/<img[^>]*src\s*=\s*["']([^"']+)["']/i);
+  const imgAltMatch = html.match(/<img[^>]*alt\s*=\s*["']([^"']*)["']/i);
+  const imgSrc = imgSrcMatch?.[1]?.trim() || '';
+  const safeImgSrc = /^(https?:\/\/|\/|data:image\/)/i.test(imgSrc) ? imgSrc : '';
+  const badge = extractTagText(html, /class\s*=\s*["'][^"']*(?:cta-badge-tag|cta-badge)[^"']*["'][^>]*>([\s\S]*?)<\/div|span>/i)
+    || extractTagText(html, /<span[^>]*class\s*=\s*["'][^"']*cta-badge[^"']*["'][^>]*>([\s\S]*?)<\/span>/i)
+    || extractTagText(html, /<div[^>]*class\s*=\s*["'][^"']*cta-badge[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+  const title = extractTagText(html, /<h3[^>]*>([\s\S]*?)<\/h3>/i);
+  const desc = extractTagText(html, /<p[^>]*>([\s\S]*?)<\/p>/i);
+  const bullets = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map(m => m[1].replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+  const linkMatch = html.match(/<a[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/i);
+  const href = safeUrl(linkMatch?.[1], '/');
+  const btnText = linkMatch ? linkMatch[2].replace(/<svg[\s\S]*?<\/svg>/gi, '').replace(/<[^>]+>/g, '').trim() : 'Get Started';
+  const guarantee = extractTagText(html, /class\s*=\s*["'][^"']*(?:cta-guarantee-lbl|guarantee)[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
+
+  if (isHorizontal) {
+    return (
+      <div key={key} className="blog-md-cta-horizontal">
+        <div className="blog-md-cta-content">
+          {badge && <span className="blog-md-cta-badge">{badge}</span>}
+          {title && <h3>{title}</h3>}
+          {desc && <p>{desc}</p>}
+        </div>
+        <div className="blog-md-cta-action">
+          <a href={href} className="blog-md-cta-btn" target={/^https?:\/\//i.test(href) ? '_blank' : undefined} rel={/^https?:\/\//i.test(href) ? 'noopener noreferrer' : undefined}>
+            {btnText} →
+          </a>
+          {guarantee && <span className="blog-md-cta-guarantee">{guarantee}</span>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div key={key} className="blog-md-cta-card">
+      {safeImgSrc && (
+        <div className="blog-md-cta-media">
+          <img src={safeImgSrc} alt={imgAltMatch?.[1] || title || 'Featured'} loading="lazy" decoding="async" />
+        </div>
+      )}
+      <div className="blog-md-cta-body">
+        {badge && <span className="blog-md-cta-badge">{badge}</span>}
+        {title && <h3>{title}</h3>}
+        {desc && <p>{desc}</p>}
+        {bullets.length > 0 && (
+          <ul className="blog-md-cta-bullets">
+            {bullets.map((b, idx) => <li key={idx}>{b}</li>)}
+          </ul>
+        )}
+        <div className="blog-md-cta-foot">
+          <a href={href} className="blog-md-cta-btn" target={/^https?:\/\//i.test(href) ? '_blank' : undefined} rel={/^https?:\/\//i.test(href) ? 'noopener noreferrer' : undefined}>
+            {btnText} →
+          </a>
+          {guarantee && <span className="blog-md-cta-guarantee">{guarantee}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function renderMarkdown(source) {
   const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
   const blocks = [];
@@ -84,8 +156,21 @@ export function renderMarkdown(source) {
     }
 
     if (trimmed === '---' || trimmed === '***') {
-      blocks.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '1.5rem 0' }} />);
+      blocks.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '1.75rem 0' }} />);
       i += 1;
+    } else if (/^<div\b[^>]*class\s*=\s*["'][^"']*(?:blog-embedded-cta|horizontal-cta-banner)[^"']*["']/i.test(trimmed)) {
+      const htmlLines = [];
+      let depth = 0;
+      while (i < lines.length) {
+        const cur = lines[i];
+        htmlLines.push(cur);
+        const opens = (cur.match(/<div\b/gi) || []).length;
+        const closes = (cur.match(/<\/div>/gi) || []).length;
+        depth += opens - closes;
+        i += 1;
+        if (depth <= 0) break;
+      }
+      blocks.push(renderHtmlCtaBlock(htmlLines.join('\n'), key++));
     } else if (/^#{2,6}\s+/.test(trimmed)) {
       const hMatch = trimmed.match(/^(#{2,6})\s+(.*)$/);
       const level = hMatch[1].length;
@@ -168,7 +253,7 @@ export function renderMarkdown(source) {
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+)/.test(lines[i].trim())
+        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+|<div\b|---|\*\*\*)/i.test(lines[i].trim())
       ) {
         paraLines.push(lines[i].trim());
         i += 1;
