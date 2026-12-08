@@ -198,12 +198,20 @@ export function getMergedBlogArticles(blogMap, authorMap = {}) {
 
 export function useBlogData() {
   const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {} });
+  const [loading, setLoading] = useState(() => !cachedData);
 
   useEffect(() => {
     let cancelled = false;
-    loadCatalogOverrides().then((data) => {
-      if (!cancelled) setOverrides(data);
-    });
+    loadCatalogOverrides()
+      .then((data) => {
+        if (!cancelled) {
+          setOverrides(data);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => { cancelled = true; };
   }, []);
 
@@ -212,5 +220,5 @@ export function useBlogData() {
     [overrides.blogMap, overrides.authorMap]
   );
 
-  return { articles, blogMap: overrides.blogMap, authorMap: overrides.authorMap };
+  return { articles, blogMap: overrides.blogMap, authorMap: overrides.authorMap, loading };
 }

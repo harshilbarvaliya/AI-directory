@@ -20,9 +20,87 @@ import { renderMarkdown, splitMarkdownByH2 } from '../utils/renderMarkdown';
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
-  const { articles: blogArticles } = useBlogData();
+  const { articles: blogArticles, loading } = useBlogData();
   const article = blogArticles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
+
+  const mdSections = article?.content ? splitMarkdownByH2(article.content) : [];
+  const tocItems = mdSections.length > 0
+    ? [
+        ...mdSections.map(s => ({ id: s.id, text: s.heading || 'Overview' })),
+        { id: 'faqs', text: 'FAQs' },
+        { id: 'author', text: 'About the author' },
+      ]
+    : [
+        { id: 'overview', text: 'Overview' },
+        ...(Array.isArray(article?.points) && article.points.length > 0 ? [{ id: 'checklist', text: 'Practical checklist' }] : []),
+        { id: 'faqs', text: 'FAQs' },
+        { id: 'author', text: 'About the author' },
+      ];
+
+  const [activeTocId, setActiveTocId] = useState(tocItems[0]?.id || 'overview');
+  const [readProgress, setReadProgress] = useState(0);
+  const tocListRef = useRef(null);
+  const articleBodyRef = useRef(null);
+
+  useEffect(() => {
+    if (!article) return;
+    const ids = tocItems.map(t => t.id);
+    if (!ids.length) return;
+    setActiveTocId(ids[0]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveTocId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-15% 0px -65% 0px', threshold: 0 }
+    );
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [article?.slug, article?.content]);
+
+  useEffect(() => {
+    if (!article) return;
+    const onScroll = () => {
+      const el = articleBodyRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
+      const passed = Math.min(total, Math.max(0, -rect.top + window.innerHeight * 0.2));
+      setReadProgress(Math.round((passed / total) * 100));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [article?.slug]);
+
+  useEffect(() => {
+    const list = tocListRef.current;
+    if (!list) return;
+    const activeLink = list.querySelector('a.is-active');
+    if (activeLink) {
+      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [activeTocId]);
+
+  if (!article && loading) {
+    return (
+      <article className="blog-detail-page blog-minimal-article-page">
+        <div className="container blog-minimal-shell">
+          <div className="route-loader" role="status" aria-live="polite" style={{ minHeight: '55vh' }}>
+            <span className="route-loader-spinner" aria-hidden="true" />
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   if (!article) return <Navigate to="/blog" replace />;
 
@@ -55,70 +133,6 @@ export default function BlogArticlePage() {
           a: 'Confirm whether your prompts and uploaded files are excluded from model training by default, and check SOC 2, GDPR, or workspace access controls.'
         }
       ];
-
-  const mdSections = article.content ? splitMarkdownByH2(article.content) : [];
-  const tocItems = mdSections.length > 0
-    ? [
-        ...mdSections.map(s => ({ id: s.id, text: s.heading || 'Overview' })),
-        { id: 'faqs', text: 'FAQs' },
-        { id: 'author', text: 'About the author' },
-      ]
-    : [
-        { id: 'overview', text: 'Overview' },
-        ...(Array.isArray(article.points) && article.points.length > 0 ? [{ id: 'checklist', text: 'Practical checklist' }] : []),
-        { id: 'faqs', text: 'FAQs' },
-        { id: 'author', text: 'About the author' },
-      ];
-
-  const [activeTocId, setActiveTocId] = useState(tocItems[0]?.id || 'overview');
-  const [readProgress, setReadProgress] = useState(0);
-  const tocListRef = useRef(null);
-  const articleBodyRef = useRef(null);
-
-  useEffect(() => {
-    const ids = tocItems.map(t => t.id);
-    if (!ids.length) return;
-    setActiveTocId(ids[0]);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) {
-          setActiveTocId(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-15% 0px -65% 0px', threshold: 0 }
-    );
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [article.slug, article.content]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const el = articleBodyRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = Math.max(1, el.offsetHeight - window.innerHeight * 0.5);
-      const passed = Math.min(total, Math.max(0, -rect.top + window.innerHeight * 0.2));
-      setReadProgress(Math.round((passed / total) * 100));
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [article.slug]);
-
-  useEffect(() => {
-    const list = tocListRef.current;
-    if (!list) return;
-    const activeLink = list.querySelector('a.is-active');
-    if (activeLink) {
-      activeLink.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  }, [activeTocId]);
 
   return (
     <article className="blog-detail-page blog-minimal-article-page">
