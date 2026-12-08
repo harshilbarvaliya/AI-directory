@@ -48,6 +48,9 @@ export default function Seo() {
 
     async function updateSeo() {
       let seo = staticSeo[pathname];
+      let metaKeywords = '';
+      let ogType = 'website';
+      let ogImage = `${SITE}/assets/og-banner.jpg`;
 
       if (!seo) {
         if (pathname.startsWith('/industries/')) {
@@ -55,9 +58,24 @@ export default function Seo() {
           const industry = industriesMeta.find(x => x.slug === pathname.split('/')[2]);
           if (industry) seo = [`Best AI Tools for ${industry.name} | Online AI Tools Directory`, industry.description];
         } else if (pathname.startsWith('/blog/')) {
-          const { getBlogArticle } = await import('../../data/blogData');
-          const article = getBlogArticle(pathname.split('/')[2]);
-          if (article) seo = [`${article.title} | Online AI Tools Directory`, article.excerpt];
+          const { loadCatalogOverrides, getMergedBlogArticles } = await import('../../utils/catalogOverrides');
+          const data = await loadCatalogOverrides();
+          const articles = getMergedBlogArticles(data.blogMap, data.authorMap).filter(
+            (a) => a.published !== false && !a.deleted
+          );
+          const slug = pathname.split('/')[2];
+          const article = articles.find((a) => a.slug === slug);
+          if (article) {
+            const titleText = article.seoTitle || `${article.title} | Online AI Tools Directory`;
+            const descText = article.seoDescription || article.intro || article.excerpt || '';
+            seo = [titleText, descText];
+            metaKeywords = article.seoKeywords || '';
+            ogType = 'article';
+            if (article.image) {
+              if (/^https?:\/\//i.test(article.image)) ogImage = article.image;
+              else if (article.image.startsWith('/')) ogImage = `${SITE}${article.image}`;
+            }
+          }
         } else if (
           pathname.startsWith('/tool/') ||
           pathname.startsWith('/categories/') ||
@@ -118,14 +136,17 @@ export default function Seo() {
       // Site-wide noindex, nofollow while domain/launch setup is in progress
       document.title = title;
       setMeta('meta[name="description"]', 'name', 'description').content = description;
+      if (metaKeywords) {
+        setMeta('meta[name="keywords"]', 'name', 'keywords').content = metaKeywords;
+      }
       setMeta('meta[name="robots"]', 'name', 'robots').content = 'noindex, nofollow';
       setMeta('meta[property="og:title"]', 'property', 'og:title').content = title;
       setMeta('meta[property="og:description"]', 'property', 'og:description').content = description;
-      setMeta('meta[property="og:type"]', 'property', 'og:type').content = 'website';
+      setMeta('meta[property="og:type"]', 'property', 'og:type').content = ogType;
       setMeta('meta[property="og:url"]', 'property', 'og:url').content = canonicalUrl;
-      setMeta('meta[property="og:image"]', 'property', 'og:image').content = `${SITE}/assets/og-banner.jpg`;
+      setMeta('meta[property="og:image"]', 'property', 'og:image').content = ogImage;
       setMeta('meta[name="twitter:card"]', 'name', 'twitter:card').content = 'summary_large_image';
-      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image').content = `${SITE}/assets/og-banner.jpg`;
+      setMeta('meta[name="twitter:image"]', 'name', 'twitter:image').content = ogImage;
       let canonical = document.head.querySelector('link[rel="canonical"]');
       if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
       canonical.href = canonicalUrl;
