@@ -156,7 +156,7 @@ export function renderMarkdown(source) {
     }
 
     if (trimmed === '---' || trimmed === '***') {
-      blocks.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid #e2e8f0', margin: '1.75rem 0' }} />);
+      blocks.push(<hr key={key++} className="blog-md-hr" />);
       i += 1;
     } else if (/^<div\b[^>]*class\s*=\s*["'][^"']*(?:blog-embedded-cta|horizontal-cta-banner)[^"']*["']/i.test(trimmed)) {
       const htmlLines = [];
@@ -184,8 +184,8 @@ export function renderMarkdown(source) {
       const safeSrc = /^(https?:\/\/|\/|data:image\/)/i.test(src) ? src : '';
       if (safeSrc) {
         blocks.push(
-          <figure key={key++} style={{ margin: '1.15rem 0', borderRadius: '12px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
-            <img src={safeSrc} alt={alt} loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} />
+          <figure key={key++} className="blog-md-figure">
+            <img src={safeSrc} alt={alt} loading="lazy" decoding="async" />
           </figure>
         );
       }
@@ -209,14 +209,12 @@ export function renderMarkdown(source) {
         i += 1;
       }
       blocks.push(
-        <div key={key++} style={{ overflowX: 'auto', margin: '1rem 0' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+        <div key={key++} className="blog-md-table-wrap">
+          <table className="blog-md-table">
             <thead>
               <tr>
                 {headers.map((h, hi) => (
-                  <th key={hi} style={{ textAlign: 'left', padding: '0.6rem 0.75rem', borderBottom: '2px solid #e2e8f0', background: '#f8fafc', fontWeight: 700 }}>
-                    {parseInline(h)}
-                  </th>
+                  <th key={hi}>{parseInline(h)}</th>
                 ))}
               </tr>
             </thead>
@@ -224,9 +222,7 @@ export function renderMarkdown(source) {
               {rows.map((r, ri) => (
                 <tr key={ri}>
                   {r.map((cell, ci) => (
-                    <td key={ci} style={{ padding: '0.55rem 0.75rem', borderBottom: '1px solid #e2e8f0' }}>
-                      {parseInline(cell)}
-                    </td>
+                    <td key={ci}>{parseInline(cell)}</td>
                   ))}
                 </tr>
               ))}
