@@ -7702,7 +7702,7 @@ footer [style*="linear-gradient"] {
 }
 
 .home-category-explorer-head h2 {
-  margin: .85rem 0 .55rem;
+  margin: 1.15rem 0 0.95rem;
   font-size: clamp(2rem, 4vw, 3.15rem);
   line-height: 1.05;
   letter-spacing: -.05em;
@@ -21128,7 +21128,7 @@ main .page-hero-title {
 }
 
 /* Live Searchbar Autocomplete Suggestions */
-.public-site-main .page-wrapper > .page-hero:has(.search-suggestions-dropdown) {
+.public-site-main .page-wrapper>.page-hero:has(.search-suggestions-dropdown) {
   overflow: visible !important;
   z-index: 20;
 }
