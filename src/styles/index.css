@@ -7702,10 +7702,11 @@ footer [style*="linear-gradient"] {
 }
 
 .home-category-explorer-head h2 {
-  margin: 1.15rem 0 0.95rem;
+  margin: .85rem 0 .55rem;
   font-size: clamp(2rem, 4vw, 3.15rem);
-  line-height: 1.05;
-  letter-spacing: -.05em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  word-spacing: 0.08em;
 }
 
 .home-category-explorer-head p {
