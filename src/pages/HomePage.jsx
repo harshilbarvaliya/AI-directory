@@ -201,9 +201,6 @@ export default function HomePage() {
           <h1><span className="hero-title-main">Find and Compare <span>AI Tools</span></span><span className="hero-accent-line">for Work and Business</span></h1>
           <p>Discover AI software for writing, coding, marketing, design and research. Compare features, pricing, free plans and practical limitations before you choose.</p>
           <SearchBar className="home-hero-search" placeholder="Search AI tools by name, task or category..." showChips={false} />
-          <div className="hero-simple-actions">
-            <Button to="/categories" variant="primary" size="lg" icon={ArrowRight} iconPosition="right">Browse categories</Button>
-          </div>
         </div>
       </section>
 
