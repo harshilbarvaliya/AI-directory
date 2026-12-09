@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Search, Sparkles, Filter } from 'lucide-react';
 import ToolCard from '../components/cards/ToolCard';
-import SearchBar from '../components/common/SearchBar';
+import SearchBar, { scoreToolMatch } from '../components/common/SearchBar';
 import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function SearchResultsPage() {
@@ -18,18 +18,17 @@ export default function SearchResultsPage() {
   }[pricing] || '';
 
   const results = useMemo(() => {
-    const lower = query.toLowerCase();
-    return tools.filter(tool => {
-      const matchesQuery = !query.trim() ||
-        tool.name.toLowerCase().includes(lower) ||
-        tool.tagline.toLowerCase().includes(lower) ||
-        tool.category.toLowerCase().includes(lower) ||
-        (tool.tasks && tool.tasks.some(task => task.toLowerCase().includes(lower))) ||
-        (tool.features && tool.features.some(feature => feature.toLowerCase().includes(lower)));
-      const matchesPricing = !pricing ||
-        (pricing === 'trial' ? tool.freeTrial : tool.pricingType.toLowerCase() === pricing);
-      return matchesQuery && matchesPricing;
-    });
+    const q = query.trim();
+    return tools
+      .map(tool => ({ tool, score: q ? scoreToolMatch(tool, q) : 1 }))
+      .filter(({ tool, score }) => {
+        if (q && score <= 0) return false;
+        const matchesPricing = !pricing ||
+          (pricing === 'trial' ? tool.freeTrial : String(tool.pricingType || '').toLowerCase() === pricing);
+        return matchesPricing;
+      })
+      .sort((a, b) => b.score - a.score)
+      .map(entry => entry.tool);
   }, [tools, query, pricing]);
 
   return (
@@ -46,7 +45,7 @@ export default function SearchResultsPage() {
           Found {results.length} directory {results.length === 1 ? 'listing' : 'listings'} matching your selection.
         </p>
         <div style={{ marginTop: '1.5rem' }}>
-          <SearchBar placeholder="Try searching another tool, workflow, or capability..." showChips={false} />
+          <SearchBar placeholder="Try searching another tool, workflow, or capability..." initialQuery={query} showChips={false} />
         </div>
       </div>
 
