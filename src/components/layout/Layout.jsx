@@ -63,6 +63,72 @@ export default function Layout({ children }) {
     return () => observer.disconnect();
   }, [pathname, bandCount]);
 
+  // Consistent scroll-reveal animations across all public pages (lazy routes + async Neon cards)
+  React.useEffect(() => {
+    if (isAdmin || pathname === '/' || typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const root = document.querySelector('.public-site-main');
+    if (!root || !('IntersectionObserver' in window)) return undefined;
+
+    const selector = [
+      '.page-hero',
+      '.page-feature-hero',
+      '.blog-hero',
+      '.blog-minimal-header',
+      '.categories-minimal-head',
+      '.tool-profile-hero',
+      '.directory-filter-panel',
+      '.content-section',
+      '.simple-panel',
+      '.tool-card-minimal',
+      '.blog-card',
+      '.blog-related-card',
+      '.blog-section-card',
+      '.categories-minimal-card',
+      '.glass-card',
+      '.pricing-card',
+      '.blog-author-card',
+      '.page-support-section'
+    ].join(', ');
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    const registerNodes = () => {
+      const nodes = root.querySelectorAll(selector);
+      nodes.forEach((el) => {
+        if (el.dataset.siteRevealBound === '1') return;
+        el.dataset.siteRevealBound = '1';
+        el.classList.add('site-reveal');
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.95) {
+          requestAnimationFrame(() => el.classList.add('is-revealed'));
+        } else {
+          io.observe(el);
+        }
+      });
+    };
+
+    registerNodes();
+    const mo = new MutationObserver(() => registerNodes());
+    mo.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
+  }, [pathname, isAdmin]);
+
   const handlePointerMove = (event) => {
     if (isAdmin || pathname === '/' || !effectMode.pointer) return;
     const main = event.currentTarget;
