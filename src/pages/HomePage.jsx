@@ -405,33 +405,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {latestBlogs.length > 0 && (
-        <section className="section directory-section home-blog-section">
-          <div className="container">
-            <SectionHeader
-              label="From the blog"
-              title="Latest AI guides & tool reviews"
-              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
-              to="/blog"
-              action="View all posts"
-            />
-            <div className="blog-related-grid">
-              {latestBlogs.map(article => (
-                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
-                  <BlogVisual article={article} />
-                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
-                  <strong>{article.title}</strong>
-                  {(article.intro || article.excerpt) && (
-                    <p>{article.intro || article.excerpt}</p>
-                  )}
-                  <b>Read article <ArrowRight size={14} /></b>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="section directory-section home-tasks-section">
         <div className="container home-finder-panel">
           <div className="home-finder-copy">
@@ -517,18 +490,6 @@ export default function HomePage() {
                 <ArrowRight size={16} />
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section directory-section directory-section-alt home-review-section">
-        <div className="container">
-          <SectionHeader label="Our review standards" title="How we review and classify AI software" description="A transparent process for accurate listings, practical evaluations and clearly disclosed promotions." to="/review-methodology" action="Read our methodology" />
-          <div className="home-review-process">
-            <article><span>01</span><ClipboardCheck size={22} /><h3>Confirm the product</h3><p>We check the official website, public availability, category and core product claims before publishing a listing.</p></article>
-            <article><span>02</span><Camera size={22} /><h3>Test practical workflows</h3><p>Hands-on conclusions and screenshots are published only for products the editorial team has directly tested.</p></article>
-            <article><span>03</span><BadgeCheck size={22} /><h3>Review pricing and limits</h3><p>We record free access, starting prices, trials and important plan limitations that may affect your decision.</p></article>
-            <article><span>04</span><ShieldCheck size={22} /><h3>Keep advertising separate</h3><p>Paid placement is clearly marked and never changes organic rankings, comparisons or editorial conclusions.</p></article>
           </div>
         </div>
       </section>
