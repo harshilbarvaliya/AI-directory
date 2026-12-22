@@ -8,13 +8,16 @@ import {
   ShieldCheck, Sparkles, Users, WandSparkles
 } from 'lucide-react';
 import TaskCard from '../components/cards/TaskCard';
+import BlogVisual from '../components/common/BlogVisual';
 import Button from '../components/common/Button';
 import SearchBar from '../components/common/SearchBar';
 import { tasks, comparisons, deals } from '../data/mockData';
-import { useCatalogData } from '../utils/catalogOverrides';
+import { useBlogData, useCatalogData } from '../utils/catalogOverrides';
 
 export default function HomePage() {
   const { tools, categories } = useCatalogData();
+  const { articles: blogArticles } = useBlogData();
+  const latestBlogs = blogArticles.slice(0, 3);
   const heroRef = useRef(null);
   const heroPointerFrame = useRef(null);
   const categoryScrollRef = useRef(null);
@@ -403,6 +406,33 @@ export default function HomePage() {
         </div>
       </section>
 
+      {latestBlogs.length > 0 && (
+        <section className="section directory-section home-blog-section">
+          <div className="container">
+            <SectionHeader
+              label="From the blog"
+              title="Latest AI guides & tool reviews"
+              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
+              to="/blog"
+              action="View all posts"
+            />
+            <div className="blog-related-grid">
+              {latestBlogs.map(article => (
+                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
+                  <BlogVisual article={article} />
+                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
+                  <strong>{article.title}</strong>
+                  {(article.intro || article.excerpt) && (
+                    <p>{article.intro || article.excerpt}</p>
+                  )}
+                  <b>Read article <ArrowRight size={14} /></b>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="section directory-section home-tasks-section">
         <div className="container home-finder-panel">
           <div className="home-finder-copy">
@@ -438,6 +468,33 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {latestBlogs.length > 0 && (
+        <section className="section directory-section home-blog-section">
+          <div className="container">
+            <SectionHeader
+              label="From the blog"
+              title="Latest AI guides & tool reviews"
+              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
+              to="/blog"
+              action="View all posts"
+            />
+            <div className="blog-related-grid">
+              {latestBlogs.map(article => (
+                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
+                  <BlogVisual article={article} />
+                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
+                  <strong>{article.title}</strong>
+                  {(article.intro || article.excerpt) && (
+                    <p>{article.intro || article.excerpt}</p>
+                  )}
+                  <b>Read article <ArrowRight size={14} /></b>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section directory-section home-tasks-section">
         <div className="container">
