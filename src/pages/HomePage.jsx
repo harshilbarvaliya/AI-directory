@@ -425,13 +425,13 @@ export default function HomePage() {
         <div className="container">
           <SectionHeader label="Make a confident choice" title="Independent guides and AI tool comparisons" description="Understand features, pricing, privacy considerations and workflow fit before choosing software." to="/blog" action="View all guides" />
           <div className="home-guide-grid">
-            <Link to="/blog" className="home-guide-card">
-              <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>01</small></div>
-              <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
-            </Link>
             <Link to="/compare" className="home-guide-card">
-              <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>02</small></div>
+              <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>01</small></div>
               <span>Comparison</span><h3>Compare features, pricing and limitations</h3><p>Review leading tools side by side and look beyond product marketing claims.</p><b>Explore comparisons <ArrowRight size={16} /></b>
+            </Link>
+            <Link to="/blog" className="home-guide-card">
+              <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>02</small></div>
+              <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
             </Link>
             <Link to="/free-ai-tools" className="home-guide-card">
               <div className="home-guide-card-top"><i><Sparkles size={23} /></i><small>03</small></div>

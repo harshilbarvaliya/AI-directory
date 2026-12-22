@@ -9457,13 +9457,15 @@ footer [style*="linear-gradient"] {
   content: '';
   position: absolute;
   inset: 0 0 auto;
-  height: 4px;
+  z-index: 2;
+  height: 3px;
   background: var(--guide-accent);
 }
 
 .directory-home .home-guide-grid>a.home-guide-card::after {
   content: '';
   position: absolute;
+  z-index: 0;
   width: 170px;
   height: 170px;
   right: -105px;
@@ -9474,12 +9476,14 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .home-guide-grid>a.home-guide-card:hover {
-  border-color: color-mix(in srgb, var(--guide-accent) 38%, var(--home-border)) !important;
-  box-shadow: 0 18px 38px rgba(15, 23, 42, .1) !important;
-  transform: translateY(-5px);
-  background: color-mix(in srgb, var(--guide-tint) 38%, var(--home-surface)) !important;
+  background: color-mix(in srgb, var(--guide-tint) 35%, var(--home-surface)) !important;
   box-shadow: none !important;
   transform: none;
+}
+
+.directory-home .home-guide-grid h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.28;
 }
 
 @media (max-width: 900px) {
@@ -21422,7 +21426,7 @@ main .page-hero-title {
   box-shadow: var(--shadow-md);
 }
 
-.home-blog-card > p {
+.home-blog-card>p {
   padding: 0 0.55rem;
   margin: 0;
   font-size: 0.8rem;
@@ -21434,7 +21438,7 @@ main .page-hero-title {
   overflow: hidden;
 }
 
-.home-blog-card > b {
+.home-blog-card>b {
   margin-top: auto;
   padding: 0.25rem 0.55rem 0;
   display: inline-flex;
