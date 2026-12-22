@@ -441,33 +441,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {latestBlogs.length > 0 && (
-        <section className="section directory-section home-blog-section">
-          <div className="container">
-            <SectionHeader
-              label="From the blog"
-              title="Latest AI guides & tool reviews"
-              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
-              to="/blog"
-              action="View all posts"
-            />
-            <div className="blog-related-grid">
-              {latestBlogs.map(article => (
-                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
-                  <BlogVisual article={article} />
-                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
-                  <strong>{article.title}</strong>
-                  {(article.intro || article.excerpt) && (
-                    <p>{article.intro || article.excerpt}</p>
-                  )}
-                  <b>Read article <ArrowRight size={14} /></b>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       <section className="section directory-section home-tasks-section">
         <div className="container">
           <SectionHeader label="Start with your goal" title="What do you want to achieve?" description="Choose a task to compare AI tools designed for that type of work." />
@@ -530,6 +503,33 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {latestBlogs.length > 0 && (
+        <section className="section directory-section home-blog-section">
+          <div className="container">
+            <SectionHeader
+              label="From the blog"
+              title="Latest AI guides & tool reviews"
+              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
+              to="/blog"
+              action="View all posts"
+            />
+            <div className="blog-related-grid">
+              {latestBlogs.map(article => (
+                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
+                  <BlogVisual article={article} />
+                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
+                  <strong>{article.title}</strong>
+                  {(article.intro || article.excerpt) && (
+                    <p>{article.intro || article.excerpt}</p>
+                  )}
+                  <b>Read article <ArrowRight size={14} /></b>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section directory-section directory-faq-section">
         <div className="container directory-faq-layout">
