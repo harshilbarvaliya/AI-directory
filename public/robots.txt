@@ -10,5 +10,6 @@ Disallow: /reset-password
 Disallow: /submit/new
 Disallow: /submit/success
 Disallow: /search
+Disallow: /*?*
 
 Sitemap: https://onlineaitoolsdirectory.com/sitemap.xml

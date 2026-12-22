@@ -136,13 +136,15 @@ export default function Seo() {
       seo ||= ['Online AI Tools Directory', 'Discover and compare AI tools by task, category, features and pricing.'];
       const [title, description] = seo;
       const canonicalUrl = `${SITE}${pathname === '/' ? '/' : pathname}`;
-      // Site-wide noindex, nofollow while domain/launch setup is in progress
+      const isFilterOrSearch = pathname === '/search' || pathname.startsWith('/search/') || Boolean(search && search.trim().length > 1);
+      // Filter/search query URLs and /search are always noindex, nofollow (and site-wide noindex while launch setup is in progress)
+      const robotsContent = isFilterOrSearch ? 'noindex, nofollow' : 'noindex, nofollow';
       document.title = title;
       setMeta('meta[name="description"]', 'name', 'description').content = description;
       if (metaKeywords) {
         setMeta('meta[name="keywords"]', 'name', 'keywords').content = metaKeywords;
       }
-      setMeta('meta[name="robots"]', 'name', 'robots').content = 'noindex, nofollow';
+      setMeta('meta[name="robots"]', 'name', 'robots').content = robotsContent;
       setMeta('meta[property="og:title"]', 'property', 'og:title').content = title;
       setMeta('meta[property="og:description"]', 'property', 'og:description').content = description;
       setMeta('meta[property="og:type"]', 'property', 'og:type').content = ogType;
