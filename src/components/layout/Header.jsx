@@ -3,8 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 import { prefetchRoute } from '../../utils/prefetch';
 import { apiFetch, setLocalSession } from '../../utils/api';
 import {
+  BadgePercent,
   BookOpen,
   ChevronDown,
+  CircleDollarSign,
   Flame,
   GitCompare,
   LogOut,
@@ -33,6 +35,9 @@ function readSession() {
 
 const discoverQuick = [
   { to: '/free-ai-tools', label: 'Free tools', icon: Tag },
+  { to: '/freemium-ai-tools', label: 'Freemium tools', icon: Sparkles },
+  { to: '/paid-ai-tools', label: 'Paid tools', icon: CircleDollarSign },
+  { to: '/free-trial-ai-tools', label: 'Free trial tools', icon: BadgePercent },
   { to: '/trending', label: 'Trending', icon: Flame },
   { to: '/new', label: 'New releases', icon: Rocket },
   { to: '/launches', label: 'AI launches', icon: Radio }
@@ -55,7 +60,7 @@ export default function Header() {
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
-  const isDiscoverActive = ['/free-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
+  const isDiscoverActive = ['/free-ai-tools', '/freemium-ai-tools', '/paid-ai-tools', '/free-trial-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
   const isCompareActive = location.pathname.startsWith('/compare') || location.pathname.startsWith('/alternative');
 
   const toggleTheme = () => {
@@ -255,6 +260,9 @@ export default function Header() {
                 <Link to="/categories">Categories</Link>
                 <Link to="/industries">Industries</Link>
                 <Link to="/free-ai-tools">Free AI tools</Link>
+                <Link to="/freemium-ai-tools">Freemium tools</Link>
+                <Link to="/paid-ai-tools">Paid tools</Link>
+                <Link to="/free-trial-ai-tools">Free trial tools</Link>
                 <Link to="/trending">Trending</Link>
                 <Link to="/new">New releases</Link>
                 <Link to="/launches">New launches</Link>
