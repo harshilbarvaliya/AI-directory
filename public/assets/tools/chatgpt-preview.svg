@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#ffffff"/>
+  <!-- Left Sidebar -->
+  <rect width="190" height="500" fill="#f8fafc"/>
+  <line x1="190" y1="0" x2="190" y2="500" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="16" y="18" width="158" height="34" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+  <circle cx="34" cy="35" r="7" fill="#10a37f"/>
+  <text x="48" y="39" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0f172a">New Chat</text>
+  <text x="18" y="78" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" fill="#94a3b8">TODAY</text>
+  <rect x="12" y="88" width="166" height="28" rx="6" fill="#eef2ff"/>
+  <text x="22" y="106" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600" fill="#312e81">Q4 SaaS Metrics SQL</text>
+  <text x="22" y="136" font-family="Inter,Arial,sans-serif" font-size="11" fill="#475569">React Server Actions</text>
+  <text x="22" y="164" font-family="Inter,Arial,sans-serif" font-size="11" fill="#475569">Product Launch Brief</text>
+  <text x="22" y="192" font-family="Inter,Arial,sans-serif" font-size="11" fill="#475569">API Rate Limiter</text>
+  <!-- Top bar -->
+  <text x="218" y="36" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0f172a">ChatGPT 4o</text>
+  <rect x="304" y="22" width="52" height="20" rx="10" fill="#ecfdf5"/>
+  <text x="315" y="36" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" fill="#059669">Plus</text>
+  <!-- User prompt bubble -->
+  <rect x="380" y="70" width="380" height="44" rx="14" fill="#f1f5f9"/>
+  <text x="398" y="96" font-family="Inter,Arial,sans-serif" font-size="12" fill="#0f172a">Write a PostgreSQL query to group monthly MRR growth.</text>
+  <!-- Assistant response -->
+  <circle cx="236" cy="146" r="14" fill="#10a37f"/>
+  <path d="M236 138v16M228 146h16" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="262" y="144" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600" fill="#0f172a">Here is an optimized PostgreSQL query using DATE_TRUNC:</text>
+  <rect x="262" y="164" width="498" height="172" rx="10" fill="#0f172a"/>
+  <rect x="262" y="164" width="498" height="30" rx="10" fill="#1e293b"/>
+  <text x="278" y="183" font-family="monospace" font-size="11" fill="#94a3b8">sql</text>
+  <text x="708" y="183" font-family="Inter,Arial,sans-serif" font-size="10" fill="#cbd5e1">Copy</text>
+  <text x="278" y="216" font-family="monospace" font-size="11.5" fill="#7dd3fc">SELECT</text>
+  <text x="328" y="216" font-family="monospace" font-size="11.5" fill="#e2e8f0">DATE_TRUNC('month', created_at) AS month,</text>
+  <text x="278" y="238" font-family="monospace" font-size="11.5" fill="#e2e8f0">  SUM(amount_cents) / 100.0 AS mrr_usd</text>
+  <text x="278" y="260" font-family="monospace" font-size="11.5" fill="#7dd3fc">FROM</text>
+  <text x="314" y="260" font-family="monospace" font-size="11.5" fill="#a7f3d0">subscriptions</text>
+  <text x="278" y="282" font-family="monospace" font-size="11.5" fill="#7dd3fc">WHERE</text>
+  <text x="322" y="282" font-family="monospace" font-size="11.5" fill="#e2e8f0">status = 'active'</text>
+  <text x="278" y="304" font-family="monospace" font-size="11.5" fill="#7dd3fc">GROUP BY</text>
+  <text x="342" y="304" font-family="monospace" font-size="11.5" fill="#e2e8f0">1 ORDER BY 1 DESC;</text>
+  <!-- Insight pills -->
+  <rect x="262" y="352" width="498" height="46" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="278" y="379" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#475569">Includes window comparison for month-over-month retention %</text>
+  <!-- Bottom Composer -->
+  <rect x="220" y="424" width="540" height="52" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="242" y="454" font-family="Inter,Arial,sans-serif" font-size="12.5" fill="#94a3b8">Message ChatGPT...</text>
+  <circle cx="734" cy="450" r="15" fill="#0f172a"/>
+  <path d="M734 456v-12m-5 5 5-5 5 5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

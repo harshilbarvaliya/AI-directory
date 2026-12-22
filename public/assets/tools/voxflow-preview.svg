@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#0f172a"/>
+  <!-- Top Bar -->
+  <rect width="800" height="44" fill="#1e293b"/>
+  <circle cx="24" cy="22" r="8" fill="#f43f5e"/>
+  <text x="40" y="27" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#f8fafc">VoxFlow AI Editor</text>
+  <rect x="668" y="10" width="112" height="24" rx="7" fill="#f43f5e"/>
+  <text x="688" y="26" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" fill="#ffffff">Export MP4</text>
+  <!-- Left Script & Voice Panel -->
+  <rect x="16" y="60" width="265" height="260" rx="12" fill="#1e293b"/>
+  <text x="34" y="88" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#94a3b8">AI VOICEOVER SCRIPT</text>
+  <rect x="34" y="102" width="229" height="32" rx="8" fill="#0f172a"/>
+  <text x="48" y="122" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600" fill="#f43f5e">Voice: Marcus · Studio Warm</text>
+  <text x="34" y="160" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#e2e8f0">"Meet the fastest way to turn product</text>
+  <text x="34" y="180" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#e2e8f0">demos into studio-grade clips with</text>
+  <text x="34" y="200" font-family="Inter,Arial,sans-serif" font-size="11.5" fill="#e2e8f0">synced AI captions in seconds."</text>
+  <rect x="34" y="264" width="229" height="36" rx="8" fill="#4f46e5"/>
+  <text x="86" y="286" font-family="Inter,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">Generate Voiceover</text>
+  <!-- Right Video Preview -->
+  <rect x="298" y="60" width="486" height="260" rx="12" fill="#020617" stroke="#334155"/>
+  <circle cx="541" cy="176" r="28" fill="rgba(244,63,94,0.9)"/>
+  <polygon points="534,164 556,176 534,188" fill="#ffffff"/>
+  <rect x="390" y="268" width="302" height="32" rx="8" fill="rgba(15,23,42,0.85)"/>
+  <text x="424" y="289" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#fde047">Studio-grade AI voice in seconds</text>
+  <!-- Bottom Multi-Track Timeline -->
+  <rect x="16" y="336" width="768" height="148" rx="12" fill="#1e293b"/>
+  <text x="34" y="362" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700" fill="#94a3b8">TIMELINE · 00:42 / 01:15</text>
+  <rect x="34" y="376" width="732" height="34" rx="6" fill="#0f172a"/>
+  <rect x="44" y="382" width="280" height="22" rx="4" fill="#4f46e5"/>
+  <rect x="332" y="382" width="220" height="22" rx="4" fill="#0ea5e9"/>
+  <rect x="34" y="422" width="732" height="44" rx="6" fill="#0f172a"/>
+  <!-- Audio Waveform bars -->
+  <g fill="#f43f5e">
+    <rect x="48" y="434" width="6" height="20" rx="2"/><rect x="60" y="428" width="6" height="32" rx="2"/>
+    <rect x="72" y="438" width="6" height="12" rx="2"/><rect x="84" y="430" width="6" height="28" rx="2"/>
+    <rect x="96" y="426" width="6" height="36" rx="2"/><rect x="108" y="435" width="6" height="18" rx="2"/>
+    <rect x="120" y="429" width="6" height="30" rx="2"/><rect x="132" y="436" width="6" height="16" rx="2"/>
+    <rect x="144" y="427" width="6" height="34" rx="2"/><rect x="156" y="433" width="6" height="22" rx="2"/>
+    <rect x="168" y="430" width="6" height="28" rx="2"/><rect x="180" y="437" width="6" height="14" rx="2"/>
+    <rect x="192" y="428" width="6" height="32" rx="2"/><rect x="204" y="432" width="6" height="24" rx="2"/>
+  </g>
+</svg>
