@@ -31,7 +31,7 @@ export default function SubmitPage() {
       <div className="section-header" style={{ textAlign: 'center', marginTop: '2rem' }}>
         <h2 className="section-title">Select a Listing or Promotion Package</h2>
         <p className="section-subtitle" style={{ margin: '0 auto' }}>
-          Standard organic queue is completely free. Fast Track and Launch packages provide guaranteed review timelines, homepage spotlight, and telemetry.
+          Choose a review or launch package for expedited editorial evaluation, homepage spotlight, and founder telemetry.
         </p>
       </div>
 

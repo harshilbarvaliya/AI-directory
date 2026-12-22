@@ -41,7 +41,8 @@ export default async function handler(req, res) {
       const videoUrl = String(body.videoUrl || '').trim();
       const founderName = String(body.founderName || '').trim();
       const founderEmail = String(body.founderEmail || '').trim().toLowerCase();
-      const selectedPlan = String(body.selectedPlan || 'free-listing').trim();
+      const rawPlan = String(body.selectedPlan || 'fast-track').trim();
+      const selectedPlan = rawPlan === 'free-listing' ? 'fast-track' : rawPlan;
 
       if (!toolName || !websiteUrl || !tagline || !logoUrl || !shortDesc || !keyFeatures || !bestFor || !startingPrice || !screenshotUrl || !founderName || !founderEmail) {
         return sendJson(res, 400, { error: 'Missing required submission fields.' });

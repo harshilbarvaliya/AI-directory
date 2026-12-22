@@ -24,7 +24,9 @@ function isValidEmail(value) {
 export default function SubmitFormPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const initialPlan = searchParams.get('plan') || 'free-listing';
+  const defaultPlanId = founderPricingPlans[0]?.id || 'fast-track';
+  const requestedPlan = searchParams.get('plan');
+  const initialPlan = founderPricingPlans.some(p => p.id === requestedPlan) ? requestedPlan : defaultPlanId;
 
   const [step, setStep] = useState(1);
   const [stepError, setStepError] = useState('');

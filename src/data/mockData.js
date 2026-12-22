@@ -998,23 +998,6 @@ export const deals = [
 
 export const founderPricingPlans = [
   {
-    id: "free-listing",
-    name: "Standard Listing",
-    price: "$0",
-    period: "Free forever",
-    description: "Basic organic listing after standard editorial queue review.",
-    features: [
-      "Standard directory placement",
-      "Basic tool profile page",
-      "Categorization & tags",
-      "Standard review queue (14-21 days)",
-      "Community review collection"
-    ],
-    cta: "Submit Free",
-    popular: false,
-    badge: "Free"
-  },
-  {
     id: "fast-track",
     name: "Fast Track Review",
     price: "$19",
