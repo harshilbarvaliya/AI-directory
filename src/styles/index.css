@@ -9408,21 +9408,31 @@ footer [style*="linear-gradient"] {
 .directory-home .home-guide-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  border: 0;
+  gap: 0;
+  border: 1px solid var(--home-border);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--home-surface);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .06);
 }
 
 .directory-home .home-guide-grid>a.home-guide-card {
   --guide-accent: #4f46e5;
   --guide-tint: #eef2ff;
   position: relative;
-  min-height: 370px;
-  padding: 1.8rem;
+  min-height: 350px;
+  padding: 1.85rem;
   overflow: hidden;
-  border: 1px solid var(--home-border) !important;
-  border-radius: 20px;
-  background: var(--home-surface) !important;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, .06) !important;
+  border: 0 !important;
+  border-right: 1px solid var(--home-border) !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  transition: background .2s ease;
+}
+
+.directory-home .home-guide-grid>a.home-guide-card:last-child {
+  border-right: 0 !important;
 }
 
 .directory-home .home-guide-grid>a.home-guide-card:nth-child(2) {
@@ -9456,9 +9466,23 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .home-guide-grid>a.home-guide-card:hover {
-  border-color: color-mix(in srgb, var(--guide-accent) 38%, var(--home-border)) !important;
-  box-shadow: 0 18px 38px rgba(15, 23, 42, .1) !important;
-  transform: translateY(-5px);
+  background: color-mix(in srgb, var(--guide-tint) 38%, var(--home-surface)) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+@media (max-width: 900px) {
+  .directory-home .home-guide-grid {
+    grid-template-columns: 1fr;
+  }
+  .directory-home .home-guide-grid>a.home-guide-card {
+    min-height: auto;
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--home-border) !important;
+  }
+  .directory-home .home-guide-grid>a.home-guide-card:last-child {
+    border-bottom: 0 !important;
+  }
 }
 
 .directory-home .home-guide-grid>a.home-guide-card:hover::after {
