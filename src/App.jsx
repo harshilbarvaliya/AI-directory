@@ -1,47 +1,102 @@
-import React, { lazy, Suspense } from 'react';
-import { Navigate, Routes, Route } from 'react-router-dom';
+import React, { Component, lazy, Suspense } from 'react';
+import { Navigate, Routes, Route, Link } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import { isAdminHost } from './utils/adminHost';
 
+// Retry dynamic chunk imports once (e.g. after a new Vercel deployment invalidates
+// old hashed asset URLs in an already-open tab) before surfacing an error.
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    const key = `chunk-retry:${window.location.pathname}`;
+    try {
+      const mod = await importer();
+      sessionStorage.removeItem(key);
+      return mod;
+    } catch (error) {
+      const alreadyRetried = sessionStorage.getItem(key) === '1';
+      if (!alreadyRetried) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw error;
+    }
+  });
+}
+
+class RouteErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="page-wrapper container" style={{ padding: '4rem 1.5rem', textAlign: 'center' }}>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '0.75rem' }}>Page could not load</h1>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+            A new version of the site may have been deployed. Reload to get the latest page.
+          </p>
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+              Reload Page
+            </button>
+            <Link to="/" className="btn btn-secondary" onClick={() => this.setState({ hasError: false })}>
+              Back to Home
+            </Link>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 // Every page is split into its own production chunk so the first visit only
 // downloads the route the visitor actually opens.
-const HomePage = lazy(() => import('./pages/HomePage'));
-const CategoriesPage = lazy(() => import('./pages/CategoriesPage'));
-const CategoryDetailPage = lazy(() => import('./pages/CategoryDetailPage'));
-const ToolDetailPage = lazy(() => import('./pages/ToolDetailPage'));
-const CompareHubPage = lazy(() => import('./pages/CompareHubPage'));
-const ToolVsToolPage = lazy(() => import('./pages/ToolVsToolPage'));
-const ToolAlternativesPage = lazy(() => import('./pages/ToolAlternativesPage'));
-const AiFinderPage = lazy(() => import('./pages/AiFinderPage'));
-const LaunchesPage = lazy(() => import('./pages/LaunchesPage'));
-const BlogPage = lazy(() => import('./pages/BlogPage'));
-const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage'));
-const FreeToolsPage = lazy(() => import('./pages/FreeToolsPage'));
-const TrendingPage = lazy(() => import('./pages/TrendingPage'));
-const NewToolsPage = lazy(() => import('./pages/NewToolsPage'));
-const SearchResultsPage = lazy(() => import('./pages/SearchResultsPage'));
-const SubmitPage = lazy(() => import('./pages/SubmitPage'));
-const SubmitFormPage = lazy(() => import('./pages/SubmitFormPage'));
-const SubmitSuccessPage = lazy(() => import('./pages/SubmitSuccessPage'));
-const PromotePage = lazy(() => import('./pages/PromotePage'));
-const FounderPricingPage = lazy(() => import('./pages/FounderPricingPage'));
-const RankingMethodologyPage = lazy(() => import('./pages/RankingMethodologyPage'));
-const ReviewMethodologyPage = lazy(() => import('./pages/ReviewMethodologyPage'));
-const SponsoredPolicyPage = lazy(() => import('./pages/SponsoredPolicyPage'));
-const SignUpPage = lazy(() => import('./pages/SignUpPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const TermsPage = lazy(() => import('./pages/TermsPage'));
-const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
-const RefundPolicyPage = lazy(() => import('./pages/RefundPolicyPage'));
-const CookiesPage = lazy(() => import('./pages/CookiesPage'));
-const CommunityGuidelinesPage = lazy(() => import('./pages/CommunityGuidelinesPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const IndustriesPage = lazy(() => import('./pages/IndustriesPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
+const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+const CategoriesPage = lazyWithRetry(() => import('./pages/CategoriesPage'));
+const CategoryDetailPage = lazyWithRetry(() => import('./pages/CategoryDetailPage'));
+const ToolDetailPage = lazyWithRetry(() => import('./pages/ToolDetailPage'));
+const CompareHubPage = lazyWithRetry(() => import('./pages/CompareHubPage'));
+const ToolVsToolPage = lazyWithRetry(() => import('./pages/ToolVsToolPage'));
+const ToolAlternativesPage = lazyWithRetry(() => import('./pages/ToolAlternativesPage'));
+const AiFinderPage = lazyWithRetry(() => import('./pages/AiFinderPage'));
+const LaunchesPage = lazyWithRetry(() => import('./pages/LaunchesPage'));
+const BlogPage = lazyWithRetry(() => import('./pages/BlogPage'));
+const BlogArticlePage = lazyWithRetry(() => import('./pages/BlogArticlePage'));
+const FreeToolsPage = lazyWithRetry(() => import('./pages/FreeToolsPage'));
+const TrendingPage = lazyWithRetry(() => import('./pages/TrendingPage'));
+const NewToolsPage = lazyWithRetry(() => import('./pages/NewToolsPage'));
+const SearchResultsPage = lazyWithRetry(() => import('./pages/SearchResultsPage'));
+const SubmitPage = lazyWithRetry(() => import('./pages/SubmitPage'));
+const SubmitFormPage = lazyWithRetry(() => import('./pages/SubmitFormPage'));
+const SubmitSuccessPage = lazyWithRetry(() => import('./pages/SubmitSuccessPage'));
+const PromotePage = lazyWithRetry(() => import('./pages/PromotePage'));
+const FounderPricingPage = lazyWithRetry(() => import('./pages/FounderPricingPage'));
+const RankingMethodologyPage = lazyWithRetry(() => import('./pages/RankingMethodologyPage'));
+const ReviewMethodologyPage = lazyWithRetry(() => import('./pages/ReviewMethodologyPage'));
+const SponsoredPolicyPage = lazyWithRetry(() => import('./pages/SponsoredPolicyPage'));
+const SignUpPage = lazyWithRetry(() => import('./pages/SignUpPage'));
+const LoginPage = lazyWithRetry(() => import('./pages/LoginPage'));
+const TermsPage = lazyWithRetry(() => import('./pages/TermsPage'));
+const PrivacyPage = lazyWithRetry(() => import('./pages/PrivacyPage'));
+const RefundPolicyPage = lazyWithRetry(() => import('./pages/RefundPolicyPage'));
+const CookiesPage = lazyWithRetry(() => import('./pages/CookiesPage'));
+const CommunityGuidelinesPage = lazyWithRetry(() => import('./pages/CommunityGuidelinesPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
+const IndustriesPage = lazyWithRetry(() => import('./pages/IndustriesPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
 import NotFoundPage from './pages/NotFoundPage';
-const GenericInfoPage = lazy(() => import('./pages/GenericInfoPage'));
-const PasswordPage = lazy(() => import('./pages/PasswordPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
+const GenericInfoPage = lazyWithRetry(() => import('./pages/GenericInfoPage'));
+const PasswordPage = lazyWithRetry(() => import('./pages/PasswordPage'));
+const AdminPage = lazyWithRetry(() => import('./pages/AdminPage'));
 
 function RouteLoader() {
   return (
@@ -56,19 +111,22 @@ export default function App() {
   if (isAdminHost()) {
     return (
       <Layout>
-        <Suspense fallback={<RouteLoader />}>
-          <Routes>
-            <Route path="/" element={<AdminPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="*" element={<AdminPage />} />
-          </Routes>
-        </Suspense>
+        <RouteErrorBoundary>
+          <Suspense fallback={<RouteLoader />}>
+            <Routes>
+              <Route path="/" element={<AdminPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="*" element={<AdminPage />} />
+            </Routes>
+          </Suspense>
+        </RouteErrorBoundary>
       </Layout>
     );
   }
 
   return (
     <Layout>
+      <RouteErrorBoundary>
       <Suspense fallback={<RouteLoader />}>
       <Routes>
         {/* Core & Discovery */}
@@ -200,6 +258,7 @@ export default function App() {
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
       </Suspense>
+      </RouteErrorBoundary>
     </Layout>
   );
 }

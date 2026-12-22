@@ -101,18 +101,18 @@ export default function Layout({ children }) {
           }
         });
       },
-      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0, rootMargin: '120px 0px 120px 0px' }
     );
 
     const registerNodes = () => {
       const nodes = root.querySelectorAll(selector);
       nodes.forEach((el) => {
-        if (el.dataset.siteRevealBound === '1') return;
-        el.dataset.siteRevealBound = '1';
+        if (el.classList.contains('is-revealed')) return;
         el.classList.add('site-reveal');
         const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.95) {
+        if (rect.top < window.innerHeight + 80) {
           requestAnimationFrame(() => el.classList.add('is-revealed'));
+          io.unobserve(el);
         } else {
           io.observe(el);
         }
@@ -120,10 +120,21 @@ export default function Layout({ children }) {
     };
 
     registerNodes();
+    const fallbackTimer = window.setTimeout(() => {
+      const nodes = root.querySelectorAll('.site-reveal:not(.is-revealed)');
+      nodes.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight + 160) {
+          el.classList.add('is-revealed');
+          io.unobserve(el);
+        }
+      });
+    }, 650);
     const mo = new MutationObserver(() => registerNodes());
     mo.observe(root, { childList: true, subtree: true });
 
     return () => {
+      window.clearTimeout(fallbackTimer);
       io.disconnect();
       mo.disconnect();
     };

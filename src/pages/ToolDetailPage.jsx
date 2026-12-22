@@ -60,6 +60,15 @@ export default function ToolDetailPage() {
     setScreenshotFailed(false);
   }, [tool?.id]);
 
+  if (!tool && overrideData.toolMap === null) {
+    return (
+      <div className="route-loader" role="status" aria-live="polite" style={{ minHeight: '55vh' }}>
+        <span className="route-loader-spinner" aria-hidden="true" />
+        <span>Loading tool…</span>
+      </div>
+    );
+  }
+
   if (!tool || tool.published === false) {
     return <NotFoundPage />;
   }
