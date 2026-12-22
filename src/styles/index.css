@@ -8776,7 +8776,8 @@ footer [style*="linear-gradient"] {
   aspect-ratio: 1.55/1;
   overflow: hidden;
   border-radius: 13px;
-  background: #080a10;
+  border: 1px solid #e2e8f0;
+  background: var(--bg-subtle, #f8fafc);
 }
 
 .popular-tool-preview>img {
@@ -8799,10 +8800,8 @@ footer [style*="linear-gradient"] {
   display: flex;
   flex-direction: column;
   background: linear-gradient(155deg, #f8fafc 0%, #eef2ff 100%);
-  border: 1px solid #e2e8f0;
-  border-radius: inherit;
-  padding: 0.75rem 0.9rem;
-  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  gap: 0.55rem;
 }
 
 .popular-tool-ui-bar {
@@ -8857,27 +8856,31 @@ footer [style*="linear-gradient"] {
 
 .popular-tool-ui-body p {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.48;
+  font-size: 0.78rem;
+  line-height: 1.45;
   color: #334155;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
 .popular-tool-ui-tags {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
   gap: 0.35rem;
 }
 
 .popular-tool-ui-tags span {
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   font-weight: 600;
-  padding: 0.18rem 0.5rem;
+  padding: 0.16rem 0.48rem;
   border-radius: 6px;
   background: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   border: 1px solid #dbe3ee;
   color: #475569;
 }
