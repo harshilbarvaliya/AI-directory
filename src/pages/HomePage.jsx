@@ -421,9 +421,9 @@ export default function HomePage() {
 
       <section className="section directory-section directory-section-alt home-guides-section">
         <div className="container">
-          <SectionHeader label="Make a confident choice" title="Independent guides and AI tool comparisons" description="Understand features, pricing, privacy considerations and workflow fit before choosing software." to="/reviews" action="View all guides" />
+          <SectionHeader label="Make a confident choice" title="Independent guides and AI tool comparisons" description="Understand features, pricing, privacy considerations and workflow fit before choosing software." to="/blog" action="View all guides" />
           <div className="home-guide-grid">
-            <Link to="/reviews" className="home-guide-card">
+            <Link to="/blog" className="home-guide-card">
               <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>01</small></div>
               <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
             </Link>

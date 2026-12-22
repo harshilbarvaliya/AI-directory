@@ -14,7 +14,6 @@ const ToolVsToolPage = lazy(() => import('./pages/ToolVsToolPage'));
 const ToolAlternativesPage = lazy(() => import('./pages/ToolAlternativesPage'));
 const AiFinderPage = lazy(() => import('./pages/AiFinderPage'));
 const LaunchesPage = lazy(() => import('./pages/LaunchesPage'));
-const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const BlogPage = lazy(() => import('./pages/BlogPage'));
 const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage'));
 const FreeToolsPage = lazy(() => import('./pages/FreeToolsPage'));
@@ -101,7 +100,6 @@ export default function App() {
 
         {/* Growth, Launches & Reviews */}
         <Route path="/launches" element={<LaunchesPage />} />
-        <Route path="/reviews" element={<ReviewsPage />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
 

@@ -4,7 +4,6 @@ import { prefetchRoute } from '../../utils/prefetch';
 import { apiFetch, setLocalSession } from '../../utils/api';
 import {
   BadgePercent,
-  BookOpen,
   ChevronDown,
   CircleDollarSign,
   Flame,
@@ -214,7 +213,6 @@ export default function Header() {
                   {compareLinks.map(({ to, label, icon: Icon }) => (
                     <Link to={to} key={to} onMouseEnter={() => prefetchRoute(to)} onFocus={() => prefetchRoute(to)} onClick={closeMenu}><Icon size={15} /><span>{label}</span></Link>
                   ))}
-                  <Link to="/reviews" onMouseEnter={() => prefetchRoute('/reviews')} onFocus={() => prefetchRoute('/reviews')} onClick={closeMenu}><BookOpen size={15} /><span>Expert reviews</span></Link>
                 </div>
               </div>
             )}
@@ -272,7 +270,6 @@ export default function Header() {
                 <Link to="/compare">Compare tools</Link>
                 <Link to="/alternatives">Alternatives</Link>
                 <Link to="/ai-finder">AI Finder</Link>
-                <Link to="/reviews">Expert reviews</Link>
                 <Link to="/blog">Blog</Link>
               </div>
             </div>

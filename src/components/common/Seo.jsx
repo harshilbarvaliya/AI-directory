@@ -17,7 +17,6 @@ const staticSeo = {
   '/trending': ['Trending AI Tools to Explore | Online AI Tools Directory', 'Explore AI tools currently highlighted across coding, research, creative work, productivity and business workflows.'],
   '/new': ['New AI Tools and Product Launches | Online AI Tools Directory', 'Discover recently added AI tools, product launches and emerging software across popular AI categories.'],
   '/launches': ['New AI Launches | Online AI Tools Directory', 'Discover the latest AI products launched by independent builders and research labs.'],
-  '/reviews': ['Editorial AI Tool Reviews & Benchmarks | Online AI Tools Directory', 'Read independent AI software teardowns, practical workflow evaluations and transparent verdicts.'],
   '/blog': ['AI Tool Guides, Comparisons and Practical Workflows', 'Read independent AI software buying guides, practical comparisons and useful workflows for teams and individuals in the UK, US and beyond.'],
   '/submit': ['Submit an AI Tool to Online AI Tools Directory', 'Submit your AI product for editorial review. Compare free listing, fast-track review and clearly labeled promotion options.'],
   '/promote': ['Promote Your AI Tool | Online AI Tools Directory', 'Explore transparent featured placements, launch packages and sponsorship options for AI tools.'],

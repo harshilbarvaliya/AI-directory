@@ -10,7 +10,6 @@ const loaders = {
   '/trending': () => import('../pages/TrendingPage'),
   '/new': () => import('../pages/NewToolsPage'),
   '/launches': () => import('../pages/LaunchesPage'),
-  '/reviews': () => import('../pages/ReviewsPage'),
   '/industries': () => import('../pages/IndustriesPage'),
   '/search': () => import('../pages/SearchResultsPage'),
   '/submit': () => import('../pages/SubmitPage'),

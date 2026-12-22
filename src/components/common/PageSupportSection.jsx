@@ -40,7 +40,7 @@ const sectionGroups = {
     links: [
       { title: 'New AI launches', description: 'See recently added and updated products.', to: '/launches', icon: Rocket },
       { title: 'Free AI tools', description: 'Compare tools with free plans and open-source options.', to: '/free-ai-tools', icon: Tags },
-      { title: 'Editorial reviews', description: 'Read practical product assessments and limitations.', to: '/reviews', icon: BadgeCheck }
+      { title: 'Blog & guides', description: 'Read practical product guides and workflow breakdowns.', to: '/blog', icon: BadgeCheck }
     ]
   },
   founder: {
@@ -90,7 +90,6 @@ function getSectionGroup(pathname) {
 
   if (
     pathname.startsWith('/launches') ||
-    pathname.startsWith('/reviews') ||
     pathname.startsWith('/blog')
   ) return sectionGroups.editorial;
 
