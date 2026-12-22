@@ -2,8 +2,8 @@ const prefetched = new Set();
 
 const loaders = {
   '/categories': () => import('../pages/CategoriesPage'),
-  '/compare': () => import('../pages/CompareHubPage'),
-  '/alternatives': () => import('../pages/ToolAlternativesPage'),
+  '/compare-ai-tools': () => import('../pages/CompareHubPage'),
+  '/ai-tool-alternatives': () => import('../pages/ToolAlternativesPage'),
   '/ai-finder': () => import('../pages/AiFinderPage'),
   '/blog': () => import('../pages/BlogPage'),
   '/free-ai-tools': () => import('../pages/FreeToolsPage'),

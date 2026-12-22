@@ -103,7 +103,7 @@ export default function ToolAlternativesPage() {
       <div className="breadcrumb">
         <Link to="/">Home</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
-        <Link to="/alternatives">Alternatives</Link>
+        <Link to="/ai-tool-alternatives">Alternatives</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
         <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{targetTool.name} Alternatives</span>
       </div>

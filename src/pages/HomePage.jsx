@@ -425,7 +425,7 @@ export default function HomePage() {
         <div className="container">
           <SectionHeader label="Make a confident choice" title="Independent guides and AI tool comparisons" description="Understand features, pricing, privacy considerations and workflow fit before choosing software." to="/blog" action="View all guides" />
           <div className="home-guide-grid">
-            <Link to="/compare" className="home-guide-card">
+            <Link to="/compare-ai-tools" className="home-guide-card">
               <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>01</small></div>
               <span>Comparison</span><h3>Compare features, pricing and limitations</h3><p>Review leading tools side by side and look beyond product marketing claims.</p><b>Explore comparisons <ArrowRight size={16} /></b>
             </Link>
@@ -490,7 +490,7 @@ export default function HomePage() {
 
       <section className="section directory-section home-comparison-section">
         <div className="container">
-          <SectionHeader label="Compare AI software" title="Compare leading AI tools side by side" description="Review features, pricing, strengths and limitations before choosing a product." to="/compare" action="View all comparisons" />
+          <SectionHeader label="Compare AI software" title="Compare leading AI tools side by side" description="Review features, pricing, strengths and limitations before choosing a product." to="/compare-ai-tools" action="View all comparisons" />
           <div className="directory-comparison-grid">
             {comparisons.slice(0, 4).map(item => (
               <Link to={`/compare/${item.slug}`} className="directory-comparison-card" key={item.id}>

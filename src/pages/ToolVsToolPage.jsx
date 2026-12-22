@@ -44,7 +44,7 @@ export default function ToolVsToolPage() {
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link to="/">Home</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
-        <Link to="/compare">Compare</Link>
+        <Link to="/compare-ai-tools">Compare</Link>
         <ChevronRight size={14} className="breadcrumb-separator" />
         <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{titleA} vs {titleB}</span>
       </nav>

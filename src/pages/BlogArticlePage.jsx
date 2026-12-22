@@ -342,7 +342,7 @@ export default function BlogArticlePage() {
               <span className="blog-promo-icon"><GitCompare size={18} /></span>
               <strong>Compare Tools Side by Side</strong>
               <p>Evaluate pricing, features, and limitations across 2 or 3 AI tools.</p>
-              <Link to="/compare" className="btn btn-primary btn-sm">
+              <Link to="/compare-ai-tools" className="btn btn-primary btn-sm">
                 Compare AI Tools <ArrowRight size={14} />
               </Link>
             </div>

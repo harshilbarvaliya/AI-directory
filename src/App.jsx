@@ -91,9 +91,11 @@ export default function App() {
         <Route path="/search" element={<SearchResultsPage />} />
 
         {/* Comparisons & Alternatives */}
-        <Route path="/compare" element={<CompareHubPage />} />
+        <Route path="/compare-ai-tools" element={<CompareHubPage />} />
+        <Route path="/compare" element={<Navigate to="/compare-ai-tools" replace />} />
         <Route path="/compare/:compareSlug" element={<ToolVsToolPage />} />
-        <Route path="/alternatives" element={<ToolAlternativesPage />} />
+        <Route path="/ai-tool-alternatives" element={<ToolAlternativesPage />} />
+        <Route path="/alternatives" element={<Navigate to="/ai-tool-alternatives" replace />} />
         <Route path="/alternatives/:slug" element={<ToolAlternativesPage />} />
         <Route path="/:slug-alternatives" element={<ToolAlternativesPage />} />
 

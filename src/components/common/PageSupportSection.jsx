@@ -19,7 +19,7 @@ const sectionGroups = {
     description: 'Move from a broad search to a practical shortlist using tasks, pricing and side-by-side comparisons.',
     links: [
       { title: 'Browse categories', description: 'Explore AI tools by capability and workflow.', to: '/categories', icon: ListChecks },
-      { title: 'Compare your shortlist', description: 'Review features, pricing and product fit together.', to: '/compare', icon: GitCompareArrows },
+      { title: 'Compare your shortlist', description: 'Review features, pricing and product fit together.', to: '/compare-ai-tools', icon: GitCompareArrows },
       { title: 'Explore free options', description: 'Find free and freemium tools before paying.', to: '/free-ai-tools', icon: Tags }
     ]
   },
@@ -28,7 +28,7 @@ const sectionGroups = {
     title: 'Turn your shortlist into a clear decision',
     description: 'Check alternatives, compare costs and use the same workflow test before choosing a product.',
     links: [
-      { title: 'Find alternatives', description: 'Explore lower-cost and specialist replacements.', to: '/alternatives', icon: Search },
+      { title: 'Find alternatives', description: 'Explore lower-cost and specialist replacements.', to: '/ai-tool-alternatives', icon: Search },
       { title: 'Use AI Finder', description: 'Get a shorter list based on your role and budget.', to: '/ai-finder', icon: Sparkles },
       { title: 'Read our methodology', description: 'See how editorial conclusions are prepared.', to: '/review-methodology', icon: ShieldCheck }
     ]
@@ -85,6 +85,7 @@ function getSectionGroup(pathname) {
   if (
     pathname.startsWith('/compare') ||
     pathname.startsWith('/alternatives') ||
+    pathname.startsWith('/ai-tool-alternatives') ||
     pathname.endsWith('-alternatives')
   ) return sectionGroups.comparison;
 

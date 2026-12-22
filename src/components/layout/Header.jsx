@@ -43,8 +43,8 @@ const discoverQuick = [
 ];
 
 const compareLinks = [
-  { to: '/compare', label: 'Compare hub', description: 'Side-by-side features and pricing', icon: GitCompare, tone: 'indigo' },
-  { to: '/alternatives', label: 'Tool alternatives', description: 'Find a better fit for your needs', icon: RefreshCw, tone: 'cyan' }
+  { to: '/compare-ai-tools', label: 'Compare hub', description: 'Side-by-side features and pricing', icon: GitCompare, tone: 'indigo' },
+  { to: '/ai-tool-alternatives', label: 'Tool alternatives', description: 'Find a better fit for your needs', icon: RefreshCw, tone: 'cyan' }
 ];
 
 export default function Header() {
@@ -60,7 +60,7 @@ export default function Header() {
   const location = useLocation();
 
   const isDiscoverActive = ['/free-ai-tools', '/freemium-ai-tools', '/paid-ai-tools', '/free-trial-ai-tools', '/trending-ai-tools', '/new-ai-tools', '/ai-launches'].some(path => location.pathname.startsWith(path));
-  const isCompareActive = location.pathname.startsWith('/compare') || location.pathname.startsWith('/alternative');
+  const isCompareActive = ['/compare', '/alternatives', '/ai-tool-alternatives'].some(p => location.pathname.startsWith(p));
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -267,8 +267,8 @@ export default function Header() {
               </div>
               <div>
                 <span>Choose</span>
-                <Link to="/compare">Compare tools</Link>
-                <Link to="/alternatives">Alternatives</Link>
+                <Link to="/compare-ai-tools">Compare tools</Link>
+                <Link to="/ai-tool-alternatives">Alternatives</Link>
                 <Link to="/ai-finder">AI Finder</Link>
                 <Link to="/blog">Blog</Link>
               </div>

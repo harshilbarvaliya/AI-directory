@@ -16,7 +16,7 @@ function breadcrumbSchema(pathname, currentName) {
   const parts = pathname.split('/').filter(Boolean);
   if (!parts.length) return null;
   const parentNames = { tool: 'AI Tools', category: 'Categories', categories: 'Categories', industries: 'Industries', blog: 'Blog', compare: 'Compare', alternatives: 'Alternatives' };
-  const parentPaths = { tool: '/categories', category: '/categories', categories: '/categories', industries: '/industries', blog: '/blog', compare: '/compare', alternatives: '/alternatives' };
+  const parentPaths = { tool: '/categories', category: '/categories', categories: '/categories', industries: '/industries', blog: '/blog', compare: '/compare-ai-tools', alternatives: '/ai-tool-alternatives' };
   const items = [{ '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') }];
   const parent = parts[0];
   if (parts.length > 1 && parentNames[parent]) {
@@ -144,7 +144,7 @@ export default function StructuredData() {
       } else if (
         pathname === '/' ||
         pathname === '/categories' ||
-        pathname === '/compare' ||
+        pathname === '/compare-ai-tools' ||
         pathname.startsWith('/tool/') ||
         pathname.startsWith('/categories/') ||
         pathname.startsWith('/category/')
@@ -172,7 +172,7 @@ export default function StructuredData() {
         } else if (pathname === '/categories') {
           graph.push(itemList('AI Tool Categories', pathname, categories, 'CollectionPage', '/categories/'));
           currentName = 'AI Tool Categories';
-        } else if (pathname === '/compare') {
+        } else if (pathname === '/compare-ai-tools') {
           graph.push(itemList('AI Tool Comparisons', pathname, comparisons, 'WebPage', '/compare/'));
           currentName = 'AI Tool Comparisons';
         } else if (pathname.startsWith('/tool/')) {
