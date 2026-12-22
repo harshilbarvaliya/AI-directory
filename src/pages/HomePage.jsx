@@ -42,10 +42,10 @@ export default function HomePage() {
     { name: 'Teams & operations', description: 'Documentation, collaboration and repeatable business processes', label: 'Work efficiently', color: '#8b5cf6', icon: Users, query: 'automation' }
   ];
   const pricingOptions = [
-    { id: 'free', title: 'Free', description: 'Use core features without a paid plan.', icon: Gift, color: '#0891b2', count: tools.filter(tool => tool.pricingType === 'Free').length },
-    { id: 'freemium', title: 'Freemium', description: 'Start free, then upgrade as your needs grow.', icon: Sparkles, color: '#4f46e5', count: tools.filter(tool => tool.pricingType === 'Freemium').length },
-    { id: 'paid', title: 'Paid', description: 'Premium software for professional and business use.', icon: CircleDollarSign, color: '#d97706', count: tools.filter(tool => tool.pricingType === 'Paid').length },
-    { id: 'trial', title: 'Free trial', description: 'Test premium features before purchasing a plan.', icon: BadgePercent, color: '#db2777', count: tools.filter(tool => tool.freeTrial).length }
+    { id: 'free', to: '/free-ai-tools', title: 'Free', description: 'Use core features without a paid plan.', icon: Gift, color: '#0891b2', count: tools.filter(tool => tool.pricingType === 'Free').length },
+    { id: 'freemium', to: '/freemium-ai-tools', title: 'Freemium', description: 'Start free, then upgrade as your needs grow.', icon: Sparkles, color: '#4f46e5', count: tools.filter(tool => tool.pricingType === 'Freemium').length },
+    { id: 'paid', to: '/paid-ai-tools', title: 'Paid', description: 'Premium software for professional and business use.', icon: CircleDollarSign, color: '#d97706', count: tools.filter(tool => tool.pricingType === 'Paid').length },
+    { id: 'trial', to: '/free-trial-ai-tools', title: 'Free trial', description: 'Test premium features before purchasing a plan.', icon: BadgePercent, color: '#db2777', count: tools.filter(tool => tool.freeTrial).length }
   ];
 
   useEffect(() => {
@@ -362,8 +362,8 @@ export default function HomePage() {
                   className="home-pricing-browse-card"
                   style={{ '--pricing-color': option.color }}
                   type="button"
-                  onClick={() => navigate(`/search?pricing=${encodeURIComponent(option.id)}`)}
-                  aria-label={`Search ${option.title} AI tools`}
+                  onClick={() => navigate(option.to)}
+                  aria-label={`Browse ${option.title} AI tools`}
                   key={option.id}
                 >
                   <span className="home-pricing-browse-icon"><Icon size={22} /></span>

@@ -78,7 +78,10 @@ export default function App() {
         <Route path="/categories/:slug" element={<CategoryDetailPage />} />
         <Route path="/category/:slug" element={<CategoryDetailPage />} />
         <Route path="/tool/:slug" element={<ToolDetailPage />} />
-        <Route path="/free-ai-tools" element={<FreeToolsPage />} />
+        <Route path="/free-ai-tools" element={<FreeToolsPage plan="free" />} />
+        <Route path="/freemium-ai-tools" element={<FreeToolsPage plan="freemium" />} />
+        <Route path="/paid-ai-tools" element={<FreeToolsPage plan="paid" />} />
+        <Route path="/free-trial-ai-tools" element={<FreeToolsPage plan="trial" />} />
         <Route path="/trending" element={<TrendingPage />} />
         <Route path="/new" element={<NewToolsPage />} />
         <Route path="/industries" element={<IndustriesPage />} />
