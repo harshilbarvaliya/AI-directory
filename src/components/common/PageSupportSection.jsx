@@ -38,7 +38,7 @@ const sectionGroups = {
     title: 'Keep up with useful AI products—not launch noise',
     description: 'Review recent launches, current offers and our independent evaluation standards in one place.',
     links: [
-      { title: 'New AI launches', description: 'See recently added and updated products.', to: '/launches', icon: Rocket },
+      { title: 'New AI launches', description: 'See recently added and updated products.', to: '/ai-launches', icon: Rocket },
       { title: 'Free AI tools', description: 'Compare tools with free plans and open-source options.', to: '/free-ai-tools', icon: Tags },
       { title: 'Blog & guides', description: 'Read practical product guides and workflow breakdowns.', to: '/blog', icon: BadgeCheck }
     ]
@@ -89,7 +89,7 @@ function getSectionGroup(pathname) {
   ) return sectionGroups.comparison;
 
   if (
-    pathname.startsWith('/launches') ||
+    pathname.startsWith('/ai-launches') ||
     pathname.startsWith('/blog')
   ) return sectionGroups.editorial;
 

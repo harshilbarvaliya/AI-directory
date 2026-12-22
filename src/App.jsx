@@ -81,8 +81,10 @@ export default function App() {
         <Route path="/freemium-ai-tools" element={<FreeToolsPage plan="freemium" />} />
         <Route path="/paid-ai-tools" element={<FreeToolsPage plan="paid" />} />
         <Route path="/free-trial-ai-tools" element={<FreeToolsPage plan="trial" />} />
-        <Route path="/trending" element={<TrendingPage />} />
-        <Route path="/new" element={<NewToolsPage />} />
+        <Route path="/trending-ai-tools" element={<TrendingPage />} />
+        <Route path="/new-ai-tools" element={<NewToolsPage />} />
+        <Route path="/trending" element={<Navigate to="/trending-ai-tools" replace />} />
+        <Route path="/new" element={<Navigate to="/new-ai-tools" replace />} />
         <Route path="/industries" element={<IndustriesPage />} />
         <Route path="/industries/:slug" element={<IndustriesPage />} />
         <Route path="/stack-builder" element={<GenericInfoPage title="AI Stack Builder" tag="Architecture prepared" subtitle="Multi-tool workflow recommendations are intentionally deferred until after the core directory launch." content={<p>The planned experience will combine role, task and budget inputs. No recommendation engine or fabricated result is presented yet.</p>} ctaText="Use AI Finder preview" ctaLink="/ai-finder" />} />
@@ -99,7 +101,8 @@ export default function App() {
         <Route path="/ai-finder" element={<AiFinderPage />} />
 
         {/* Growth, Launches & Reviews */}
-        <Route path="/launches" element={<LaunchesPage />} />
+        <Route path="/ai-launches" element={<LaunchesPage />} />
+        <Route path="/launches" element={<Navigate to="/ai-launches" replace />} />
         <Route path="/blog" element={<BlogPage />} />
         <Route path="/blog/:slug" element={<BlogArticlePage />} />
 

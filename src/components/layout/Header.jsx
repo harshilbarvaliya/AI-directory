@@ -37,9 +37,9 @@ const discoverQuick = [
   { to: '/freemium-ai-tools', label: 'Freemium tools', icon: Sparkles },
   { to: '/paid-ai-tools', label: 'Paid tools', icon: CircleDollarSign },
   { to: '/free-trial-ai-tools', label: 'Free trial tools', icon: BadgePercent },
-  { to: '/trending', label: 'Trending', icon: Flame },
-  { to: '/new', label: 'New releases', icon: Rocket },
-  { to: '/launches', label: 'AI launches', icon: Radio }
+  { to: '/trending-ai-tools', label: 'Trending', icon: Flame },
+  { to: '/new-ai-tools', label: 'New releases', icon: Rocket },
+  { to: '/ai-launches', label: 'AI launches', icon: Radio }
 ];
 
 const compareLinks = [
@@ -59,7 +59,7 @@ export default function Header() {
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
-  const isDiscoverActive = ['/free-ai-tools', '/freemium-ai-tools', '/paid-ai-tools', '/free-trial-ai-tools', '/trending', '/new', '/launches'].some(path => location.pathname.startsWith(path));
+  const isDiscoverActive = ['/free-ai-tools', '/freemium-ai-tools', '/paid-ai-tools', '/free-trial-ai-tools', '/trending-ai-tools', '/new-ai-tools', '/ai-launches'].some(path => location.pathname.startsWith(path));
   const isCompareActive = location.pathname.startsWith('/compare') || location.pathname.startsWith('/alternative');
 
   const toggleTheme = () => {
@@ -261,9 +261,9 @@ export default function Header() {
                 <Link to="/freemium-ai-tools">Freemium tools</Link>
                 <Link to="/paid-ai-tools">Paid tools</Link>
                 <Link to="/free-trial-ai-tools">Free trial tools</Link>
-                <Link to="/trending">Trending</Link>
-                <Link to="/new">New releases</Link>
-                <Link to="/launches">New launches</Link>
+                <Link to="/trending-ai-tools">Trending</Link>
+                <Link to="/new-ai-tools">New releases</Link>
+                <Link to="/ai-launches">New launches</Link>
               </div>
               <div>
                 <span>Choose</span>

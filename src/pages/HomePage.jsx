@@ -452,7 +452,7 @@ export default function HomePage() {
 
       <section className="section directory-section home-latest-section">
         <div className="container">
-          <SectionHeader label="New to the directory" title="Recently added AI tools" description="Explore new software listings and recently published product updates." to="/new" action="View new tools" />
+          <SectionHeader label="New to the directory" title="Recently added AI tools" description="Explore new software listings and recently published product updates." to="/new-ai-tools" action="View new tools" />
           <div className="directory-latest-list">
             {latestTools.map(tool => (
               <Link to={`/tool/${tool.slug}`} className="directory-latest-row" key={tool.id}>
