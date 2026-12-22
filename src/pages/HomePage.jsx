@@ -292,22 +292,42 @@ export default function HomePage() {
             <Link to="/categories">View all <ArrowRight size={17} /></Link>
           </div>
           <div className="popular-tools-grid">
-            {popularTools.map(tool => (
+            {popularTools.map(tool => {
+              const domain = tool.websiteUrl ? tool.websiteUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
+              return (
               <Link className="popular-tool-card" to={`/tool/${tool.slug}`} key={tool.id}>
                 <div className="popular-tool-preview">
-                  <img
-                    src={tool.screenshot || getWebsitePreview(tool.websiteUrl)}
-                    alt={tool.screenshotMeta?.alt || `${tool.name} website preview`}
-                    width="800"
-                    height="450"
-                    loading="lazy"
-                    decoding="async"
-                    fetchPriority="low"
-                    onError={event => {
-                      event.currentTarget.onerror = null;
-                      event.currentTarget.src = createToolFallback(tool.name, true);
-                    }}
-                  />
+                  {tool.screenshot ? (
+                    <img
+                      src={tool.screenshot}
+                      alt={tool.screenshotMeta?.alt || `${tool.name} website preview`}
+                      width="800"
+                      height="450"
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
+                      onError={event => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = createToolFallback(tool.name, true);
+                      }}
+                    />
+                  ) : (
+                    <div className="popular-tool-ui-preview" aria-hidden="true">
+                      <div className="popular-tool-ui-bar">
+                        <span className="popular-tool-ui-dots"><i /><i /><i /></span>
+                        {domain && <span className="popular-tool-ui-domain">{domain}</span>}
+                        {tool.pricingType && <span className="popular-tool-ui-badge">{tool.pricingType}</span>}
+                      </div>
+                      <div className="popular-tool-ui-body">
+                        <p>{tool.tagline}</p>
+                        {Array.isArray(tool.tasks) && tool.tasks.length > 0 && (
+                          <div className="popular-tool-ui-tags">
+                            {tool.tasks.slice(0, 2).map(t => <span key={t}>{t}</span>)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="popular-tool-identity">
                   <img
@@ -325,7 +345,8 @@ export default function HomePage() {
                   <div><h3>{tool.name}{tool.verified && <BadgeCheck size={15} aria-label="Verified" />}</h3><span>{tool.category}</span></div>
                 </div>
               </Link>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -556,10 +577,6 @@ export default function HomePage() {
 
     </div>
   );
-}
-
-function getWebsitePreview(websiteUrl) {
-  return `https://s.wordpress.com/mshots/v1/${encodeURIComponent(websiteUrl)}?w=800`;
 }
 
 function createToolFallback(name, wide = false) {
