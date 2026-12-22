@@ -9456,14 +9456,6 @@ footer [style*="linear-gradient"] {
   --guide-tint: #ecfdf5;
 }
 
-.directory-home .home-guide-grid>a.home-guide-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 2;
-  height: 3px;
-  background: var(--guide-accent);
-}
 
 .directory-home .home-guide-grid>a.home-guide-card::after {
   content: '';
@@ -9655,13 +9647,6 @@ footer [style*="linear-gradient"] {
   --task-tint: #ecfdf5;
 }
 
-.directory-home .home-task-grid>a.task-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--task-accent);
-}
 
 .directory-home .home-task-grid>a.task-card:hover {
   border-color: color-mix(in srgb, var(--task-accent) 38%, var(--home-border)) !important;
@@ -9938,13 +9923,6 @@ footer [style*="linear-gradient"] {
   --compare-accent: #7c3aed;
 }
 
-.directory-home .directory-comparison-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--compare-accent);
-}
 
 .directory-home .directory-comparison-card:hover {
   border-color: color-mix(in srgb, var(--compare-accent) 38%, var(--home-border));
@@ -10107,13 +10085,6 @@ footer [style*="linear-gradient"] {
   overflow: hidden;
 }
 
-.directory-home .home-about-directory::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: linear-gradient(90deg, #4f46e5 0%, #0891b2 100%);
-}
 
 .directory-home .home-about-heading {
   display: flex;
@@ -12389,15 +12360,6 @@ footer [style*="linear-gradient"] {
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
-.tool-profile-related-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #4f46e5, #8b5cf6, #06b6d4);
-}
 
 .tool-profile-related-card::after {
   content: '';
@@ -13465,15 +13427,6 @@ footer [style*="linear-gradient"] {
   position: relative;
 }
 
-.public-site-main .policy-content-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #4f46e5, #8b5cf6, #06b6d4);
-}
 
 .public-site-main .page-wrapper form.glass-card label {
   color: #526076 !important;
