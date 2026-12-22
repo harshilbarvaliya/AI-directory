@@ -11,7 +11,7 @@ import TaskCard from '../components/cards/TaskCard';
 import BlogVisual from '../components/common/BlogVisual';
 import Button from '../components/common/Button';
 import SearchBar from '../components/common/SearchBar';
-import { tasks, comparisons, deals } from '../data/mockData';
+import { tasks, comparisons } from '../data/mockData';
 import { useBlogData, useCatalogData } from '../utils/catalogOverrides';
 
 export default function HomePage() {
@@ -31,7 +31,6 @@ export default function HomePage() {
   };
   const popularTools = tools.slice(0, 8);
   const latestTools = tools.filter(tool => tool.new).slice(0, 4);
-  const launchTools = tools.filter(tool => tool.new || tool.trending).slice(0, 3);
   const marqueeTools = tools.filter(tool => !['jasper', 'canva-magic-studio'].includes(tool.id));
   const populatedCategories = categories
     .filter(category => category.status !== 'HIDDEN')
@@ -518,39 +517,6 @@ export default function HomePage() {
                 <ArrowRight size={16} />
               </Link>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section directory-section directory-section-alt home-fresh-section" id="fresh-updates">
-        <div className="container">
-          <SectionHeader label="Deals and launches" title="New AI launches and current software deals" description="Discover recently launched products and review current offers. Eligibility and availability may vary by region." />
-          <div className="home-fresh-grid">
-            <article className="home-fresh-panel home-deals-panel">
-              <header><span><BadgePercent size={18} /> Latest AI deals</span></header>
-              <div className="home-fresh-list">
-                {deals.slice(0, 3).map(deal => (
-                  <Link to={`/tool/${deal.toolSlug}`} key={deal.id}>
-                    <span><strong>{deal.toolName}</strong><small>{deal.type}</small></span>
-                    <b>{deal.discount}</b>
-                    <ArrowRight size={15} />
-                  </Link>
-                ))}
-              </div>
-            </article>
-            <article className="home-fresh-panel home-launches-panel">
-              <header><span><Rocket size={18} /> New AI launches</span><Link to="/launches">View all <ArrowRight size={15} /></Link></header>
-              <div className="home-fresh-list">
-                {launchTools.map(tool => (
-                  <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                    <img src={tool.logo} alt="" width="34" height="34" loading="lazy" decoding="async" />
-                    <span><strong>{tool.name}</strong><small>{tool.category}</small></span>
-                    <b>{tool.pricingType}</b>
-                    <ArrowRight size={15} />
-                  </Link>
-                ))}
-              </div>
-            </article>
           </div>
         </div>
       </section>
