@@ -1757,11 +1757,23 @@ function SubmissionsTable({ rows, onUpdate, compact = false }) {
               {!compact && <td>{new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</td>}
               {!compact && (
                 <td>
-                  <select value={item.status} onChange={e => onUpdate(item.id, e.target.value)} aria-label={`Status for ${item.tool_name}`}>
-                    <option value="Pending review">Pending review</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <select value={item.status} onChange={e => onUpdate(item.id, e.target.value)} aria-label={`Status for ${item.tool_name}`}>
+                      <option value="Pending review">Pending review</option>
+                      <option value="Approved">Approved</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                    {item.status === 'Approved' && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => onUpdate(item.id, 'Approved')}
+                        title="Sync and publish this approved tool into Tools"
+                      >
+                        Publish to Tools
+                      </button>
+                    )}
+                  </div>
                 </td>
               )}
             </tr>
