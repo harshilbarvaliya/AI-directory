@@ -3313,7 +3313,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
             <div className="admin-form-grid">
               <div className="admin-field">
-                <label>title *</label>
+                <label>Title *</label>
                 <input
                   value={title}
                   onChange={e => {
@@ -3328,7 +3328,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                 />
               </div>
               <div className="admin-field">
-                <label>slug *</label>
+                <label>Slug *</label>
                 <div className="strapi-slug-wrap">
                   <input
                     value={slug}
@@ -3373,7 +3373,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                 <div className="admin-field">
                   <div className="strapi-subbox-head" style={{ marginBottom: '0.35rem' }}>
                     <label style={{ margin: 0 }}>Blog Category *</label>
-                    <Link to="/blog-categories/new" className="strapi-inline-link">+ BlogCategory</Link>
+                    <Link to="/blog-categories/new" className="strapi-inline-link">+ Add Category</Link>
                   </div>
                   <div className="admin-select-wrap">
                     <select value={category} onChange={e => setCategory(e.target.value)}>
@@ -3383,15 +3383,15 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                   </div>
                 </div>
 
-                <div className="admin-field strapi-desc-field">
+                <div className="admin-field">
                   <label>Short Description *</label>
-                  <textarea rows={4} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
+                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
                 </div>
 
                 <div className="admin-field">
                   <div className="strapi-subbox-head" style={{ marginBottom: '0.35rem' }}>
                     <label style={{ margin: 0 }}>Author</label>
-                    <Link to="/authors/new" className="strapi-inline-link">+ AddAuthor</Link>
+                    <Link to="/authors/new" className="strapi-inline-link">+ Add Author</Link>
                   </div>
                   <div className="admin-select-wrap">
                     <select
@@ -3432,28 +3432,28 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
             <div className="strapi-subbox">
               <div className="strapi-subbox-head">
-                <span>seo</span>
+                <span>SEO Metadata</span>
                 <button type="button" className="strapi-inline-link" onClick={() => setSeoOpen(v => !v)}>
-                  {seoOpen ? 'Collapse' : '+ Edit SEO metadata'}
+                  {seoOpen ? 'Collapse' : '+ Edit SEO Metadata'}
                 </button>
               </div>
               {!seoOpen ? (
                 <button type="button" className="strapi-empty-component" onClick={() => setSeoOpen(true)}>
                   <span className="strapi-empty-plus">+</span>
-                  <span>{metaTitle ? `${metaTitle.slice(0, 60)}…` : 'No entry yet. Click to add metaTitle, metaDescription & keywords.'}</span>
+                  <span>{metaTitle ? `${metaTitle.slice(0, 60)}…` : 'Click to add Meta Title, Meta Description & Keywords.'}</span>
                 </button>
               ) : (
                 <div className="admin-form-grid">
                   <div className="admin-field">
-                    <label>metaTitle</label>
+                    <label>Meta Title</label>
                     <input value={metaTitle} onChange={e => setMetaTitle(e.target.value)} />
                   </div>
                   <div className="admin-field">
-                    <label>keywords</label>
+                    <label>Meta Keywords</label>
                     <input value={metaKeywords} onChange={e => setMetaKeywords(e.target.value)} />
                   </div>
                   <div className="admin-field" style={{ gridColumn: '1 / -1' }}>
-                    <label>metaDescription</label>
+                    <label>Meta Description</label>
                     <textarea rows={2} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} />
                   </div>
                 </div>
@@ -3461,7 +3461,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
             </div>
 
             <div className="admin-field">
-              <label>blogDetails</label>
+              <label>Blog Content</label>
               <RichMarkdownEditor
                 value={content}
                 onChange={setContent}
@@ -3472,7 +3472,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
             <div className="strapi-subbox">
               <div className="strapi-subbox-head">
-                <span>blogFAQ ({faqs.filter(f => f.q.trim()).length})</span>
+                <span>Blog FAQs ({faqs.filter(f => f.q.trim()).length})</span>
                 <button
                   type="button"
                   className="strapi-inline-link"

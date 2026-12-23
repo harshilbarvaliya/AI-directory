@@ -21350,9 +21350,9 @@ main .page-hero-title {
 
 .strapi-media-row {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 1.25rem;
-  align-items: stretch;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 1.35rem;
+  align-items: start;
 }
 
 .strapi-cover-box {
@@ -21387,18 +21387,7 @@ main .page-hero-title {
 .strapi-media-side {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
-  height: 100%;
-}
-
-.strapi-desc-field {
-  flex: 1;
-}
-
-.strapi-desc-field textarea {
-  flex: 1;
-  min-height: 96px;
-  resize: vertical;
+  gap: 0.9rem;
 }
 
 .strapi-subbox {
