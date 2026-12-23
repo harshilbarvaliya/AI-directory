@@ -2791,7 +2791,7 @@ function MediaDetailsModal({ title, src, meta, onClose, onReplace, onDelete, onF
   );
 }
 
-function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
+function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImagesChange, placeholder, rows = 9 }) {
   const [mode, setMode] = useState('rich');
   const [expanded, setExpanded] = useState(false);
   const [imgError, setImgError] = useState('');
@@ -2892,11 +2892,17 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
     compressWebpUpload(file, {
       label: 'Inline Image',
       maxWidth: 960,
-      targetMaxChars: 85000,
+      targetMaxChars: 65000,
       onError: setImgError,
       onSuccess: (dataUrl, metaInfo) => {
         setImgError('');
-        insertAtCursor(`\n\n![${metaInfo.fileName}](${dataUrl})\n\n`);
+        if (onInlineImagesChange) {
+          const mediaId = `img-${Date.now().toString(36)}`;
+          onInlineImagesChange(prev => ({ ...(prev || {}), [mediaId]: dataUrl }));
+          insertAtCursor(`\n\n![${metaInfo.fileName}](media://${mediaId})\n\n`);
+        } else {
+          insertAtCursor(`\n\n![${metaInfo.fileName}](${dataUrl})\n\n`);
+        }
       }
     });
   };
@@ -3021,12 +3027,12 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
             placeholder={placeholder}
           />
           <div className="admin-rte-preview tool-profile-markdown blog-markdown-prose">
-            {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
+            {value?.trim() ? renderMarkdown(value, { inlineImages }) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
           </div>
         </div>
       ) : mode === 'preview' ? (
         <div className="admin-rte-preview tool-profile-markdown blog-markdown-prose">
-          {value?.trim() ? renderMarkdown(value) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
+          {value?.trim() ? renderMarkdown(value, { inlineImages }) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
         </div>
       ) : (
         <textarea
@@ -3218,6 +3224,9 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
   const [faqs, setFaqs] = useState(() => (
     Array.isArray(blog.faqs) && blog.faqs.length > 0 ? blog.faqs : [{ q: '', a: '' }]
   ));
+  const [inlineImages, setInlineImages] = useState(() => (
+    blog.inlineImages && typeof blog.inlineImages === 'object' ? blog.inlineImages : {}
+  ));
 
   const [published, setPublished] = useState(blog.published !== false);
   const [featured, setFeatured] = useState(Boolean(blog.featured));
@@ -3250,6 +3259,9 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
     const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
     const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
     const autoReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
+    const prunedInlineImages = Object.fromEntries(
+      Object.entries(inlineImages || {}).filter(([id]) => content.includes(`media://${id}`))
+    );
     onSave({
       blogId,
       slug: cleanSlug,
@@ -3273,6 +3285,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
         logos: blog.logos || [],
         coverImage,
         coverMeta,
+        inlineImages: prunedInlineImages,
         content,
         contentBlocks: [],
         faqs: faqs.map(f => ({ q: f.q.trim(), a: f.a.trim() })).filter(f => f.q && f.a),
@@ -3464,6 +3477,8 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
               <RichMarkdownEditor
                 value={content}
                 onChange={setContent}
+                inlineImages={inlineImages}
+                onInlineImagesChange={setInlineImages}
                 rows={16}
                 placeholder="Write full blog post using ## Heading, ### Subheading, bullet lists, **bold**, links, or ![alt](image.webp)..."
               />

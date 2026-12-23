@@ -210,7 +210,8 @@ function renderHtmlCtaBlock(html, key) {
   );
 }
 
-export function renderMarkdown(source) {
+export function renderMarkdown(source, options = {}) {
+  const inlineImages = options?.inlineImages && typeof options.inlineImages === 'object' ? options.inlineImages : {};
   const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
   const blocks = [];
   const headingSeen = new Map();
@@ -259,7 +260,8 @@ export function renderMarkdown(source) {
     } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
       const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
       const alt = imgMatch[1] || '';
-      const src = imgMatch[2].trim();
+      const rawSrc = imgMatch[2].trim();
+      const src = rawSrc.startsWith('media://') ? (inlineImages[rawSrc.slice(8)] || '') : rawSrc;
       const safeSrc = /^(https?:\/\/|\/|data:image\/)/i.test(src) ? src : '';
       if (safeSrc) {
         blocks.push(

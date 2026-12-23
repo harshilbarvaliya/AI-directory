@@ -214,7 +214,7 @@ export default function BlogArticlePage() {
                     <div className="tool-profile-markdown blog-markdown-prose" style={{ borderTop: 'none', paddingTop: 0, marginTop: 0 }}>
                       {sIdx === 0 && !sec.heading && article.intro && <p>{article.intro}</p>}
                       {sec.heading && <h2>{sec.heading}</h2>}
-                      {sec.body && renderMarkdown(sec.body)}
+                      {sec.body && renderMarkdown(sec.body, { inlineImages: article.inlineImages })}
                     </div>
                   </section>
                 ))}
@@ -228,7 +228,7 @@ export default function BlogArticlePage() {
                   {article.contentBlocks.map((block, bIdx) => (
                     <div key={block.id || bIdx} style={{ marginBottom: '1.75rem' }}>
                       {block.heading && <h2>{block.heading}</h2>}
-                      {block.markdown && renderMarkdown(block.markdown)}
+                      {block.markdown && renderMarkdown(block.markdown, { inlineImages: article.inlineImages })}
                       {block.image && (
                         <figure style={{ margin: '1.15rem 0 0', borderRadius: '14px', overflow: 'hidden', border: '1px solid #e2e8f0' }}>
                           <img
@@ -245,7 +245,7 @@ export default function BlogArticlePage() {
                 </div>
               ) : article.content ? (
                 <div className="tool-profile-markdown blog-markdown-prose" style={{ borderTop: 'none', paddingTop: 0, marginTop: article.intro ? '1rem' : 0 }}>
-                  {renderMarkdown(article.content)}
+                  {renderMarkdown(article.content, { inlineImages: article.inlineImages })}
                 </div>
               ) : (
                 <>
