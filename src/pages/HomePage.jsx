@@ -360,19 +360,18 @@ export default function HomePage() {
             {pricingOptions.map(option => {
               const Icon = option.icon;
               return (
-                <button
+                <Link
+                  to={option.to}
                   className="home-pricing-browse-card"
-                  style={{ '--pricing-color': option.color }}
-                  type="button"
-                  onClick={() => navigate(option.to)}
+                  style={{ '--pricing-color': option.color, textDecoration: 'none' }}
                   aria-label={`Browse ${option.title} AI tools`}
                   key={option.id}
                 >
                   <span className="home-pricing-browse-icon"><Icon size={22} /></span>
                   <span className="home-pricing-browse-copy"><strong>{option.title}</strong><small>{option.description}</small></span>
-                  <span className="home-pricing-browse-count">{option.count} tools</span>
+                  <span className="home-pricing-browse-count">{option.count} {option.count === 1 ? 'tool' : 'tools'}</span>
                   <ArrowRight size={17} />
-                </button>
+                </Link>
               );
             })}
           </div>

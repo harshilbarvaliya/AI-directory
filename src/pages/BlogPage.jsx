@@ -39,44 +39,47 @@ export default function BlogPage() {
 
   return (
     <div className="blog-page">
-      <section className="blog-hero" aria-labelledby="blog-title">
-        <div className="container blog-hero-shell">
+      <section className="blog-hero blog-hero-minimal" aria-labelledby="blog-title">
+        <div className="container blog-hero-minimal-shell">
           <div className="blog-hero-copy">
-            <span className="blog-eyebrow"><BookOpen size={15} /> Online AI Tools Directory editorial</span>
+            <span className="blog-eyebrow"><BookOpen size={14} /> Editorial &amp; Guides</span>
             <h1 id="blog-title">Practical AI guidance for <span>better software choices.</span></h1>
-            <p>Independent buying guides, clear comparisons and useful workflows for people choosing AI software in the UK, US and beyond.</p>
+            <p>Independent buying guides, clear comparisons and practical workflows for teams and individuals.</p>
 
             <form className="blog-search" onSubmit={event => event.preventDefault()} role="search">
-              <Search size={19} aria-hidden="true" />
+              <Search size={18} aria-hidden="true" />
               <input
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 type="search"
-                placeholder="Search guides, tools or workflows"
+                placeholder="Search guides, tools or workflows..."
                 aria-label="Search blog guides"
               />
+              {query && (
+                <button type="button" className="blog-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+                  Clear
+                </button>
+              )}
               <button type="submit">Search</button>
             </form>
-
-            <div className="blog-trust-row">
-              <span><Sparkles size={14} /> Independent editorial</span>
-              <span>Clear pricing context</span>
-              <span>Practical workflow tests</span>
-            </div>
           </div>
 
-          <Link to={`/blog/${featured.slug}`} className="blog-featured-card" aria-label={`Read ${featured.title}`}>
-            <BlogVisual article={featured} large />
-            <div className="blog-featured-content">
-              <div>
-                <span className="blog-category-pill">Featured guide</span>
-                <span className="blog-featured-date">{featured.date}</span>
+          {featured && !query && activeCategory === 'All guides' && (
+            <Link to={`/blog/${featured.slug}`} className="blog-featured-minimal-card" aria-label={`Read ${featured.title}`}>
+              <div className="blog-featured-minimal-media">
+                <BlogVisual article={featured} />
               </div>
-              <h2>{featured.title}</h2>
-              <p>{featured.excerpt}</p>
-              <span className="blog-read-link">Read the guide <ArrowUpRight size={16} /></span>
-            </div>
-          </Link>
+              <div className="blog-featured-minimal-body">
+                <div className="blog-featured-minimal-meta">
+                  <span className="blog-category-pill">Featured guide</span>
+                  <span className="blog-featured-date">{featured.date} · {featured.readTime}</span>
+                </div>
+                <h2>{featured.title}</h2>
+                <p>{featured.excerpt}</p>
+                <span className="blog-read-link">Read the guide <ArrowUpRight size={15} /></span>
+              </div>
+            </Link>
+          )}
         </div>
       </section>
 
