@@ -18,8 +18,7 @@ export default async function handler(req, res) {
 
     const [submissions, users, toolFlags, messages, toolOverrides, categoryOverrides, blogPosts, authors] = await Promise.all([
       sql`
-        SELECT id, tool_name, website_url, primary_category, founder_name, founder_email,
-               selected_plan, status, created_at
+        SELECT *
         FROM submissions
         ORDER BY created_at DESC
         LIMIT 100

@@ -40,15 +40,73 @@ export default async function handler(req, res) {
     const sql = getSql();
     await ensureSchema(sql);
 
+    const existingRows = await sql`SELECT * FROM submissions WHERE id = ${id}`;
+    if (existingRows.length === 0) {
+      return sendJson(res, 404, { error: 'Submission not found.' });
+    }
+    const cur = existingRows[0];
+    const curPayload = cur.tasks && !Array.isArray(cur.tasks) && typeof cur.tasks === 'object' ? cur.tasks : {};
+    const hasDetailsUpdate = Boolean(body.details && typeof body.details === 'object');
+    const d = hasDetailsUpdate ? body.details : {};
+
+    const nextToolName = hasDetailsUpdate ? String(d.toolName ?? cur.tool_name).trim() : cur.tool_name;
+    const nextWebsiteUrl = hasDetailsUpdate ? String(d.websiteUrl ?? cur.website_url).trim() : cur.website_url;
+    const nextLogoUrl = hasDetailsUpdate ? String(d.logoUrl ?? cur.logo_url).trim() : cur.logo_url;
+    const nextScreenshotUrl = hasDetailsUpdate ? String(d.screenshotUrl ?? cur.screenshot_url).trim() : cur.screenshot_url;
+    const nextPrimaryCategory = hasDetailsUpdate ? String(d.primaryCategory ?? cur.primary_category).trim() : cur.primary_category;
+    const nextShortDesc = hasDetailsUpdate ? String(d.shortDesc ?? cur.short_desc).trim() : cur.short_desc;
+    const nextTagline = hasDetailsUpdate ? String(d.tagline ?? nextShortDesc ?? cur.tagline).trim().slice(0, 180) : cur.tagline;
+    const nextKeyFeatures = hasDetailsUpdate ? String(d.keyFeatures ?? cur.key_features).trim() : cur.key_features;
+    const nextBestFor = hasDetailsUpdate ? String(d.bestFor ?? cur.best_for).trim() : cur.best_for;
+    const nextNotIdealFor = hasDetailsUpdate ? String(d.notIdealFor ?? cur.not_ideal_for).trim() : cur.not_ideal_for;
+    const nextPricingModel = hasDetailsUpdate ? String(d.pricingModel ?? cur.pricing_model).trim() : cur.pricing_model;
+    const nextStartingPrice = hasDetailsUpdate ? String(d.startingPrice ?? cur.starting_price).trim() : cur.starting_price;
+    const nextFreeTrial = nextPricingModel === 'Free Trial' ? true : cur.free_trial;
+    const nextFounderName = hasDetailsUpdate ? String(d.founderName ?? cur.founder_name).trim() : cur.founder_name;
+    const nextFounderEmail = hasDetailsUpdate ? String(d.founderEmail ?? cur.founder_email).trim().toLowerCase() : cur.founder_email;
+    const nextVideoUrl = hasDetailsUpdate ? String(d.youtubeUrl ?? d.videoUrl ?? cur.video_url).trim() : cur.video_url;
+
+    const nextTasksPayload = hasDetailsUpdate
+      ? {
+          ...curPayload,
+          relatedCategory: String(d.relatedCategory ?? curPayload.relatedCategory ?? '').trim(),
+          industry: String(d.industry ?? curPayload.industry ?? '').trim(),
+          toolDescription: String(d.toolDescription ?? curPayload.toolDescription ?? nextShortDesc).trim(),
+          pros: String(d.pros ?? curPayload.pros ?? '').trim(),
+          cons: String(d.cons ?? curPayload.cons ?? '').trim(),
+          commonUseCases: String(
+            d.commonUseCases ?? (Array.isArray(cur.tasks) ? cur.tasks.join('\n') : curPayload.commonUseCases ?? '')
+          ).trim(),
+          faqs: Array.isArray(d.faqs) ? d.faqs : (Array.isArray(curPayload.faqs) ? curPayload.faqs : []),
+          socialLinks: d.socialLinks && typeof d.socialLinks === 'object' ? d.socialLinks : (curPayload.socialLinks || {}),
+          seo: d.seo && typeof d.seo === 'object' ? d.seo : (curPayload.seo || {}),
+          featureFlags: d.featureFlags && typeof d.featureFlags === 'object' ? d.featureFlags : (curPayload.featureFlags || {})
+        }
+      : cur.tasks;
+
     const updated = await sql`
       UPDATE submissions
-      SET status = ${status}
+      SET status = ${status},
+          tool_name = ${nextToolName},
+          website_url = ${nextWebsiteUrl},
+          tagline = ${nextTagline},
+          logo_url = ${nextLogoUrl},
+          screenshot_url = ${nextScreenshotUrl},
+          video_url = ${nextVideoUrl},
+          primary_category = ${nextPrimaryCategory},
+          tasks = ${JSON.stringify(nextTasksPayload)}::jsonb,
+          short_desc = ${nextShortDesc},
+          key_features = ${nextKeyFeatures},
+          best_for = ${nextBestFor},
+          not_ideal_for = ${nextNotIdealFor},
+          pricing_model = ${nextPricingModel},
+          starting_price = ${nextStartingPrice},
+          free_trial = ${nextFreeTrial},
+          founder_name = ${nextFounderName},
+          founder_email = ${nextFounderEmail}
       WHERE id = ${id}
       RETURNING *
     `;
-    if (updated.length === 0) {
-      return sendJson(res, 404, { error: 'Submission not found.' });
-    }
 
     const sub = updated[0];
     const toolId = slugify(sub.tool_name);

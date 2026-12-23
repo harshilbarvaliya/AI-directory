@@ -191,14 +191,17 @@ export default function AdminPage() {
     setMobileOpen(false);
   };
 
-  const updateSubmission = async (id, status) => {
+  const updateSubmission = async (id, status, details = null) => {
     const previous = submissions;
     setSubmissions(rows => rows.map(row => row.id === id ? { ...row, status } : row));
     try {
       const res = await apiFetch('/api/admin/submissions', {
         method: 'PATCH',
-        body: JSON.stringify({ id, status })
+        body: JSON.stringify({ id, status, ...(details ? { details } : {}) })
       });
+      if (res.submission) {
+        setSubmissions(rows => rows.map(row => row.id === id ? res.submission : row));
+      }
       if (res.toolOverride) {
         setToolOverrides(prev => ({ ...prev, [res.toolOverride.tool_id]: res.toolOverride }));
       }
@@ -217,11 +220,15 @@ export default function AdminPage() {
       setActionNotice(
         status === 'Approved'
           ? `Submission #${id} approved and published live to Tools!`
-          : `Submission #${id} updated to "${status}".`
+          : details
+            ? `Submission #${id} details saved.`
+            : `Submission #${id} updated to "${status}".`
       );
+      return res;
     } catch (err) {
       setSubmissions(previous);
       setActionNotice(err.message || 'Failed to update submission.');
+      return null;
     }
   };
 
@@ -1675,6 +1682,12 @@ function SubmissionsFullView({ rows, onUpdate }) {
   const [statusFilter, setStatusFilter] = useState('All');
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
+  const [reviewId, setReviewId] = useState(null);
+
+  const reviewingItem = useMemo(
+    () => (reviewId ? rows.find(r => r.id === reviewId) || null : null),
+    [rows, reviewId]
+  );
 
   const filtered = useMemo(() => {
     return rows.filter(item => {
@@ -1687,12 +1700,27 @@ function SubmissionsFullView({ rows, onUpdate }) {
   const safePage = Math.min(page, totalPages);
   const paged = filtered.slice((safePage - 1) * perPage, safePage * perPage);
 
+  if (reviewingItem) {
+    return (
+      <SubmissionReviewEditor
+        item={reviewingItem}
+        onBack={() => setReviewId(null)}
+        onSave={async (nextStatus, details) => {
+          const res = await onUpdate(reviewingItem.id, nextStatus, details);
+          if (res && nextStatus === 'Approved') {
+            setReviewId(null);
+          }
+        }}
+      />
+    );
+  }
+
   return (
     <section className="admin-card">
       <div className="admin-card-head">
         <div>
           <h2>User Tools / Submissions</h2>
-          <p>Approve, reject, or review founder tool submissions.</p>
+          <p>Review details, edit fields, and approve tools to publish them live.</p>
         </div>
         <label className="admin-entries-select">
           Show
@@ -1718,7 +1746,7 @@ function SubmissionsFullView({ rows, onUpdate }) {
         </select>
       </div>
 
-      <SubmissionsTable rows={paged} onUpdate={onUpdate} />
+      <SubmissionsTable rows={paged} onUpdate={onUpdate} onReview={item => setReviewId(item.id)} />
 
       {filtered.length > 0 && (
         <div className="admin-pagination">
@@ -1736,7 +1764,279 @@ function SubmissionsFullView({ rows, onUpdate }) {
   );
 }
 
-function SubmissionsTable({ rows, onUpdate, compact = false }) {
+function SubmissionReviewEditor({ item, onBack, onSave }) {
+  const payloadObj = item.tasks && !Array.isArray(item.tasks) && typeof item.tasks === 'object' ? item.tasks : {};
+  const socialObj = payloadObj.socialLinks && typeof payloadObj.socialLinks === 'object' ? payloadObj.socialLinks : {};
+  const seoObj = payloadObj.seo && typeof payloadObj.seo === 'object' ? payloadObj.seo : {};
+  const flagsObj = payloadObj.featureFlags && typeof payloadObj.featureFlags === 'object' ? payloadObj.featureFlags : {};
+
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    toolName: item.tool_name || '',
+    websiteUrl: item.website_url || '',
+    logoUrl: item.logo_url || '',
+    screenshotUrl: item.screenshot_url || '',
+    primaryCategory: item.primary_category || categories[0]?.slug || '',
+    relatedCategory: payloadObj.relatedCategory || '',
+    industry: payloadObj.industry || industriesMeta[0]?.slug || '',
+    pricingModel: item.pricing_model || 'Freemium',
+    startingPrice: item.starting_price || '',
+    shortDesc: item.short_desc || '',
+    toolDescription: payloadObj.toolDescription || item.short_desc || '',
+    keyFeatures: item.key_features || '',
+    pros: payloadObj.pros || '',
+    cons: payloadObj.cons || '',
+    bestFor: item.best_for || '',
+    notIdealFor: item.not_ideal_for || '',
+    commonUseCases: Array.isArray(item.tasks) ? item.tasks.join('\n') : (payloadObj.commonUseCases || ''),
+    faqs: Array.isArray(payloadObj.faqs) && payloadObj.faqs.length > 0 ? payloadObj.faqs : [{ q: '', a: '' }],
+    youtubeUrl: socialObj.youtube || item.video_url || '',
+    instagramUrl: socialObj.instagram || '',
+    facebookUrl: socialObj.facebook || '',
+    twitterUrl: socialObj.twitter || '',
+    linkedinUrl: socialObj.linkedin || '',
+    metaTitle: seoObj.metaTitle || '',
+    metaDescription: seoObj.metaDescription || '',
+    metaKeywords: seoObj.metaKeywords || '',
+    featureFlags: {
+      waitlist: Boolean(flagsObj.waitlist),
+      mobileApp: Boolean(flagsObj.mobileApp),
+      api: Boolean(flagsObj.api),
+      browserExtension: Boolean(flagsObj.browserExtension),
+      openSource: Boolean(flagsObj.openSource),
+      noSignupRequired: Boolean(flagsObj.noSignupRequired)
+    },
+    founderName: item.founder_name || '',
+    founderEmail: item.founder_email || ''
+  });
+
+  const setVal = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
+
+  const buildDetails = () => ({
+    ...form,
+    faqs: form.faqs.filter(f => f.q.trim() || f.a.trim()),
+    socialLinks: {
+      youtube: form.youtubeUrl,
+      instagram: form.instagramUrl,
+      facebook: form.facebookUrl,
+      twitter: form.twitterUrl,
+      linkedin: form.linkedinUrl
+    },
+    seo: {
+      metaTitle: form.metaTitle,
+      metaDescription: form.metaDescription,
+      metaKeywords: form.metaKeywords
+    }
+  });
+
+  const handleAction = async (nextStatus) => {
+    setBusy(true);
+    try {
+      await onSave(nextStatus, buildDetails());
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="admin-editor-wrap">
+      <div className="admin-editor-topbar">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onBack}>
+          <ArrowLeft size={14} /> Back to Submissions
+        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <Status value={item.status} />
+          <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => handleAction(item.status)}>
+            Save Details
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => handleAction('Rejected')}>
+            Reject
+          </button>
+          <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => handleAction('Approved')}>
+            <CheckCircle2 size={14} /> {busy ? 'Publishing...' : 'Approve & Publish Live'}
+          </button>
+        </div>
+      </div>
+
+      <div className="admin-editor-grid">
+        <div className="admin-editor-main">
+          <section className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <h2>Review &amp; Edit: {form.toolName || 'Submitted Tool'}</h2>
+                <p>Submitted by {form.founderName} ({form.founderEmail}) · Plan: {item.selected_plan}</p>
+              </div>
+            </div>
+
+            <div className="admin-form-grid">
+              <div className="admin-field">
+                <label>Tool Name</label>
+                <input value={form.toolName} onChange={e => setVal('toolName', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Website URL</label>
+                <input value={form.websiteUrl} onChange={e => setVal('websiteUrl', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Tool Logo (.webp)</label>
+                <input value={form.logoUrl} onChange={e => setVal('logoUrl', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Tool Website Image (.webp)</label>
+                <input value={form.screenshotUrl} onChange={e => setVal('screenshotUrl', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Category</label>
+                <select value={form.primaryCategory} onChange={e => setVal('primaryCategory', e.target.value)}>
+                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Related Category</label>
+                <select value={form.relatedCategory} onChange={e => setVal('relatedCategory', e.target.value)}>
+                  <option value="">None</option>
+                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Industry</label>
+                <select value={form.industry} onChange={e => setVal('industry', e.target.value)}>
+                  {industriesMeta.map(ind => <option key={ind.id} value={ind.slug}>{ind.name}</option>)}
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Pricing</label>
+                <select value={form.pricingModel} onChange={e => setVal('pricingModel', e.target.value)}>
+                  <option value="Free">Free</option>
+                  <option value="Freemium">Freemium</option>
+                  <option value="Free Trial">Free Trial</option>
+                  <option value="Paid">Paid</option>
+                </select>
+              </div>
+              <div className="admin-field">
+                <label>Starting Price / Plan</label>
+                <input value={form.startingPrice} onChange={e => setVal('startingPrice', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Best suited to</label>
+                <input value={form.bestFor} onChange={e => setVal('bestFor', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>May not suit</label>
+                <input value={form.notIdealFor} onChange={e => setVal('notIdealFor', e.target.value)} />
+              </div>
+              <div className="admin-field admin-field-full">
+                <label>Short Description</label>
+                <textarea rows={2} value={form.shortDesc} onChange={e => setVal('shortDesc', e.target.value)} />
+              </div>
+              <div className="admin-field admin-field-full">
+                <label>Tool Description</label>
+                <textarea rows={4} value={form.toolDescription} onChange={e => setVal('toolDescription', e.target.value)} />
+              </div>
+              <div className="admin-field admin-field-full">
+                <label>Key Features (one per line)</label>
+                <textarea rows={3} value={form.keyFeatures} onChange={e => setVal('keyFeatures', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Pros (one per line)</label>
+                <textarea rows={3} value={form.pros} onChange={e => setVal('pros', e.target.value)} />
+              </div>
+              <div className="admin-field">
+                <label>Cons (one per line)</label>
+                <textarea rows={3} value={form.cons} onChange={e => setVal('cons', e.target.value)} />
+              </div>
+              <div className="admin-field admin-field-full">
+                <label>Common Use Cases</label>
+                <textarea rows={2} value={form.commonUseCases} onChange={e => setVal('commonUseCases', e.target.value)} />
+              </div>
+            </div>
+          </section>
+
+          <section className="admin-card" style={{ marginTop: '1rem' }}>
+            <div className="admin-card-head">
+              <div><h2>FAQs</h2></div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVal('faqs', [...form.faqs, { q: '', a: '' }])}>
+                <Plus size={14} /> Add FAQ
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              {form.faqs.map((faq, idx) => (
+                <div key={idx} className="submit-faq-row">
+                  <input
+                    placeholder={`Question ${idx + 1}`}
+                    value={faq.q}
+                    onChange={e => setVal('faqs', form.faqs.map((x, i) => i === idx ? { ...x, q: e.target.value } : x))}
+                  />
+                  <input
+                    placeholder={`Answer ${idx + 1}`}
+                    value={faq.a}
+                    onChange={e => setVal('faqs', form.faqs.map((x, i) => i === idx ? { ...x, a: e.target.value } : x))}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setVal('faqs', form.faqs.length > 1 ? form.faqs.filter((_, i) => i !== idx) : [{ q: '', a: '' }])}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="admin-editor-col">
+          <section className="admin-card">
+            <div className="admin-card-head"><div><h2>Features</h2></div></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {[
+                ['waitlist', 'Waitlist'],
+                ['mobileApp', 'Mobile App'],
+                ['api', 'API'],
+                ['browserExtension', 'Browser Extension'],
+                ['openSource', 'Open Source'],
+                ['noSignupRequired', 'No Signup Required']
+              ].map(([k, lbl]) => (
+                <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.featureFlags[k])}
+                    onChange={() => setVal('featureFlags', { ...form.featureFlags, [k]: !form.featureFlags[k] })}
+                  />
+                  {lbl}
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="admin-card" style={{ marginTop: '1rem' }}>
+            <div className="admin-card-head"><div><h2>Social Links</h2></div></div>
+            <div className="admin-field"><label>YouTube</label><input value={form.youtubeUrl} onChange={e => setVal('youtubeUrl', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Instagram</label><input value={form.instagramUrl} onChange={e => setVal('instagramUrl', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Facebook</label><input value={form.facebookUrl} onChange={e => setVal('facebookUrl', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Twitter / X</label><input value={form.twitterUrl} onChange={e => setVal('twitterUrl', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>LinkedIn</label><input value={form.linkedinUrl} onChange={e => setVal('linkedinUrl', e.target.value)} /></div>
+          </section>
+
+          <section className="admin-card" style={{ marginTop: '1rem' }}>
+            <div className="admin-card-head"><div><h2>SEO Metadata</h2></div></div>
+            <div className="admin-field"><label>Meta Title</label><input value={form.metaTitle} onChange={e => setVal('metaTitle', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Meta Description</label><textarea rows={3} value={form.metaDescription} onChange={e => setVal('metaDescription', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Meta Keywords</label><input value={form.metaKeywords} onChange={e => setVal('metaKeywords', e.target.value)} /></div>
+          </section>
+
+          <section className="admin-card" style={{ marginTop: '1rem' }}>
+            <div className="admin-card-head"><div><h2>Submitted By</h2></div></div>
+            <div className="admin-field"><label>User Name</label><input value={form.founderName} onChange={e => setVal('founderName', e.target.value)} /></div>
+            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>User Email ID</label><input value={form.founderEmail} onChange={e => setVal('founderEmail', e.target.value)} /></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SubmissionsTable({ rows, onUpdate, onReview, compact = false }) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>No submissions in Neon database yet.</p>;
   }
@@ -1758,21 +2058,20 @@ function SubmissionsTable({ rows, onUpdate, compact = false }) {
               {!compact && (
                 <td>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    {onReview && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => onReview(item)}
+                      >
+                        <Pencil size={13} /> Review &amp; Edit
+                      </button>
+                    )}
                     <select value={item.status} onChange={e => onUpdate(item.id, e.target.value)} aria-label={`Status for ${item.tool_name}`}>
                       <option value="Pending review">Pending review</option>
                       <option value="Approved">Approved</option>
                       <option value="Rejected">Rejected</option>
                     </select>
-                    {item.status === 'Approved' && (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => onUpdate(item.id, 'Approved')}
-                        title="Sync and publish this approved tool into Tools"
-                      >
-                        Publish to Tools
-                      </button>
-                    )}
                   </div>
                 </td>
               )}
