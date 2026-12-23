@@ -26,27 +26,50 @@ export default async function handler(req, res) {
       const body = await readBody(req);
       const toolName = String(body.toolName || '').trim();
       const websiteUrl = String(body.websiteUrl || '').trim();
-      const tagline = String(body.tagline || '').trim();
       const logoUrl = String(body.logoUrl || '').trim();
       const primaryCategory = String(body.primaryCategory || '').trim();
-      const tasks = Array.isArray(body.tasks) ? body.tasks : [];
       const shortDesc = String(body.shortDesc || '').trim();
+      const toolDescription = String(body.toolDescription || '').trim();
+      const tagline = String(body.tagline || shortDesc).trim().slice(0, 180);
       const keyFeatures = String(body.keyFeatures || '').trim();
       const bestFor = String(body.bestFor || '').trim();
       const notIdealFor = String(body.notIdealFor || '').trim();
       const pricingModel = String(body.pricingModel || 'Freemium').trim();
       const startingPrice = String(body.startingPrice || '').trim();
-      const freeTrial = Boolean(body.freeTrial);
+      const freeTrial = Boolean(body.freeTrial || pricingModel === 'Free Trial');
       const screenshotUrl = String(body.screenshotUrl || '').trim();
-      const videoUrl = String(body.videoUrl || '').trim();
+      const videoUrl = String(body.videoUrl || body.youtubeUrl || '').trim();
       const founderName = String(body.founderName || '').trim();
       const founderEmail = String(body.founderEmail || '').trim().toLowerCase();
       const rawPlan = String(body.selectedPlan || 'fast-track').trim();
       const selectedPlan = rawPlan === 'free-listing' ? 'fast-track' : rawPlan;
 
-      if (!toolName || !websiteUrl || !tagline || !logoUrl || !shortDesc || !keyFeatures || !bestFor || !startingPrice || !screenshotUrl || !founderName || !founderEmail) {
+      if (!toolName || !websiteUrl || !logoUrl || !primaryCategory || !shortDesc || !toolDescription || !pricingModel || !founderName || !founderEmail) {
         return sendJson(res, 400, { error: 'Missing required submission fields.' });
       }
+
+      const submissionPayload = {
+        relatedCategory: String(body.relatedCategory || '').trim(),
+        industry: String(body.industry || '').trim(),
+        toolDescription,
+        pros: String(body.pros || '').trim(),
+        cons: String(body.cons || '').trim(),
+        commonUseCases: String(body.commonUseCases || '').trim(),
+        faqs: Array.isArray(body.faqs) ? body.faqs : [],
+        socialLinks: {
+          youtube: String(body.youtubeUrl || '').trim(),
+          instagram: String(body.instagramUrl || '').trim(),
+          facebook: String(body.facebookUrl || '').trim(),
+          twitter: String(body.twitterUrl || '').trim(),
+          linkedin: String(body.linkedinUrl || '').trim()
+        },
+        seo: {
+          metaTitle: String(body.metaTitle || '').trim(),
+          metaDescription: String(body.metaDescription || '').trim(),
+          metaKeywords: String(body.metaKeywords || '').trim()
+        },
+        featureFlags: body.featureFlags && typeof body.featureFlags === 'object' ? body.featureFlags : {}
+      };
 
       const inserted = await sql`
         INSERT INTO submissions (
@@ -56,7 +79,7 @@ export default async function handler(req, res) {
           founder_name, founder_email, selected_plan
         )
         VALUES (
-          ${toolName}, ${websiteUrl}, ${tagline}, ${logoUrl}, ${primaryCategory}, ${JSON.stringify(tasks)}::jsonb,
+          ${toolName}, ${websiteUrl}, ${tagline}, ${logoUrl}, ${primaryCategory}, ${JSON.stringify(submissionPayload)}::jsonb,
           ${shortDesc}, ${keyFeatures}, ${bestFor}, ${notIdealFor}, ${pricingModel},
           ${startingPrice}, ${freeTrial}, ${screenshotUrl}, ${videoUrl},
           ${founderName}, ${founderEmail}, ${selectedPlan}

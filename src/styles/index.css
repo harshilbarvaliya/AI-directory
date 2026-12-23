@@ -22068,3 +22068,20 @@ main .page-hero-title {
     font-size: 0.76rem !important;
   }
 }
+
+.submit-faq-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .submit-faq-row {
+    grid-template-columns: 1fr;
+  }
+
+  .submit-minimal-form {
+    padding: 1.25rem !important;
+  }
+}
