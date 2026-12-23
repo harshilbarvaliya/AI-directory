@@ -37,6 +37,14 @@ export default function AdminPage() {
   const [submissions, setSubmissions] = useState([]);
   const [usersList, setUsersList] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [readMessageIds, setReadMessageIds] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('admin-read-message-ids') || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  });
   const [toolOverrides, setToolOverrides] = useState({});
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [blogPosts, setBlogPosts] = useState({});
@@ -114,6 +122,25 @@ export default function AdminPage() {
     if (pathname.startsWith('/plans')) return 'Plans & Payments';
     return 'Overview';
   }, [pathname]);
+
+  const unreadMessagesCount = useMemo(
+    () => messages.filter(m => !readMessageIds.includes(m.id)).length,
+    [messages, readMessageIds]
+  );
+
+  useEffect(() => {
+    if (active !== 'Messages' || messages.length === 0) return;
+    const allIds = messages.map(m => m.id);
+    const hasUnread = allIds.some(id => !readMessageIds.includes(id));
+    if (!hasUnread) return;
+    const merged = Array.from(new Set([...readMessageIds, ...allIds]));
+    setReadMessageIds(merged);
+    try {
+      localStorage.setItem('admin-read-message-ids', JSON.stringify(merged));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [active, messages, readMessageIds]);
 
   const sessionUser = getLocalSession();
 
@@ -489,7 +516,7 @@ export default function AdminPage() {
               onClick={() => setActionNotice('')}
             >
               <Icon size={17} />{label}
-              {label === 'Messages' && messages.length > 0 && <span className="admin-nav-count">{messages.length}</span>}
+              {label === 'Messages' && unreadMessagesCount > 0 && <span className="admin-nav-count">{unreadMessagesCount}</span>}
             </NavLink>
           ))}
         </nav>
