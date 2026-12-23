@@ -48,39 +48,46 @@ export default async function handler(req, res) {
     const curPayload = cur.tasks && !Array.isArray(cur.tasks) && typeof cur.tasks === 'object' ? cur.tasks : {};
     const hasDetailsUpdate = Boolean(body.details && typeof body.details === 'object');
     const d = hasDetailsUpdate ? body.details : {};
+    const dx = d.extra && typeof d.extra === 'object' ? d.extra : null;
 
-    const nextToolName = hasDetailsUpdate ? String(d.toolName ?? cur.tool_name).trim() : cur.tool_name;
-    const nextWebsiteUrl = hasDetailsUpdate ? String(d.websiteUrl ?? cur.website_url).trim() : cur.website_url;
-    const nextLogoUrl = hasDetailsUpdate ? String(d.logoUrl ?? cur.logo_url).trim() : cur.logo_url;
-    const nextScreenshotUrl = hasDetailsUpdate ? String(d.screenshotUrl ?? cur.screenshot_url).trim() : cur.screenshot_url;
-    const nextPrimaryCategory = hasDetailsUpdate ? String(d.primaryCategory ?? cur.primary_category).trim() : cur.primary_category;
-    const nextShortDesc = hasDetailsUpdate ? String(d.shortDesc ?? cur.short_desc).trim() : cur.short_desc;
+    const nextToolName = hasDetailsUpdate ? String(d.name ?? d.toolName ?? cur.tool_name).trim() : cur.tool_name;
+    const nextWebsiteUrl = hasDetailsUpdate ? String(dx?.websiteUrl ?? d.websiteUrl ?? cur.website_url).trim() : cur.website_url;
+    const nextLogoUrl = hasDetailsUpdate ? String(dx?.logo ?? d.logoUrl ?? cur.logo_url).trim() : cur.logo_url;
+    const nextScreenshotUrl = hasDetailsUpdate ? String(dx?.screenshot ?? d.screenshotUrl ?? cur.screenshot_url).trim() : cur.screenshot_url;
+    const nextPrimaryCategory = hasDetailsUpdate ? String(dx?.categorySlug ?? d.primaryCategory ?? cur.primary_category).trim() : cur.primary_category;
+    const nextShortDesc = hasDetailsUpdate ? String(d.shortDescription ?? d.shortDesc ?? cur.short_desc).trim() : cur.short_desc;
     const nextTagline = hasDetailsUpdate ? String(d.tagline ?? nextShortDesc ?? cur.tagline).trim().slice(0, 180) : cur.tagline;
-    const nextKeyFeatures = hasDetailsUpdate ? String(d.keyFeatures ?? cur.key_features).trim() : cur.key_features;
-    const nextBestFor = hasDetailsUpdate ? String(d.bestFor ?? cur.best_for).trim() : cur.best_for;
-    const nextNotIdealFor = hasDetailsUpdate ? String(d.notIdealFor ?? cur.not_ideal_for).trim() : cur.not_ideal_for;
-    const nextPricingModel = hasDetailsUpdate ? String(d.pricingModel ?? cur.pricing_model).trim() : cur.pricing_model;
-    const nextStartingPrice = hasDetailsUpdate ? String(d.startingPrice ?? cur.starting_price).trim() : cur.starting_price;
+    const nextKeyFeatures = hasDetailsUpdate
+      ? (Array.isArray(dx?.features) ? dx.features.join('\n') : String(d.keyFeatures ?? cur.key_features).trim())
+      : cur.key_features;
+    const nextBestFor = hasDetailsUpdate ? String(dx?.bestFor ?? d.bestFor ?? cur.best_for).trim() : cur.best_for;
+    const nextNotIdealFor = hasDetailsUpdate ? String(dx?.notIdealFor ?? d.notIdealFor ?? cur.not_ideal_for).trim() : cur.not_ideal_for;
+    const nextPricingModel = hasDetailsUpdate ? String(dx?.pricing ?? d.pricingModel ?? cur.pricing_model).trim() : cur.pricing_model;
+    const nextStartingPrice = hasDetailsUpdate ? String(dx?.startingPrice ?? d.startingPrice ?? cur.starting_price).trim() : cur.starting_price;
     const nextFreeTrial = nextPricingModel === 'Free Trial' ? true : cur.free_trial;
     const nextFounderName = hasDetailsUpdate ? String(d.founderName ?? cur.founder_name).trim() : cur.founder_name;
     const nextFounderEmail = hasDetailsUpdate ? String(d.founderEmail ?? cur.founder_email).trim().toLowerCase() : cur.founder_email;
-    const nextVideoUrl = hasDetailsUpdate ? String(d.youtubeUrl ?? d.videoUrl ?? cur.video_url).trim() : cur.video_url;
+    const nextVideoUrl = hasDetailsUpdate ? String(dx?.socialLinks?.youtube ?? d.youtubeUrl ?? d.videoUrl ?? cur.video_url).trim() : cur.video_url;
 
     const nextTasksPayload = hasDetailsUpdate
       ? {
           ...curPayload,
-          relatedCategory: String(d.relatedCategory ?? curPayload.relatedCategory ?? '').trim(),
-          industry: String(d.industry ?? curPayload.industry ?? '').trim(),
-          toolDescription: String(d.toolDescription ?? curPayload.toolDescription ?? nextShortDesc).trim(),
-          pros: String(d.pros ?? curPayload.pros ?? '').trim(),
-          cons: String(d.cons ?? curPayload.cons ?? '').trim(),
-          commonUseCases: String(
-            d.commonUseCases ?? (Array.isArray(cur.tasks) ? cur.tasks.join('\n') : curPayload.commonUseCases ?? '')
-          ).trim(),
-          faqs: Array.isArray(d.faqs) ? d.faqs : (Array.isArray(curPayload.faqs) ? curPayload.faqs : []),
-          socialLinks: d.socialLinks && typeof d.socialLinks === 'object' ? d.socialLinks : (curPayload.socialLinks || {}),
-          seo: d.seo && typeof d.seo === 'object' ? d.seo : (curPayload.seo || {}),
-          featureFlags: d.featureFlags && typeof d.featureFlags === 'object' ? d.featureFlags : (curPayload.featureFlags || {})
+          ...(dx || {}),
+          relatedCategory: String(dx?.relatedCategory ?? d.relatedCategory ?? curPayload.relatedCategory ?? '').trim(),
+          industry: String(dx?.industrySlug ?? d.industry ?? curPayload.industry ?? '').trim(),
+          toolDescription: String(d.fullDescription ?? d.toolDescription ?? curPayload.toolDescription ?? nextShortDesc).trim(),
+          pros: Array.isArray(dx?.pros) ? dx.pros.join('\n') : String(d.pros ?? curPayload.pros ?? '').trim(),
+          cons: Array.isArray(dx?.cons) ? dx.cons.join('\n') : String(d.cons ?? curPayload.cons ?? '').trim(),
+          commonUseCases: Array.isArray(dx?.tasks)
+            ? dx.tasks.join('\n')
+            : String(d.commonUseCases ?? (Array.isArray(cur.tasks) ? cur.tasks.join('\n') : curPayload.commonUseCases ?? '')).trim(),
+          faqs: Array.isArray(dx?.faqs) ? dx.faqs : (Array.isArray(d.faqs) ? d.faqs : (Array.isArray(curPayload.faqs) ? curPayload.faqs : [])),
+          socialLinks: dx?.socialLinks || (d.socialLinks && typeof d.socialLinks === 'object' ? d.socialLinks : (curPayload.socialLinks || {})),
+          seo: dx
+            ? { metaTitle: d.metaTitle || '', metaDescription: d.metaDescription || '', metaKeywords: dx.metaKeywords || '' }
+            : (d.seo && typeof d.seo === 'object' ? d.seo : (curPayload.seo || {})),
+          featureFlags: d.featureFlags && typeof d.featureFlags === 'object' ? d.featureFlags : (curPayload.featureFlags || {}),
+          editorFlags: d.flags || curPayload.editorFlags || null
         }
       : cur.tasks;
 
@@ -129,18 +136,21 @@ export default async function handler(req, res) {
       const metaTitle = seo.metaTitle || `${sub.tool_name} - Features, Pricing & Alternatives`;
       const metaDescription = seo.metaDescription || sub.short_desc || '';
       const extraJson = JSON.stringify({
-        slug: toolId,
+        ...payloadObj,
+        slug: payloadObj.slug || toolId,
         websiteUrl: sub.website_url || '',
         logo: sub.logo_url || '',
         screenshot: sub.screenshot_url || '',
         videoUrl: sub.video_url || '',
         categorySlug: sub.primary_category || 'productivity-search',
-        category: sub.primary_category || 'Productivity & Search',
+        category: payloadObj.category || sub.primary_category || 'Productivity & Search',
         relatedCategory: payloadObj.relatedCategory || '',
-        industry: payloadObj.industry || '',
+        industry: payloadObj.industry || payloadObj.industrySlug || '',
+        industrySlug: payloadObj.industrySlug || payloadObj.industry || '',
         pricing: sub.pricing_model || 'Freemium',
         startingPrice: sub.starting_price || (sub.pricing_model === 'Free' ? 'Free' : 'Freemium'),
         features: featuresList,
+        keyFeatures: Array.isArray(payloadObj.keyFeatures) ? payloadObj.keyFeatures : undefined,
         tasks: useCasesList,
         pros: prosList,
         cons: consList,
@@ -177,11 +187,22 @@ export default async function handler(req, res) {
       `;
       toolOverride = overrideRows[0] || null;
 
+      const edFlags = payloadObj.editorFlags || {};
       const flagRows = await sql`
         INSERT INTO tool_flags (tool_id, published, verified, sponsored, featured, updated_at)
-        VALUES (${toolId}, TRUE, FALSE, FALSE, FALSE, NOW())
+        VALUES (
+          ${toolId},
+          TRUE,
+          ${Boolean(edFlags.verified)},
+          ${Boolean(edFlags.sponsored)},
+          ${Boolean(edFlags.featured)},
+          NOW()
+        )
         ON CONFLICT (tool_id) DO UPDATE SET
           published = TRUE,
+          verified = EXCLUDED.verified,
+          sponsored = EXCLUDED.sponsored,
+          featured = EXCLUDED.featured,
           updated_at = NOW()
         RETURNING tool_id, published, verified, sponsored, featured
       `;

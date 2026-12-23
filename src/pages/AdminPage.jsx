@@ -977,7 +977,7 @@ function CategoriesTableView({ overrides }) {
   );
 }
 
-function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }) {
+function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, submissionMode = null }) {
   const ex = override?.extra_json || {};
   const defaultMetaTitle = isNew ? '' : `${tool.name}: Features, Pricing and Alternatives`;
   const defaultMetaDesc = isNew ? '' : `${tool.name} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`;
@@ -1001,7 +1001,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
     date: new Date().toLocaleDateString('en-US')
   });
   const [mediaModalTarget, setMediaModalTarget] = useState(null);
-  const [requireWebp, setRequireWebp] = useState(ex.requireWebp ?? true);
+  const [requireWebp, setRequireWebp] = useState(ex.requireWebp ?? (submissionMode ? false : true));
   const [galleryError, setGalleryError] = useState('');
   const [name, setName] = useState(override?.name || tool.name || '');
   const [slug, setSlug] = useState(ex.slug || tool.slug || '');
@@ -1073,19 +1073,11 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
     return lower.startsWith('data:image/webp') || /\.webp(\?.*)?$/i.test(lower);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (galleryError) {
-      return;
-    }
-    if (requireWebp && (!isWebpValue(logo) || !isWebpValue(screenshot))) {
-      setGalleryError('Both Tool Logo and Tool Website Image must be uploaded in .webp format before submitting.');
-      return;
-    }
+  const buildPayload = (overridePublished = null) => {
     const catObj = categories.find(c => c.slug === categorySlug);
     const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || tool.slug || name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const resolvedToolId = tool.id || cleanSlug || `tool-${Date.now()}`;
-    onSave({
+    return {
       toolId: resolvedToolId,
       name,
       tagline,
@@ -1093,10 +1085,10 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
       fullDescription,
       metaTitle: metaTitle.trim() || `${name}: Features, Pricing and Alternatives`,
       metaDescription: metaDescription.trim() || shortDescription,
-      flags: { published, verified, sponsored, featured },
+      flags: { published: overridePublished ?? published, verified, sponsored, featured },
       extra: {
         isCustom: isNew ? true : Boolean(ex.isCustom),
-        addedBy: ex.addedBy || (isNew ? (getLocalSession()?.name || 'Admin') : 'Admin'),
+        addedBy: ex.addedBy || (submissionMode?.item?.founder_name) || (isNew ? (getLocalSession()?.name || 'Admin') : 'Admin'),
         createdAt: ex.createdAt || new Date().toISOString().slice(0, 10),
         slug: cleanSlug,
         logo,
@@ -1139,7 +1131,23 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
           linkedin: linkedinUrl
         }
       }
-    });
+    };
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (galleryError) {
+      return;
+    }
+    if (requireWebp && (!isWebpValue(logo) || !isWebpValue(screenshot))) {
+      setGalleryError('Both Tool Logo and Tool Website Image must be uploaded in .webp format before submitting.');
+      return;
+    }
+    if (submissionMode) {
+      submissionMode.onAction('Approved', buildPayload(true));
+      return;
+    }
+    onSave(buildPayload());
   };
 
   const handleImageUpload = (file, setter, metaSetter, label, maxWidth = 960, targetMaxChars = 95000) => {
@@ -1161,19 +1169,52 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
   return (
     <form onSubmit={handleSubmit} className="admin-editor-wrap">
       <div className="admin-editor-head">
-        <Link to="/tools" className="btn btn-secondary btn-sm">
-          <ArrowLeft size={14} /> Back to Tools
-        </Link>
-        <div className="admin-editor-actions">
-          {!isNew && (
-            <a href={`${MAIN_SITE_URL}/tool/${slug || tool.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-              <ExternalLink size={14} /> View Live
-            </a>
-          )}
-          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-            {saving ? 'Saving...' : isNew ? 'Create Tool' : 'Submit & Save'}
+        {submissionMode ? (
+          <button type="button" onClick={submissionMode.onBack} className="btn btn-secondary btn-sm">
+            <ArrowLeft size={14} /> Back to Submissions
           </button>
-          <Link to={isNew ? '/admin-tools' : '/tools'} className="btn btn-secondary btn-sm">Cancel</Link>
+        ) : (
+          <Link to="/tools" className="btn btn-secondary btn-sm">
+            <ArrowLeft size={14} /> Back to Tools
+          </Link>
+        )}
+        <div className="admin-editor-actions">
+          {submissionMode ? (
+            <>
+              <Status value={submissionMode.item.status} />
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={saving}
+                onClick={() => submissionMode.onAction(submissionMode.item.status, buildPayload())}
+              >
+                Save Details
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={saving}
+                onClick={() => submissionMode.onAction('Rejected', buildPayload(false))}
+              >
+                Reject
+              </button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                <CheckCircle2 size={14} /> {saving ? 'Publishing...' : 'Approve & Publish Live'}
+              </button>
+            </>
+          ) : (
+            <>
+              {!isNew && (
+                <a href={`${MAIN_SITE_URL}/tool/${slug || tool.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                  <ExternalLink size={14} /> View Live
+                </a>
+              )}
+              <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                {saving ? 'Saving...' : isNew ? 'Create Tool' : 'Submit & Save'}
+              </button>
+              <Link to={isNew ? '/admin-tools' : '/tools'} className="btn btn-secondary btn-sm">Cancel</Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -1775,270 +1816,122 @@ function SubmissionReviewEditor({ item, onBack, onSave }) {
   const socialObj = payloadObj.socialLinks && typeof payloadObj.socialLinks === 'object' ? payloadObj.socialLinks : {};
   const seoObj = payloadObj.seo && typeof payloadObj.seo === 'object' ? payloadObj.seo : {};
   const flagsObj = payloadObj.featureFlags && typeof payloadObj.featureFlags === 'object' ? payloadObj.featureFlags : {};
-
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({
-    toolName: item.tool_name || '',
+
+  const slug = String(item.tool_name || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'submitted-tool';
+
+  const catObj = categories.find(c => c.slug === item.primary_category);
+  const splitLines = (v) => String(v || '').split(/\r?\n|,/).map(s => s.trim()).filter(Boolean);
+  const featureTitles = splitLines(item.key_features);
+  const mappedAccessTags = Array.isArray(payloadObj.accessTags)
+    ? payloadObj.accessTags
+    : [
+        flagsObj.waitlist && 'Waitlist',
+        flagsObj.mobileApp && 'Mobile App',
+        flagsObj.api && 'API',
+        flagsObj.browserExtension && 'Browser Extension',
+        flagsObj.openSource && 'Open Source',
+        flagsObj.noSignupRequired && 'No Signup Required'
+      ].filter(Boolean);
+
+  const mappedTool = {
+    id: slug,
+    slug,
+    name: item.tool_name || '',
+    tagline: item.tagline || item.short_desc || '',
+    shortDescription: item.short_desc || '',
+    fullDescription: payloadObj.toolDescription || item.short_desc || '',
     websiteUrl: item.website_url || '',
-    logoUrl: item.logo_url || '',
-    screenshotUrl: item.screenshot_url || '',
-    primaryCategory: item.primary_category || categories[0]?.slug || '',
-    relatedCategory: payloadObj.relatedCategory || '',
-    industry: payloadObj.industry || industriesMeta[0]?.slug || '',
-    pricingModel: item.pricing_model || 'Freemium',
+    logo: item.logo_url || '',
+    screenshot: item.screenshot_url || '',
+    categorySlug: item.primary_category || categories[0]?.slug || '',
+    category: catObj?.name || item.primary_category || 'Productivity & Search',
+    pricingType: item.pricing_model || 'Freemium',
     startingPrice: item.starting_price || '',
-    shortDesc: item.short_desc || '',
-    toolDescription: payloadObj.toolDescription || item.short_desc || '',
-    keyFeatures: item.key_features || '',
-    pros: payloadObj.pros || '',
-    cons: payloadObj.cons || '',
+    rating: payloadObj.rating ?? 4.8,
+    reviewsCount: payloadObj.reviewsCount ?? 1,
+    features: featureTitles,
+    tasks: Array.isArray(item.tasks) ? item.tasks : splitLines(payloadObj.commonUseCases),
+    pros: splitLines(payloadObj.pros),
+    cons: splitLines(payloadObj.cons),
     bestFor: item.best_for || '',
-    notIdealFor: item.not_ideal_for || '',
-    commonUseCases: Array.isArray(item.tasks) ? item.tasks.join('\n') : (payloadObj.commonUseCases || ''),
-    faqs: Array.isArray(payloadObj.faqs) && payloadObj.faqs.length > 0 ? payloadObj.faqs : [{ q: '', a: '' }],
-    youtubeUrl: socialObj.youtube || item.video_url || '',
-    instagramUrl: socialObj.instagram || '',
-    facebookUrl: socialObj.facebook || '',
-    twitterUrl: socialObj.twitter || '',
-    linkedinUrl: socialObj.linkedin || '',
-    metaTitle: seoObj.metaTitle || '',
-    metaDescription: seoObj.metaDescription || '',
-    metaKeywords: seoObj.metaKeywords || '',
-    featureFlags: {
-      waitlist: Boolean(flagsObj.waitlist),
-      mobileApp: Boolean(flagsObj.mobileApp),
-      api: Boolean(flagsObj.api),
-      browserExtension: Boolean(flagsObj.browserExtension),
-      openSource: Boolean(flagsObj.openSource),
-      noSignupRequired: Boolean(flagsObj.noSignupRequired)
-    },
-    founderName: item.founder_name || '',
-    founderEmail: item.founder_email || ''
-  });
+    notIdealFor: item.not_ideal_for || ''
+  };
 
-  const setVal = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
-
-  const buildDetails = () => ({
-    ...form,
-    faqs: form.faqs.filter(f => f.q.trim() || f.a.trim()),
-    socialLinks: {
-      youtube: form.youtubeUrl,
-      instagram: form.instagramUrl,
-      facebook: form.facebookUrl,
-      twitter: form.twitterUrl,
-      linkedin: form.linkedinUrl
-    },
-    seo: {
-      metaTitle: form.metaTitle,
-      metaDescription: form.metaDescription,
-      metaKeywords: form.metaKeywords
+  const mappedOverride = {
+    tool_id: slug,
+    name: mappedTool.name,
+    tagline: mappedTool.tagline,
+    short_description: mappedTool.shortDescription,
+    full_description: mappedTool.fullDescription,
+    meta_title: seoObj.metaTitle || `${mappedTool.name}: Features, Pricing and Alternatives`,
+    meta_description: seoObj.metaDescription || mappedTool.shortDescription,
+    extra_json: {
+      slug,
+      logo: mappedTool.logo,
+      screenshot: mappedTool.screenshot,
+      websiteUrl: mappedTool.websiteUrl,
+      categorySlug: mappedTool.categorySlug,
+      category: mappedTool.category,
+      relatedCategory: payloadObj.relatedCategory || '',
+      industrySlug: payloadObj.industry || industriesMeta[0]?.slug || '',
+      startingPrice: mappedTool.startingPrice,
+      couponDeals: payloadObj.couponDeals || '',
+      pricing: mappedTool.pricingType,
+      followType: payloadObj.followType || 'No-follow',
+      accessTags: mappedAccessTags,
+      pros: mappedTool.pros,
+      cons: mappedTool.cons,
+      keyFeatures: Array.isArray(payloadObj.keyFeatures) && payloadObj.keyFeatures.length > 0
+        ? payloadObj.keyFeatures
+        : featureTitles.map(t => ({ title: t, description: '' })),
+      faqs: Array.isArray(payloadObj.faqs) ? payloadObj.faqs : [],
+      tasks: mappedTool.tasks,
+      bestFor: mappedTool.bestFor,
+      notIdealFor: mappedTool.notIdealFor,
+      metaKeywords: seoObj.metaKeywords || `${mappedTool.name}, ${mappedTool.category}`,
+      socialLinks: {
+        youtube: socialObj.youtube || item.video_url || '',
+        instagram: socialObj.instagram || '',
+        facebook: socialObj.facebook || '',
+        twitter: socialObj.twitter || '',
+        linkedin: socialObj.linkedin || ''
+      },
+      addedBy: item.founder_name || 'User',
+      requireWebp: false
     }
-  });
+  };
 
-  const handleAction = async (nextStatus) => {
+  const mappedFlags = {
+    published: item.status === 'Approved',
+    verified: false,
+    featured: false,
+    sponsored: false
+  };
+
+  const handleAction = async (nextStatus, editorPayload) => {
     setBusy(true);
     try {
-      await onSave(nextStatus, buildDetails());
+      await onSave(nextStatus, editorPayload);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <div className="admin-editor-wrap">
-      <div className="admin-editor-topbar">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onBack}>
-          <ArrowLeft size={14} /> Back to Submissions
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-          <Status value={item.status} />
-          <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => handleAction(item.status)}>
-            Save Details
-          </button>
-          <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => handleAction('Rejected')}>
-            Reject
-          </button>
-          <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => handleAction('Approved')}>
-            <CheckCircle2 size={14} /> {busy ? 'Publishing...' : 'Approve & Publish Live'}
-          </button>
-        </div>
-      </div>
-
-      <div className="admin-editor-grid">
-        <div className="admin-editor-main">
-          <section className="admin-card">
-            <div className="admin-card-head">
-              <div>
-                <h2>Review &amp; Edit: {form.toolName || 'Submitted Tool'}</h2>
-                <p>Submitted by {form.founderName} ({form.founderEmail}) · Plan: {item.selected_plan}</p>
-              </div>
-            </div>
-
-            <div className="admin-form-grid">
-              <div className="admin-field">
-                <label>Tool Name</label>
-                <input value={form.toolName} onChange={e => setVal('toolName', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Website URL</label>
-                <input value={form.websiteUrl} onChange={e => setVal('websiteUrl', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Tool Logo (.webp)</label>
-                <input value={form.logoUrl} onChange={e => setVal('logoUrl', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Tool Website Image (.webp)</label>
-                <input value={form.screenshotUrl} onChange={e => setVal('screenshotUrl', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Category</label>
-                <select value={form.primaryCategory} onChange={e => setVal('primaryCategory', e.target.value)}>
-                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
-                </select>
-              </div>
-              <div className="admin-field">
-                <label>Related Category</label>
-                <select value={form.relatedCategory} onChange={e => setVal('relatedCategory', e.target.value)}>
-                  <option value="">None</option>
-                  {categories.map(c => <option key={c.id} value={c.slug}>{c.name}</option>)}
-                </select>
-              </div>
-              <div className="admin-field">
-                <label>Industry</label>
-                <select value={form.industry} onChange={e => setVal('industry', e.target.value)}>
-                  {industriesMeta.map(ind => <option key={ind.id} value={ind.slug}>{ind.name}</option>)}
-                </select>
-              </div>
-              <div className="admin-field">
-                <label>Pricing</label>
-                <select value={form.pricingModel} onChange={e => setVal('pricingModel', e.target.value)}>
-                  <option value="Free">Free</option>
-                  <option value="Freemium">Freemium</option>
-                  <option value="Free Trial">Free Trial</option>
-                  <option value="Paid">Paid</option>
-                </select>
-              </div>
-              <div className="admin-field">
-                <label>Starting Price / Plan</label>
-                <input value={form.startingPrice} onChange={e => setVal('startingPrice', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Best suited to</label>
-                <input value={form.bestFor} onChange={e => setVal('bestFor', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>May not suit</label>
-                <input value={form.notIdealFor} onChange={e => setVal('notIdealFor', e.target.value)} />
-              </div>
-              <div className="admin-field admin-field-full">
-                <label>Short Description</label>
-                <textarea rows={2} value={form.shortDesc} onChange={e => setVal('shortDesc', e.target.value)} />
-              </div>
-              <div className="admin-field admin-field-full">
-                <label>Tool Description</label>
-                <textarea rows={4} value={form.toolDescription} onChange={e => setVal('toolDescription', e.target.value)} />
-              </div>
-              <div className="admin-field admin-field-full">
-                <label>Key Features (one per line)</label>
-                <textarea rows={3} value={form.keyFeatures} onChange={e => setVal('keyFeatures', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Pros (one per line)</label>
-                <textarea rows={3} value={form.pros} onChange={e => setVal('pros', e.target.value)} />
-              </div>
-              <div className="admin-field">
-                <label>Cons (one per line)</label>
-                <textarea rows={3} value={form.cons} onChange={e => setVal('cons', e.target.value)} />
-              </div>
-              <div className="admin-field admin-field-full">
-                <label>Common Use Cases</label>
-                <textarea rows={2} value={form.commonUseCases} onChange={e => setVal('commonUseCases', e.target.value)} />
-              </div>
-            </div>
-          </section>
-
-          <section className="admin-card" style={{ marginTop: '1rem' }}>
-            <div className="admin-card-head">
-              <div><h2>FAQs</h2></div>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setVal('faqs', [...form.faqs, { q: '', a: '' }])}>
-                <Plus size={14} /> Add FAQ
-              </button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-              {form.faqs.map((faq, idx) => (
-                <div key={idx} className="submit-faq-row">
-                  <input
-                    placeholder={`Question ${idx + 1}`}
-                    value={faq.q}
-                    onChange={e => setVal('faqs', form.faqs.map((x, i) => i === idx ? { ...x, q: e.target.value } : x))}
-                  />
-                  <input
-                    placeholder={`Answer ${idx + 1}`}
-                    value={faq.a}
-                    onChange={e => setVal('faqs', form.faqs.map((x, i) => i === idx ? { ...x, a: e.target.value } : x))}
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setVal('faqs', form.faqs.length > 1 ? form.faqs.filter((_, i) => i !== idx) : [{ q: '', a: '' }])}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <div className="admin-editor-col">
-          <section className="admin-card">
-            <div className="admin-card-head"><div><h2>Features</h2></div></div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-              {[
-                ['waitlist', 'Waitlist'],
-                ['mobileApp', 'Mobile App'],
-                ['api', 'API'],
-                ['browserExtension', 'Browser Extension'],
-                ['openSource', 'Open Source'],
-                ['noSignupRequired', 'No Signup Required']
-              ].map(([k, lbl]) => (
-                <label key={k} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(form.featureFlags[k])}
-                    onChange={() => setVal('featureFlags', { ...form.featureFlags, [k]: !form.featureFlags[k] })}
-                  />
-                  {lbl}
-                </label>
-              ))}
-            </div>
-          </section>
-
-          <section className="admin-card" style={{ marginTop: '1rem' }}>
-            <div className="admin-card-head"><div><h2>Social Links</h2></div></div>
-            <div className="admin-field"><label>YouTube</label><input value={form.youtubeUrl} onChange={e => setVal('youtubeUrl', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Instagram</label><input value={form.instagramUrl} onChange={e => setVal('instagramUrl', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Facebook</label><input value={form.facebookUrl} onChange={e => setVal('facebookUrl', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Twitter / X</label><input value={form.twitterUrl} onChange={e => setVal('twitterUrl', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>LinkedIn</label><input value={form.linkedinUrl} onChange={e => setVal('linkedinUrl', e.target.value)} /></div>
-          </section>
-
-          <section className="admin-card" style={{ marginTop: '1rem' }}>
-            <div className="admin-card-head"><div><h2>SEO Metadata</h2></div></div>
-            <div className="admin-field"><label>Meta Title</label><input value={form.metaTitle} onChange={e => setVal('metaTitle', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Meta Description</label><textarea rows={3} value={form.metaDescription} onChange={e => setVal('metaDescription', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>Meta Keywords</label><input value={form.metaKeywords} onChange={e => setVal('metaKeywords', e.target.value)} /></div>
-          </section>
-
-          <section className="admin-card" style={{ marginTop: '1rem' }}>
-            <div className="admin-card-head"><div><h2>Submitted By</h2></div></div>
-            <div className="admin-field"><label>User Name</label><input value={form.founderName} onChange={e => setVal('founderName', e.target.value)} /></div>
-            <div className="admin-field" style={{ marginTop: '0.6rem' }}><label>User Email ID</label><input value={form.founderEmail} onChange={e => setVal('founderEmail', e.target.value)} /></div>
-          </section>
-        </div>
-      </div>
-    </div>
+    <UpdateToolView
+      key={`sub-${item.id}`}
+      tool={mappedTool}
+      override={mappedOverride}
+      flags={mappedFlags}
+      saving={busy}
+      onSave={(payload) => handleAction('Approved', payload)}
+      submissionMode={{ item, onBack, onAction: handleAction }}
+    />
   );
 }
 
