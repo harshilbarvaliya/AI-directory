@@ -254,18 +254,27 @@ export default function SubmitFormPage() {
             </div>
             <div>
               <label style={labelStyle}>Tool Logo * (.webp)</label>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  required
-                  placeholder="Upload .webp or paste https://.../logo.webp"
-                  value={formData.logoUrl.startsWith('data:') ? 'Uploaded .webp logo' : formData.logoUrl}
-                  onChange={e => updateField('logoUrl', e.target.value)}
-                  readOnly={formData.logoUrl.startsWith('data:')}
-                  style={inputStyle}
-                />
-                <label className="btn btn-secondary btn-sm" style={{ flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Upload size={14} /> Upload
+              {!formData.logoUrl ? (
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    width: '100%',
+                    minHeight: '44px',
+                    padding: '0.625rem 0.875rem',
+                    borderRadius: '10px',
+                    border: '1px dashed var(--border-medium)',
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Upload size={15} />
+                  <span>Upload Logo (.webp)</span>
                   <input
                     type="file"
                     accept=".webp,image/webp"
@@ -276,16 +285,23 @@ export default function SubmitFormPage() {
                         maxWidth: 256,
                         targetMaxChars: 35000,
                         onError: setError,
-                        onSuccess: dataUrl => updateField('logoUrl', dataUrl)
+                        onSuccess: (dataUrl, fileName) => {
+                          updateField('logoUrl', dataUrl);
+                          updateField('logoFileName', fileName);
+                        }
                       });
                     }}
                   />
                 </label>
-              </div>
-              {formData.logoUrl && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.45rem' }}>
-                  <img src={formData.logoUrl} alt="Logo preview" style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
-                  <button type="button" onClick={() => updateField('logoUrl', '')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer' }}>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', padding: '0.45rem 0.75rem', borderRadius: '10px', border: '1px solid var(--border-medium)', background: 'var(--bg-card)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                    <img src={formData.logoUrl} alt="Logo preview" style={{ width: '32px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {formData.logoFileName || 'logo.webp'}
+                    </span>
+                  </div>
+                  <button type="button" onClick={() => { updateField('logoUrl', ''); updateField('logoFileName', ''); }} style={{ background: 'none', border: 'none', color: '#e11d48', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', flexShrink: 0 }}>
                     Remove
                   </button>
                 </div>
@@ -293,17 +309,27 @@ export default function SubmitFormPage() {
             </div>
             <div>
               <label style={labelStyle}>Tool Website Image (.webp)</label>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  placeholder="Upload .webp or paste https://.../preview.webp"
-                  value={formData.screenshotUrl.startsWith('data:') ? 'Uploaded .webp image' : formData.screenshotUrl}
-                  onChange={e => updateField('screenshotUrl', e.target.value)}
-                  readOnly={formData.screenshotUrl.startsWith('data:')}
-                  style={inputStyle}
-                />
-                <label className="btn btn-secondary btn-sm" style={{ flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <Upload size={14} /> Upload
+              {!formData.screenshotUrl ? (
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.5rem',
+                    width: '100%',
+                    minHeight: '44px',
+                    padding: '0.625rem 0.875rem',
+                    borderRadius: '10px',
+                    border: '1px dashed var(--border-medium)',
+                    background: 'var(--bg-elevated)',
+                    color: 'var(--text-secondary)',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Upload size={15} />
+                  <span>Upload Website Image (.webp)</span>
                   <input
                     type="file"
                     accept=".webp,image/webp"
@@ -314,16 +340,23 @@ export default function SubmitFormPage() {
                         maxWidth: 800,
                         targetMaxChars: 45000,
                         onError: setError,
-                        onSuccess: dataUrl => updateField('screenshotUrl', dataUrl)
+                        onSuccess: (dataUrl, fileName) => {
+                          updateField('screenshotUrl', dataUrl);
+                          updateField('screenshotFileName', fileName);
+                        }
                       });
                     }}
                   />
                 </label>
-              </div>
-              {formData.screenshotUrl && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.45rem' }}>
-                  <img src={formData.screenshotUrl} alt="Website preview" style={{ width: '56px', height: '36px', borderRadius: '6px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
-                  <button type="button" onClick={() => updateField('screenshotUrl', '')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer' }}>
+              ) : (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', padding: '0.45rem 0.75rem', borderRadius: '10px', border: '1px solid var(--border-medium)', background: 'var(--bg-card)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                    <img src={formData.screenshotUrl} alt="Website preview" style={{ width: '48px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {formData.screenshotFileName || 'preview.webp'}
+                    </span>
+                  </div>
+                  <button type="button" onClick={() => { updateField('screenshotUrl', ''); updateField('screenshotFileName', ''); }} style={{ background: 'none', border: 'none', color: '#e11d48', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer', flexShrink: 0 }}>
                     Remove
                   </button>
                 </div>
