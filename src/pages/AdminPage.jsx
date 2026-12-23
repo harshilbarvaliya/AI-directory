@@ -3386,50 +3386,50 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                   <label>shortDescription *</label>
                   <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
                 </div>
-              </div>
-            </div>
 
-            <div className="strapi-subbox">
-              <div className="strapi-subbox-head">
-                <span>author</span>
-                <Link to="/authors/new" className="strapi-inline-link">+ AddAuthor</Link>
-              </div>
-              <div className="admin-field">
-                <label>add_author</label>
-                <div className="admin-select-wrap">
-                  <select
-                    value={authorId}
-                    onChange={e => {
-                      const id = e.target.value;
-                      setAuthorId(id);
-                      const found = authors.find(a => a.author_id === id);
-                      if (found) {
-                        setAuthor(found.name);
-                        setAuthorBio(found.bio || '');
-                        setAuthorAvatar(found.avatar || '');
-                      }
-                    }}
-                  >
-                    <option value="">Select Author</option>
-                    {authors.map(a => (
-                      <option key={a.author_id} value={a.author_id}>{a.name}</option>
-                    ))}
-                  </select>
-                  <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
-                </div>
-              </div>
-              {!authorId && (
-                <div className="admin-form-grid" style={{ marginTop: '0.65rem' }}>
-                  <div className="admin-field">
-                    <label>Author Name</label>
-                    <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+                <div className="strapi-subbox" style={{ marginTop: 0 }}>
+                  <div className="strapi-subbox-head">
+                    <span>author</span>
+                    <Link to="/authors/new" className="strapi-inline-link">+ AddAuthor</Link>
                   </div>
                   <div className="admin-field">
-                    <label>Author Bio</label>
-                    <input value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
+                    <label>add_author</label>
+                    <div className="admin-select-wrap">
+                      <select
+                        value={authorId}
+                        onChange={e => {
+                          const id = e.target.value;
+                          setAuthorId(id);
+                          const found = authors.find(a => a.author_id === id);
+                          if (found) {
+                            setAuthor(found.name);
+                            setAuthorBio(found.bio || '');
+                            setAuthorAvatar(found.avatar || '');
+                          }
+                        }}
+                      >
+                        <option value="">Select Author</option>
+                        {authors.map(a => (
+                          <option key={a.author_id} value={a.author_id}>{a.name}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
+                    </div>
                   </div>
+                  {!authorId && (
+                    <div className="admin-form-grid" style={{ marginTop: '0.65rem' }}>
+                      <div className="admin-field">
+                        <label>Author Name</label>
+                        <input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" />
+                      </div>
+                      <div className="admin-field">
+                        <label>Author Bio</label>
+                        <input value={authorBio} onChange={e => setAuthorBio(e.target.value)} placeholder="Short author bio..." />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
 
             <div className="strapi-subbox">
