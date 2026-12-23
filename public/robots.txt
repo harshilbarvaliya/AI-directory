@@ -1,15 +1,19 @@
 User-agent: *
 Allow: /
 
-# Private, account, administrative, and form workflow routes
+# Private, account, administrative, search/query, and form workflow routes
 Disallow: /admin
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot-password
 Disallow: /reset-password
+Disallow: /my-tools
 Disallow: /submit/new
 Disallow: /submit/success
 Disallow: /search
 Disallow: /*?*
+Disallow: /api/
+Disallow: /404
+Disallow: /stack-builder
 
 Sitemap: https://onlineaitoolsdirectory.com/sitemap.xml

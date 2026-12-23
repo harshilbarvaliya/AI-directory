@@ -1,5 +1,10 @@
 {
   "rewrites": [
+    {
+      "source": "/robots.txt",
+      "has": [{ "type": "host", "value": "admin.onlineaitoolsdirectory.com" }],
+      "destination": "/robots-admin.txt"
+    },
     { "source": "/api/admin/authors", "destination": "/api/admin/tools?resource=authors" },
     { "source": "/api/admin/blogs", "destination": "/api/admin/tools?resource=blogs" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
