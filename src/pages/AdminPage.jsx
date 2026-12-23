@@ -2050,7 +2050,7 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
               {!compact && <td>{new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</td>}
               {!compact && (
                 <td>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'nowrap' }}>
                     {onReview && (
                       <button
                         type="button"
@@ -2060,11 +2060,6 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
                         <Pencil size={13} /> Review &amp; Edit
                       </button>
                     )}
-                    <select value={item.status} onChange={e => onUpdate(item.id, e.target.value)} aria-label={`Status for ${item.tool_name}`}>
-                      <option value="Pending review">Pending review</option>
-                      <option value="Approved">Approved</option>
-                      <option value="Rejected">Rejected</option>
-                    </select>
                     {onDelete && (
                       <button
                         type="button"
