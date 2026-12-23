@@ -3384,7 +3384,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                 </div>
                 <div className="admin-field">
                   <label>shortDescription *</label>
-                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
+                  <textarea rows={4} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
                 </div>
 
                 <div className="strapi-subbox" style={{ marginTop: 0 }}>
