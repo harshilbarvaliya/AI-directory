@@ -662,6 +662,7 @@ export default function AdminPage() {
                 toolsList={allTools}
                 states={toolState}
                 overrides={toolOverrides}
+                submissions={submissions}
                 toggle={toggleTool}
                 title="Tools"
                 subtitle="Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status."
@@ -674,6 +675,7 @@ export default function AdminPage() {
                 toolsList={allTools.filter(t => Boolean(toolOverrides[t.id]?.extra_json?.isCustom))}
                 states={toolState}
                 overrides={toolOverrides}
+                submissions={submissions}
                 toggle={toggleTool}
                 title="Admin Tools"
                 subtitle="Add new tools directly from Admin and manage your custom-created tools."
@@ -721,6 +723,7 @@ function ToolsTableView({
   toolsList = tools,
   states,
   overrides,
+  submissions = [],
   toggle,
   title = 'Tools',
   subtitle = 'Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status.',
@@ -829,7 +832,10 @@ function ToolsTableView({
               const displayName = ov?.name || tool.name;
               const isLive = Boolean(states[tool.id]?.published);
               const paymentSource = ex.paymentSource || (states[tool.id]?.sponsored ? 'Sponsored' : 'Manual');
-              const addedBy = ex.addedBy || 'Admin';
+              const matchedSub = submissions.find(
+                s => (s.tool_name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === tool.id
+              );
+              const addedBy = ex.addedBy || matchedSub?.founder_name || 'Admin';
               const createdDate = formatAdminDate(ex.createdAt || '2026-01-31');
               const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
               return (
@@ -1090,7 +1096,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false }
       flags: { published, verified, sponsored, featured },
       extra: {
         isCustom: isNew ? true : Boolean(ex.isCustom),
-        addedBy: ex.addedBy || (isNew ? 'Admin Tools' : 'Admin'),
+        addedBy: ex.addedBy || (isNew ? (getLocalSession()?.name || 'Admin') : 'Admin'),
         createdAt: ex.createdAt || new Date().toISOString().slice(0, 10),
         slug: cleanSlug,
         logo,
