@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { tools as baseTools, categories as baseCategories } from '../data/mockData';
-import { blogArticles as baseBlogArticles } from '../data/blogData';
+import { blogArticles as baseBlogArticles, blogCategories as baseBlogCategories } from '../data/blogData';
 
 let cachedPromise = null;
 let cachedData = null;
@@ -31,11 +31,12 @@ export async function loadCatalogOverrides() {
         for (const item of payload.authors || []) {
           authorMap[item.author_id] = item;
         }
-        cachedData = { toolMap, categoryMap, flagMap, blogMap, authorMap };
+        const blogCategories = Array.isArray(payload.blogCategories) ? payload.blogCategories : null;
+        cachedData = { toolMap, categoryMap, flagMap, blogMap, authorMap, blogCategories };
         return cachedData;
       })
       .catch(() => {
-        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {} };
+        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {}, blogCategories: null };
         return cachedData;
       });
   }
@@ -197,7 +198,7 @@ export function getMergedBlogArticles(blogMap, authorMap = {}) {
 }
 
 export function useBlogData() {
-  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {} });
+  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {}, blogCategories: null });
   const [loading, setLoading] = useState(() => !cachedData);
 
   useEffect(() => {
@@ -220,5 +221,12 @@ export function useBlogData() {
     [overrides.blogMap, overrides.authorMap]
   );
 
-  return { articles, blogMap: overrides.blogMap, authorMap: overrides.authorMap, loading };
+  const blogCategories = useMemo(() => {
+    const names = Array.isArray(overrides.blogCategories)
+      ? overrides.blogCategories.map((c) => c.name).filter(Boolean)
+      : baseBlogCategories.filter((c) => c !== 'All guides');
+    return ['All guides', ...names];
+  }, [overrides.blogCategories]);
+
+  return { articles, blogCategories, blogMap: overrides.blogMap, authorMap: overrides.authorMap, loading };
 }

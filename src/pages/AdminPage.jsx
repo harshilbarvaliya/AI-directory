@@ -49,6 +49,14 @@ export default function AdminPage() {
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [blogPosts, setBlogPosts] = useState({});
   const [authorsMap, setAuthorsMap] = useState({});
+  const [blogCategoriesList, setBlogCategoriesList] = useState(() =>
+    blogCategories
+      .filter(c => c !== 'All guides')
+      .map(name => ({
+        category_id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
+        name
+      }))
+  );
   const [actionNotice, setActionNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -181,6 +189,10 @@ export default function AdminPage() {
         const aMap = {};
         for (const row of data.authors || []) aMap[row.author_id] = row;
         setAuthorsMap(aMap);
+
+        if (Array.isArray(data.blogCategories)) {
+          setBlogCategoriesList(data.blogCategories);
+        }
 
         setAuthRequired(false);
       })
@@ -433,6 +445,44 @@ export default function AdminPage() {
     }
   };
 
+  const addBlogCategory = async (name) => {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return;
+    try {
+      const res = await apiFetch('/api/admin/blog-categories', {
+        method: 'POST',
+        body: JSON.stringify({ name: cleanName })
+      });
+      if (res.category) {
+        setBlogCategoriesList(prev => {
+          const exists = prev.some(c => c.category_id === res.category.category_id);
+          return exists
+            ? prev.map(c => c.category_id === res.category.category_id ? res.category : c)
+            : [...prev, res.category];
+        });
+        clearCatalogOverridesCache();
+        setActionNotice(`Added blog category "${res.category.name}".`);
+      }
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to add blog category.');
+    }
+  };
+
+  const deleteBlogCategory = async (cat) => {
+    if (!cat?.category_id) return;
+    try {
+      await apiFetch('/api/admin/blog-categories', {
+        method: 'DELETE',
+        body: JSON.stringify({ categoryId: cat.category_id })
+      });
+      setBlogCategoriesList(prev => prev.filter(c => c.category_id !== cat.category_id));
+      clearCatalogOverridesCache();
+      setActionNotice(`Removed blog category "${cat.name}".`);
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to remove blog category.');
+    }
+  };
+
   const saveAuthor = async (payload) => {
     setSaving(true);
     try {
@@ -614,7 +664,7 @@ export default function AdminPage() {
               slug: '',
               title: '',
               excerpt: '',
-              category: blogCategories.find(c => c !== 'All guides') || 'Buying guides',
+              category: blogCategoriesList[0]?.name || 'Buying guides',
               date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
               readTime: '6 min read',
               author: 'Online AI Tools Directory Editorial',
@@ -631,6 +681,7 @@ export default function AdminPage() {
               featured: false
             }}
             authors={allAuthors}
+            blogCategoryOptions={blogCategoriesList.map(c => c.name)}
             saving={saving}
             onSave={saveBlogPost}
           />
@@ -639,6 +690,7 @@ export default function AdminPage() {
             key={editingBlog.id || editingBlog.slug}
             blog={editingBlog}
             authors={allAuthors}
+            blogCategoryOptions={blogCategoriesList.map(c => c.name)}
             saving={saving}
             onSave={saveBlogPost}
           />
@@ -750,6 +802,9 @@ export default function AdminPage() {
             {active === 'Blogs' && (
               <BlogsTableView
                 blogs={allBlogs}
+                blogCategoriesList={blogCategoriesList}
+                onAddCategory={addBlogCategory}
+                onDeleteCategory={deleteBlogCategory}
                 onTogglePublished={toggleBlogPublished}
                 onDelete={deleteBlogPost}
               />
@@ -2603,12 +2658,14 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   );
 }
 
-function BlogsTableView({ blogs, onTogglePublished, onDelete }) {
+function BlogsTableView({ blogs, blogCategoriesList = [], onAddCategory, onDeleteCategory, onTogglePublished, onDelete }) {
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [openMenuId, setOpenMenuId] = useState(null);
-  const categoryOptions = blogCategories.filter(c => c !== 'All guides');
+  const [newCatName, setNewCatName] = useState('');
+  const [catBusy, setCatBusy] = useState(false);
+  const categoryOptions = blogCategoriesList.map(c => c.name);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -2647,6 +2704,71 @@ function BlogsTableView({ blogs, onTogglePublished, onDelete }) {
           <option value="All">All Categories</option>
           {categoryOptions.map(cat => <option key={cat} value={cat}>{cat}</option>)}
         </select>
+      </div>
+
+      <div style={{ marginBottom: '1rem', padding: '0.85rem 1rem', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--bg-subtle, #f8fafc)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
+          <strong style={{ fontSize: '0.88rem' }}>Blog Categories ({blogCategoriesList.length})</strong>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!newCatName.trim() || catBusy) return;
+              setCatBusy(true);
+              await onAddCategory?.(newCatName.trim());
+              setNewCatName('');
+              setCatBusy(false);
+            }}
+            style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
+          >
+            <input
+              value={newCatName}
+              onChange={e => setNewCatName(e.target.value)}
+              placeholder="New blog category..."
+              style={{ padding: '0.35rem 0.65rem', fontSize: '0.84rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', background: '#fff', minWidth: '180px' }}
+            />
+            <button type="submit" className="btn btn-primary btn-sm" disabled={catBusy || !newCatName.trim()}>
+              <Plus size={13} /> {catBusy ? 'Adding...' : 'Add Category'}
+            </button>
+          </form>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+          {blogCategoriesList.map(cat => (
+            <span
+              key={cat.category_id}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.28rem 0.6rem',
+                fontSize: '0.8rem',
+                fontWeight: 500,
+                borderRadius: '999px',
+                background: '#fff',
+                border: '1px solid var(--border-subtle)'
+              }}
+            >
+              {cat.name}
+              <button
+                type="button"
+                title={`Remove ${cat.name}`}
+                aria-label={`Remove ${cat.name}`}
+                onClick={() => onDeleteCategory?.(cat)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: '#ef4444',
+                  cursor: 'pointer',
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  padding: 0,
+                  fontSize: '0.95rem'
+                }}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="admin-table-wrap">
@@ -2730,8 +2852,10 @@ function BlogsTableView({ blogs, onTogglePublished, onDelete }) {
   );
 }
 
-function UpdateBlogView({ blog, authors = [], saving, onSave, isNew = false }) {
-  const categoryOptions = blogCategories.filter(c => c !== 'All guides');
+function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, onSave, isNew = false }) {
+  const categoryOptions = blogCategoryOptions.length > 0
+    ? blogCategoryOptions
+    : blogCategories.filter(c => c !== 'All guides');
   const [title, setTitle] = useState(blog.title || '');
   const [slug, setSlug] = useState(blog.slug || '');
   const [slugTouched, setSlugTouched] = useState(!isNew);

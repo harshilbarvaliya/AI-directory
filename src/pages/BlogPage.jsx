@@ -9,7 +9,6 @@ import {
   UserRound
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
-import { blogCategories } from '../data/blogData';
 import { useBlogData } from '../utils/catalogOverrides';
 
 function ArticleMeta({ article }) {
@@ -22,7 +21,7 @@ function ArticleMeta({ article }) {
 }
 
 export default function BlogPage() {
-  const { articles: blogArticles } = useBlogData();
+  const { articles: blogArticles, blogCategories } = useBlogData();
   const [activeCategory, setActiveCategory] = useState('All guides');
   const [query, setQuery] = useState('');
 

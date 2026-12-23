@@ -126,3 +126,57 @@ export async function handleAuthorsRequest(req, res) {
     return sendJson(res, 500, { error: error.message || 'Failed to save author.' });
   }
 }
+
+export async function handleBlogCategoriesRequest(req, res) {
+  if (!['POST', 'PUT', 'DELETE'].includes(req.method)) {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const user = await getSessionUser(req);
+    if (!user || user.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Admin access required.' });
+    }
+
+    const body = await readBody(req);
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    if (req.method === 'DELETE') {
+      const categoryId = String(body.categoryId || '').trim();
+      if (!categoryId) {
+        return sendJson(res, 400, { error: 'categoryId is required.' });
+      }
+      await sql`
+        UPDATE blog_categories
+        SET active = FALSE
+        WHERE category_id = ${categoryId}
+      `;
+      return sendJson(res, 200, { deleted: true, categoryId });
+    }
+
+    const name = String(body.name || '').trim();
+    if (!name || name.toLowerCase() === 'all guides') {
+      return sendJson(res, 400, { error: 'Valid blog category name is required.' });
+    }
+
+    const categoryId = String(body.categoryId || name)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || `cat-${Date.now()}`;
+
+    const rows = await sql`
+      INSERT INTO blog_categories (category_id, name, active)
+      VALUES (${categoryId}, ${name}, TRUE)
+      ON CONFLICT (category_id) DO UPDATE SET
+        name = EXCLUDED.name,
+        active = TRUE
+      RETURNING category_id, name, active, created_at
+    `;
+
+    return sendJson(res, 200, { category: rows[0] });
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || 'Failed to save blog category.' });
+  }
+}

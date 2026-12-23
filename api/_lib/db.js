@@ -119,5 +119,23 @@ export async function ensureSchema(sql) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS blog_categories (
+      category_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    INSERT INTO blog_categories (category_id, name, active)
+    VALUES
+      ('buying-guides', 'Buying guides', TRUE),
+      ('comparisons', 'Comparisons', TRUE),
+      ('ai-workflows', 'AI workflows', TRUE),
+      ('free-tools', 'Free tools', TRUE),
+      ('trust-safety', 'Trust & safety', TRUE)
+    ON CONFLICT (category_id) DO NOTHING
+  `;
   schemaInitialized = true;
 }
