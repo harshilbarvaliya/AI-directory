@@ -10,6 +10,7 @@
     { "source": "/category-sitemap.xml", "destination": "/api/health?sitemap=category" },
     { "source": "/industry-sitemap.xml", "destination": "/api/health?sitemap=industry" },
     { "source": "/industries-sitemap.xml", "destination": "/api/health?sitemap=industry" },
+    { "source": "/compare-sitemap.xml", "destination": "/api/health?sitemap=compare" },
     { "source": "/tool-sitemap.xml", "destination": "/api/health?sitemap=tool" },
     { "source": "/blog-sitemap.xml", "destination": "/api/health?sitemap=blog" },
     { "source": "/image-sitemap.xml", "destination": "/api/health?sitemap=image" },

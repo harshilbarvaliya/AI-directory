@@ -136,6 +136,7 @@ export default async function handler(req, res) {
   <sitemap><loc>${SITE}/page-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/category-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/industry-sitemap.xml</loc></sitemap>
+  <sitemap><loc>${SITE}/compare-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/tool-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/blog-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/image-sitemap.xml</loc></sitemap>
@@ -174,11 +175,18 @@ export default async function handler(req, res) {
         '/privacy',
         '/refund-policy',
         '/cookies',
-        '/community-guidelines',
-        ...comparisons.map(c => `/compare/${c.slug}`)
+        '/community-guidelines'
       ];
       const urls = staticPages
         .map(path => `  <url><loc>${escXml(`${SITE}${path}`)}</loc></url>`)
+        .join('\n');
+      return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+    }
+
+    if (sitemapType === 'compare') {
+      const urls = comparisons
+        .filter(c => c?.slug)
+        .map(c => `  <url><loc>${escXml(`${SITE}/compare/${c.slug}`)}</loc></url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
