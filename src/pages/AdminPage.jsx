@@ -3584,7 +3584,7 @@ function BlogCategoriesTableView({ categories, onDelete }) {
       <div className="admin-card-head">
         <div>
           <h2>Blog Categories</h2>
-          <p>{categories.length} entries found · Manage blog categories and select them directly when creating a blog.</p>
+          <p>{categories.length} {categories.length === 1 ? 'entry' : 'entries'} found</p>
         </div>
         <Link to="/blog-categories/new" className="btn btn-primary btn-sm">
           <Plus size={14} /> Create new entry
@@ -3679,8 +3679,8 @@ function AuthorsTableView({ authors, onDelete }) {
     <section className="admin-card">
       <div className="admin-card-head">
         <div>
-          <h2>AddAuthor</h2>
-          <p>Manage blog authors and select them directly via relation when creating a blog.</p>
+          <h2>Authors</h2>
+          <p>{authors.length} {authors.length === 1 ? 'entry' : 'entries'} found</p>
         </div>
         <Link to="/authors/new" className="btn btn-primary btn-sm">
           <Plus size={14} /> Add Author
