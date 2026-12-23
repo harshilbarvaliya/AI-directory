@@ -895,11 +895,13 @@ function ToolsTableView({
               const addedBy = ex.addedBy || matchedSub?.founder_name || 'Admin';
               const createdDate = formatAdminDate(ex.createdAt || '2026-01-31');
               const updatedDate = ov?.updated_at ? formatAdminDate(ov.updated_at) : createdDate;
+              const rawCat = ex.category || tool.category;
+              const displayCat = categories.find(c => c.slug === rawCat || c.id === rawCat)?.name || rawCat;
               return (
                 <tr key={tool.id}>
                   <td><img src={ex.logo || tool.logo} alt="" className="admin-table-logo" /></td>
                   <td><Link to={`/tools/${tool.slug}/edit`} className="admin-table-link"><strong>{displayName}</strong></Link></td>
-                  <td>{ex.category || tool.category}</td>
+                  <td>{displayCat}</td>
                   <td>
                     <button type="button" className={`admin-status-text ${isLive ? 'is-live' : 'is-offline'}`} onClick={() => toggle(tool.id, 'published')}>
                       {isLive ? 'LIVE' : 'OFFLINE'}
@@ -2040,10 +2042,18 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
           <tr><th>Tool Name</th><th>Category</th>{!compact && <th>Founder</th>}<th>Plan</th><th>Status</th>{!compact && <th>Created Date</th>}{!compact && <th>Action</th>}</tr>
         </thead>
         <tbody>
-          {rows.map(item => (
+          {rows.map(item => {
+            const categoryName =
+              categories.find(c => c.slug === item.primary_category || c.id === item.primary_category)?.name ||
+              String(item.primary_category || '')
+                .split('-')
+                .filter(Boolean)
+                .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+                .join(' ');
+            return (
             <tr key={item.id}>
               <td><strong>{item.tool_name}</strong><small>{item.website_url}</small></td>
-              <td>{item.primary_category}</td>
+              <td>{categoryName}</td>
               {!compact && <td>{item.founder_name}<small>{item.founder_email}</small></td>}
               <td>{item.selected_plan}</td>
               <td><Status value={item.status} /></td>
@@ -2076,7 +2086,8 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
                 </td>
               )}
             </tr>
-          ))}
+          );
+          })}
         </tbody>
       </table>
     </div>
