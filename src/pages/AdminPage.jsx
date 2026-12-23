@@ -232,6 +232,36 @@ export default function AdminPage() {
     }
   };
 
+  const deleteSubmission = async (id, toolName) => {
+    const previous = submissions;
+    setSubmissions(rows => rows.filter(row => row.id !== id));
+    try {
+      const res = await apiFetch('/api/admin/submissions', {
+        method: 'DELETE',
+        body: JSON.stringify({ id })
+      });
+      if (res.deletedToolId) {
+        setToolOverrides(prev => {
+          const next = { ...prev };
+          delete next[res.deletedToolId];
+          return next;
+        });
+        setToolState(prev => {
+          const next = { ...prev };
+          delete next[res.deletedToolId];
+          return next;
+        });
+      }
+      clearCatalogOverridesCache();
+      setActionNotice(`Deleted "${toolName || `Submission #${id}`}" completely.`);
+      return true;
+    } catch (err) {
+      setSubmissions(previous);
+      setActionNotice(err.message || 'Failed to delete submission.');
+      return false;
+    }
+  };
+
   const toggleTool = async (id, key) => {
     const updated = { ...toolState[id], [key]: !toolState[id][key] };
     setToolState(current => ({ ...current, [id]: updated }));
@@ -706,7 +736,7 @@ export default function AdminPage() {
             )}
 
             {active === 'Submissions' && (
-              <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} />
+              <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} onDelete={deleteSubmission} />
             )}
 
             {active === 'Messages' && <MessagesAdmin rows={messages} />}
@@ -1202,6 +1232,17 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
               >
                 Reject
               </button>
+              {submissionMode.onDelete && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  disabled={saving}
+                  style={{ color: '#e11d48', borderColor: 'rgba(225, 29, 72, 0.35)' }}
+                  onClick={() => submissionMode.onDelete(submissionMode.item.id, submissionMode.item.tool_name)}
+                >
+                  <Trash2 size={14} /> Delete
+                </button>
+              )}
               <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
                 <CheckCircle2 size={14} /> {saving ? 'Publishing...' : 'Approve & Publish Live'}
               </button>
@@ -1746,7 +1787,7 @@ function UpdateCategoryView({ category, override, saving, onSave }) {
   );
 }
 
-function SubmissionsFullView({ rows, onUpdate }) {
+function SubmissionsFullView({ rows, onUpdate, onDelete }) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [perPage, setPerPage] = useState(10);
@@ -1779,6 +1820,10 @@ function SubmissionsFullView({ rows, onUpdate }) {
           if (res && nextStatus === 'Approved') {
             setReviewId(null);
           }
+        }}
+        onDelete={async (id, toolName) => {
+          const ok = await onDelete(id, toolName);
+          if (ok) setReviewId(null);
         }}
       />
     );
@@ -1815,7 +1860,7 @@ function SubmissionsFullView({ rows, onUpdate }) {
         </select>
       </div>
 
-      <SubmissionsTable rows={paged} onUpdate={onUpdate} onReview={item => setReviewId(item.id)} />
+      <SubmissionsTable rows={paged} onUpdate={onUpdate} onDelete={onDelete} onReview={item => setReviewId(item.id)} />
 
       {filtered.length > 0 && (
         <div className="admin-pagination">
@@ -1833,7 +1878,7 @@ function SubmissionsFullView({ rows, onUpdate }) {
   );
 }
 
-function SubmissionReviewEditor({ item, onBack, onSave }) {
+function SubmissionReviewEditor({ item, onBack, onSave, onDelete }) {
   const payloadObj = item.tasks && !Array.isArray(item.tasks) && typeof item.tasks === 'object' ? item.tasks : {};
   const socialObj = payloadObj.socialLinks && typeof payloadObj.socialLinks === 'object' ? payloadObj.socialLinks : {};
   const seoObj = payloadObj.seo && typeof payloadObj.seo === 'object' ? payloadObj.seo : {};
@@ -1952,12 +1997,12 @@ function SubmissionReviewEditor({ item, onBack, onSave }) {
       flags={mappedFlags}
       saving={busy}
       onSave={(payload) => handleAction('Approved', payload)}
-      submissionMode={{ item, onBack, onAction: handleAction }}
+      submissionMode={{ item, onBack, onAction: handleAction, onDelete }}
     />
   );
 }
 
-function SubmissionsTable({ rows, onUpdate, onReview, compact = false }) {
+function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false }) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>No submissions in Neon database yet.</p>;
   }
@@ -1993,6 +2038,18 @@ function SubmissionsTable({ rows, onUpdate, onReview, compact = false }) {
                       <option value="Approved">Approved</option>
                       <option value="Rejected">Rejected</option>
                     </select>
+                    {onDelete && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ color: '#e11d48', borderColor: 'rgba(225, 29, 72, 0.3)' }}
+                        onClick={() => onDelete(item.id, item.tool_name)}
+                        title={`Delete ${item.tool_name}`}
+                        aria-label={`Delete ${item.tool_name}`}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </td>
               )}

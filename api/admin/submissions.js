@@ -20,7 +20,7 @@ function splitLines(text) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'PATCH') {
+  if (req.method !== 'PATCH' && req.method !== 'DELETE') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
@@ -30,15 +30,33 @@ export default async function handler(req, res) {
       return sendJson(res, 403, { error: 'Admin access required.' });
     }
 
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    if (req.method === 'DELETE') {
+      const body = await readBody(req);
+      const id = Number(body.id || req.query?.id);
+      if (!id) {
+        return sendJson(res, 400, { error: 'Valid submission id is required.' });
+      }
+      const deleted = await sql`DELETE FROM submissions WHERE id = ${id} RETURNING id, tool_name`;
+      if (deleted.length === 0) {
+        return sendJson(res, 404, { error: 'Submission not found.' });
+      }
+      const deletedToolId = slugify(deleted[0].tool_name);
+      await Promise.all([
+        sql`DELETE FROM tool_overrides WHERE tool_id = ${deletedToolId}`,
+        sql`DELETE FROM tool_flags WHERE tool_id = ${deletedToolId}`
+      ]);
+      return sendJson(res, 200, { deletedId: id, deletedToolId });
+    }
+
     const body = await readBody(req);
     const id = Number(body.id);
     const status = String(body.status || '');
     if (!id || !allowedStatuses.has(status)) {
       return sendJson(res, 400, { error: 'Valid submission id and status are required.' });
     }
-
-    const sql = getSql();
-    await ensureSchema(sql);
 
     const existingRows = await sql`SELECT * FROM submissions WHERE id = ${id}`;
     if (existingRows.length === 0) {
