@@ -16,18 +16,38 @@ import { MAIN_SITE_URL } from '../utils/adminHost';
 import { clearCatalogOverridesCache, getMergedBlogArticles, getMergedToolsList } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
-const navItems = [
-  { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
-  { label: 'Tools', to: '/tools', icon: Wrench },
-  { label: 'Admin Tools', to: '/admin-tools', icon: Plus },
-  { label: 'Categories', to: '/categories', icon: FolderTree },
-  { label: 'Blogs', to: '/blogs', icon: FileText },
-  { label: 'BlogCategory', to: '/blog-categories', icon: FolderTree },
-  { label: 'AddAuthor', to: '/authors', icon: UserRound },
-  { label: 'Submissions', to: '/submissions', icon: Inbox },
-  { label: 'Messages', to: '/messages', icon: Mail },
-  { label: 'Users & Founders', to: '/users', icon: Users },
-  { label: 'Plans & Payments', to: '/plans', icon: CreditCard }
+const navGroups = [
+  {
+    title: 'Core',
+    items: [
+      { key: 'Overview', label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
+      { key: 'Submissions', label: 'Submissions', to: '/submissions', icon: Inbox },
+      { key: 'Messages', label: 'Messages', to: '/messages', icon: Mail }
+    ]
+  },
+  {
+    title: 'Directory',
+    items: [
+      { key: 'Tools', label: 'Tools', to: '/tools', icon: Wrench },
+      { key: 'Admin Tools', label: 'Admin Tools', to: '/admin-tools', icon: Plus },
+      { key: 'Categories', label: 'Tool Categories', to: '/categories', icon: FolderTree }
+    ]
+  },
+  {
+    title: 'Editorial',
+    items: [
+      { key: 'Blogs', label: 'Blogs', to: '/blogs', icon: FileText },
+      { key: 'BlogCategory', label: 'Blog Categories', to: '/blog-categories', icon: FolderTree },
+      { key: 'AddAuthor', label: 'Authors', to: '/authors', icon: UserRound }
+    ]
+  },
+  {
+    title: 'Accounts & Billing',
+    items: [
+      { key: 'Users & Founders', label: 'Users & Founders', to: '/users', icon: Users },
+      { key: 'Plans & Payments', label: 'Plans & Payments', to: '/plans', icon: CreditCard }
+    ]
+  }
 ];
 
 export default function AdminPage() {
@@ -198,7 +218,7 @@ export default function AdminPage() {
         for (const row of data.authors || []) aMap[row.author_id] = row;
         setAuthorsMap(aMap);
 
-        if (Array.isArray(data.blogCategories)) {
+        if (Array.isArray(data.blogCategories) && data.blogCategories.length > 0) {
           setBlogCategoriesList(data.blogCategories);
         }
 
@@ -569,17 +589,22 @@ export default function AdminPage() {
           <img src="/assets/brand-logo.png" alt="Online AI Tools Directory" className="admin-brand-logo" />
         </a>
         <nav aria-label="Admin navigation">
-          {navItems.map(({ label, to, icon: Icon, end }) => (
-            <NavLink
-              key={label}
-              to={to}
-              end={end}
-              className={({ isActive }) => (isActive ? 'active' : '')}
-              onClick={() => setActionNotice('')}
-            >
-              <Icon size={17} />{label}
-              {label === 'Messages' && unreadMessagesCount > 0 && <span className="admin-nav-count">{unreadMessagesCount}</span>}
-            </NavLink>
+          {navGroups.map((group) => (
+            <React.Fragment key={group.title}>
+              <div className="admin-nav-group">{group.title}</div>
+              {group.items.map(({ key, label, to, icon: Icon, end }) => (
+                <NavLink
+                  key={key}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) => (isActive ? 'active' : '')}
+                  onClick={() => setActionNotice('')}
+                >
+                  <Icon size={17} />{label}
+                  {key === 'Messages' && unreadMessagesCount > 0 && <span className="admin-nav-count">{unreadMessagesCount}</span>}
+                </NavLink>
+              ))}
+            </React.Fragment>
           ))}
         </nav>
         <div className="admin-sidebar-note">
@@ -601,9 +626,9 @@ export default function AdminPage() {
                 : isNewBlog
                   ? 'Add New Blog'
                   : isNewBlogCategory
-                    ? 'BlogCategory'
+                    ? 'Blog Categories'
                     : isNewAuthor
-                      ? 'AddAuthor'
+                      ? 'Authors'
                       : editingTool
                         ? `Update Tool · ${editingTool.name}`
                         : editingCategory
@@ -611,10 +636,10 @@ export default function AdminPage() {
                           : editingBlog
                             ? `Update Blog · ${editingBlog.title}`
                             : editingBlogCategory
-                              ? `Update BlogCategory · ${editingBlogCategory.name}`
+                              ? `Update Blog Category · ${editingBlogCategory.name}`
                               : editingAuthor
                                 ? `Update Author · ${editingAuthor.name}`
-                                : active}
+                                : (navGroups.flatMap(g => g.items).find(i => i.key === active)?.label || active)}
             </h1>
           </div>
           <div className="admin-topbar-actions">
@@ -3222,7 +3247,7 @@ function BlogCategoriesTableView({ categories, onDelete }) {
     <section className="admin-card">
       <div className="admin-card-head">
         <div>
-          <h2>BlogCategory</h2>
+          <h2>Blog Categories</h2>
           <p>{categories.length} entries found · Manage blog categories and select them directly when creating a blog.</p>
         </div>
         <Link to="/blog-categories/new" className="btn btn-primary btn-sm">

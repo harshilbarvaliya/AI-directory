@@ -28,7 +28,30 @@ export default async function handler(req, res) {
       if (updated.length === 0) {
         return sendJson(res, 404, { error: 'User not found.' });
       }
-      return sendJson(res, 200, { ok: true, user: updated[0] });
+      if (blogCategories.length === 0) {
+      const [{ cnt }] = await sql`SELECT COUNT(*)::int AS cnt FROM blog_categories`;
+      if (cnt === 0) {
+        await sql`
+          INSERT INTO blog_categories (category_id, name, active)
+          VALUES
+            ('buying-guides', 'Buying guides', TRUE),
+            ('comparisons', 'Comparisons', TRUE),
+            ('ai-workflows', 'AI workflows', TRUE),
+            ('free-tools', 'Free tools', TRUE),
+            ('trust-safety', 'Trust & safety', TRUE)
+          ON CONFLICT (category_id) DO NOTHING
+        `;
+        const seeded = await sql`
+          SELECT category_id, name, created_at
+          FROM blog_categories
+          WHERE active = TRUE
+          ORDER BY created_at ASC
+        `;
+        blogCategories.push(...seeded);
+      }
+    }
+
+    return sendJson(res, 200, { ok: true, user: updated[0] });
     } catch (error) {
       return sendJson(res, 500, { error: error.message || 'Failed to reset user password.' });
     }
@@ -95,6 +118,29 @@ export default async function handler(req, res) {
         ORDER BY created_at ASC
       `
     ]);
+
+    if (blogCategories.length === 0) {
+      const [{ cnt }] = await sql`SELECT COUNT(*)::int AS cnt FROM blog_categories`;
+      if (cnt === 0) {
+        await sql`
+          INSERT INTO blog_categories (category_id, name, active)
+          VALUES
+            ('buying-guides', 'Buying guides', TRUE),
+            ('comparisons', 'Comparisons', TRUE),
+            ('ai-workflows', 'AI workflows', TRUE),
+            ('free-tools', 'Free tools', TRUE),
+            ('trust-safety', 'Trust & safety', TRUE)
+          ON CONFLICT (category_id) DO NOTHING
+        `;
+        const seeded = await sql`
+          SELECT category_id, name, created_at
+          FROM blog_categories
+          WHERE active = TRUE
+          ORDER BY created_at ASC
+        `;
+        blogCategories.push(...seeded);
+      }
+    }
 
     return sendJson(res, 200, {
       submissions,
