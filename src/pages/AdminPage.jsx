@@ -598,6 +598,30 @@ export default function AdminPage() {
     });
   };
 
+  const deleteUser = async (u) => {
+    const previous = usersList;
+    setUsersList(rows => rows.filter(row => row.id !== u.id));
+    try {
+      await apiFetch('/api/admin/overview', {
+        method: 'DELETE',
+        body: JSON.stringify({ userId: u.id })
+      });
+      setActionNotice(`Deleted user "${u.email}".`);
+    } catch (err) {
+      setUsersList(previous);
+      setActionNotice(err.message || 'Failed to delete user.');
+    }
+  };
+
+  const requestDeleteUser = (u) => {
+    setDeleteConfirm({
+      title: 'Delete User Account?',
+      itemName: `${u.name} (${u.email})`,
+      message: 'This user account will be permanently deleted from Neon PostgreSQL.',
+      onConfirm: () => deleteUser(u)
+    });
+  };
+
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
 
   if (loading) {
@@ -930,7 +954,14 @@ export default function AdminPage() {
             )}
 
             {active === 'Messages' && <MessagesAdmin rows={messages} />}
-            {active === 'Users & Founders' && <UsersAdmin rows={usersList} onNotice={notifyAction} />}
+            {active === 'Users & Founders' && (
+              <UsersAdmin
+                rows={usersList}
+                currentUserId={sessionUser?.id}
+                onNotice={notifyAction}
+                onDelete={requestDeleteUser}
+              />
+            )}
             {active === 'Plans & Payments' && <PlansAdmin onAction={notifyAction} />}
           </>
         )}
@@ -2336,7 +2367,7 @@ function MessagesAdmin({ rows }) {
   );
 }
 
-function UsersAdmin({ rows, onNotice }) {
+function UsersAdmin({ rows, currentUserId, onNotice, onDelete }) {
   const [resetUserId, setResetUserId] = useState(null);
   const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -2396,9 +2427,23 @@ function UsersAdmin({ rows, onNotice }) {
                         </button>
                       </div>
                     ) : (
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setResetUserId(u.id); setNewPassword(''); }}>
-                        <Lock size={13} /> Reset Password
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setResetUserId(u.id); setNewPassword(''); }}>
+                          <Lock size={13} /> Reset Password
+                        </button>
+                        {onDelete && u.id !== currentUserId && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ color: '#e11d48', borderColor: 'rgba(225, 29, 72, 0.3)' }}
+                            onClick={() => onDelete(u)}
+                            title={`Delete ${u.email}`}
+                            aria-label={`Delete ${u.email}`}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </td>
                 </tr>

@@ -57,6 +57,36 @@ export default async function handler(req, res) {
     }
   }
 
+  if (req.method === 'DELETE') {
+    try {
+      const user = await getSessionUser(req);
+      if (!user || user.role !== 'admin') {
+        return sendJson(res, 403, { error: 'Admin access required.' });
+      }
+      const body = await readBody(req);
+      const userId = Number(body.userId);
+      if (!userId) {
+        return sendJson(res, 400, { error: 'Valid userId is required.' });
+      }
+      if (userId === user.id) {
+        return sendJson(res, 400, { error: 'You cannot delete your own active admin account.' });
+      }
+      const sql = getSql();
+      await ensureSchema(sql);
+      const deleted = await sql`
+        DELETE FROM users
+        WHERE id = ${userId}
+        RETURNING id, email
+      `;
+      if (deleted.length === 0) {
+        return sendJson(res, 404, { error: 'User not found.' });
+      }
+      return sendJson(res, 200, { deleted: true, userId });
+    } catch (error) {
+      return sendJson(res, 500, { error: error.message || 'Failed to delete user.' });
+    }
+  }
+
   if (req.method !== 'GET') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
