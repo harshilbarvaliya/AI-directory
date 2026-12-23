@@ -149,7 +149,11 @@ export default async function handler(req, res) {
         faqs: Array.isArray(payloadObj.faqs) ? payloadObj.faqs : [],
         socialLinks,
         featureFlags,
-        metaKeywords: seo.metaKeywords || ''
+        metaKeywords: seo.metaKeywords || '',
+        addedBy: sub.founder_name || 'User',
+        submittedByEmail: sub.founder_email || '',
+        paymentSource: sub.selected_plan || 'Submission',
+        createdAt: sub.created_at ? new Date(sub.created_at).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10)
       });
 
       const overrideRows = await sql`
