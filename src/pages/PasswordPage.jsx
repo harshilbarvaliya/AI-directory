@@ -75,7 +75,7 @@ export default function PasswordPage() {
           </p>
         </div>
         <div className="simple-panel" style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gap: '1rem', textAlign: 'center' }}>
-          <Button to="/contact">Contact Support for Password Reset</Button>
+          <Link to="/contact" className="btn btn-primary" style={{ color: '#ffffff' }}>Contact Support for Password Reset</Link>
           <Link to="/reset-password" style={{ fontSize: '0.875rem', color: 'var(--accent-primary)' }}>
             Already logged in? Change your password
           </Link>
@@ -102,7 +102,7 @@ export default function PasswordPage() {
               Please log in first to change your password, or contact support if you forgot your password.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <Button to="/login?next=%2Freset-password">Login</Button>
+              <Link to="/login?next=%2Freset-password" className="btn btn-primary" style={{ color: '#ffffff' }}>Login</Link>
               <Link to="/contact" className="btn btn-secondary">Contact Support</Link>
             </div>
           </>
@@ -111,7 +111,7 @@ export default function PasswordPage() {
             <p role="status" style={{ margin: 0, color: '#059669', fontWeight: 600 }}>
               Your password has been updated successfully.
             </p>
-            <Button to="/my-tools">Go to My Tool</Button>
+            <Link to="/my-tools" className="btn btn-primary" style={{ color: '#ffffff' }}>Go to My Tool</Link>
           </>
         ) : (
           <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
