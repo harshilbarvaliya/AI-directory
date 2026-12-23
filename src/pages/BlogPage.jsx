@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ArrowUpRight,
   BookOpen,
   Clock3,
   Search,
@@ -26,7 +25,6 @@ export default function BlogPage() {
   const { articles: blogArticles } = useBlogData();
   const [activeCategory, setActiveCategory] = useState('All guides');
   const [query, setQuery] = useState('');
-  const featured = blogArticles.find(article => article.featured) || blogArticles[0];
 
   const visibleArticles = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -63,23 +61,6 @@ export default function BlogPage() {
               <button type="submit">Search</button>
             </form>
           </div>
-
-          {featured && !query && activeCategory === 'All guides' && (
-            <Link to={`/blog/${featured.slug}`} className="blog-featured-minimal-card" aria-label={`Read ${featured.title}`}>
-              <div className="blog-featured-minimal-media">
-                <BlogVisual article={featured} />
-              </div>
-              <div className="blog-featured-minimal-body">
-                <div className="blog-featured-minimal-meta">
-                  <span className="blog-category-pill">Featured guide</span>
-                  <span className="blog-featured-date">{featured.date} · {featured.readTime}</span>
-                </div>
-                <h2>{featured.title}</h2>
-                <p>{featured.excerpt}</p>
-                <span className="blog-read-link">Read the guide <ArrowUpRight size={15} /></span>
-              </div>
-            </Link>
-          )}
         </div>
       </section>
 
