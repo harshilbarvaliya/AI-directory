@@ -3254,10 +3254,13 @@ function encodeCanvasWebp(canvas, targetMaxChars = 95000) {
   let dataUrl = canvas.toDataURL('image/webp', 0.76);
   if (dataUrl.length > targetMaxChars) dataUrl = canvas.toDataURL('image/webp', 0.65);
   if (dataUrl.length > targetMaxChars) dataUrl = canvas.toDataURL('image/webp', 0.54);
+  if (dataUrl.length > targetMaxChars) dataUrl = canvas.toDataURL('image/webp', 0.42);
   return dataUrl;
 }
 
 function compressWebpUpload(file, { label, maxWidth, targetMaxChars, onSuccess, onError }) {
+  const effectiveMaxWidth = Math.min(maxWidth || 800, 800);
+  const effectiveTargetChars = Math.min(targetMaxChars || 45000, 45000);
   if (!file) return;
   const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
   if (!isWebp) {
@@ -3268,13 +3271,13 @@ function compressWebpUpload(file, { label, maxWidth, targetMaxChars, onSuccess, 
   reader.onload = () => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+      const scale = Math.min(1, effectiveMaxWidth / (img.width || effectiveMaxWidth));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(img.width * scale));
       canvas.height = Math.max(1, Math.round(img.height * scale));
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = encodeCanvasWebp(canvas, targetMaxChars);
+      const dataUrl = encodeCanvasWebp(canvas, effectiveTargetChars);
       const savedKb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
       onSuccess(dataUrl, {
         fileName: file.name,
