@@ -163,6 +163,10 @@ export default function AdminPage() {
     () => messages.filter(m => !readMessageIds.includes(m.id)).length,
     [messages, readMessageIds]
   );
+  const pendingSubmissionsCount = useMemo(
+    () => submissions.filter(s => s.status === 'Pending review').length,
+    [submissions]
+  );
 
   useEffect(() => {
     if (active !== 'Messages' || messages.length === 0) return;
@@ -601,6 +605,7 @@ export default function AdminPage() {
                   onClick={() => setActionNotice('')}
                 >
                   <Icon size={17} />{label}
+                  {key === 'Submissions' && pendingSubmissionsCount > 0 && <span className="admin-nav-count">{pendingSubmissionsCount}</span>}
                   {key === 'Messages' && unreadMessagesCount > 0 && <span className="admin-nav-count">{unreadMessagesCount}</span>}
                 </NavLink>
               ))}

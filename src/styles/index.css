@@ -19474,9 +19474,10 @@ footer [style*="linear-gradient"] {
 
     /* Admin Sidebar NavLink, Quick Links & Table Links */
     .admin-nav-group {
-      margin-top: 0.9rem;
+      margin-top: 0.85rem;
       margin-bottom: 0.25rem;
-      padding: 0 0.75rem;
+      padding: 0.75rem 0.75rem 0.15rem;
+      border-top: 1px solid #f1f5f9;
       font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -19486,6 +19487,8 @@ footer [style*="linear-gradient"] {
 
     .admin-nav-group:first-child {
       margin-top: 0.15rem;
+      padding-top: 0;
+      border-top: 0;
     }
 
     .admin-sidebar nav a {
