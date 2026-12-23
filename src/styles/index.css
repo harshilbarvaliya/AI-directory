@@ -21345,14 +21345,15 @@ main .page-hero-title {
 
 .strapi-media-row {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.15rem;
   align-items: start;
 }
 
 .strapi-cover-box {
-  height: 156px !important;
-  min-height: 156px !important;
+  width: 100% !important;
+  height: 184px !important;
+  min-height: 184px !important;
 }
 
 .strapi-cover-box span {
