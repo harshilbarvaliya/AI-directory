@@ -5747,14 +5747,18 @@ footer [style*="linear-gradient"] {
 }
 
 .site-page-pointer-field {
-  position: absolute;
+  --page-mouse-x: 50vw;
+  --page-mouse-y: 35vh;
+  position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 40;
   overflow: hidden;
+  pointer-events: none;
   opacity: 0;
   transition: opacity .25s ease;
 }
 
+.site-page-pointer-field.is-active,
 .site-global-pointer-active .site-page-pointer-field {
   opacity: .82;
 }
@@ -21446,6 +21450,14 @@ main .page-hero-title {
 .public-site-main .blog-card,
 .public-site-main .blog-related-card,
 .public-site-main .categories-minimal-card,
+.public-site-main .compare-hub-card,
+.public-site-main .alt-hub-card,
+.public-site-main .industry-card,
+.public-site-main .tool-profile-card,
+.public-site-main .tool-profile-sidebar-card,
+.public-site-main .pricing-card,
+.public-site-main .pricing-plan-card,
+.public-site-main .founder-plan-card,
 .public-site-main .simple-panel {
   transition:
     opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
@@ -21456,7 +21468,14 @@ main .page-hero-title {
 
 .public-site-main .tool-card-minimal:hover,
 .public-site-main .blog-card:hover,
-.public-site-main .categories-minimal-card:hover {
+.public-site-main .blog-related-card:hover,
+.public-site-main .categories-minimal-card:hover,
+.public-site-main .compare-hub-card:hover,
+.public-site-main .alt-hub-card:hover,
+.public-site-main .industry-card:hover,
+.public-site-main .pricing-card:hover,
+.public-site-main .pricing-plan-card:hover,
+.public-site-main .founder-plan-card:hover {
   transform: translateY(-3px);
 }
 

@@ -15,9 +15,10 @@ export default function Layout({ children }) {
   const showGlobalBreadcrumb = !hasCustomBreadcrumb(pathname);
   const footerCta = getFooterCta(pathname);
   const pointerFrame = React.useRef(null);
+  const pointerFieldRef = React.useRef(null);
   const [effectMode, setEffectMode] = React.useState(() => ({
     compact: window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)').matches,
-    pointer: window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+    pointer: window.matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)').matches
   }));
   const bandCount = effectMode.compact ? 2 : 4;
   const bubblesPerBand = effectMode.compact ? 3 : 6;
@@ -35,7 +36,7 @@ export default function Layout({ children }) {
 
   React.useEffect(() => {
     const compactQuery = window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)');
-    const pointerQuery = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const pointerQuery = window.matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
     const updateMode = () => {
       setEffectMode({ compact: compactQuery.matches, pointer: pointerQuery.matches });
     };
@@ -48,6 +49,46 @@ export default function Layout({ children }) {
       if (pointerFrame.current) window.cancelAnimationFrame(pointerFrame.current);
     };
   }, []);
+
+  // Global viewport-level mouse animation across all public pages (A to Z)
+  React.useEffect(() => {
+    if (isAdmin || !effectMode.pointer || typeof window === 'undefined') return undefined;
+
+    const handleGlobalPointerMove = (event) => {
+      if (event.pointerType === 'touch') return;
+      const field = pointerFieldRef.current;
+      if (!field) return;
+      const clientX = event.clientX;
+      const clientY = event.clientY;
+      if (pointerFrame.current) window.cancelAnimationFrame(pointerFrame.current);
+      pointerFrame.current = window.requestAnimationFrame(() => {
+        field.style.setProperty('--page-mouse-x', `${clientX}px`);
+        field.style.setProperty('--page-mouse-y', `${clientY}px`);
+        field.classList.add('is-active');
+        pointerFrame.current = null;
+      });
+    };
+
+    const handleGlobalPointerLeave = () => {
+      if (pointerFrame.current) {
+        window.cancelAnimationFrame(pointerFrame.current);
+        pointerFrame.current = null;
+      }
+      pointerFieldRef.current?.classList.remove('is-active');
+    };
+
+    window.addEventListener('pointermove', handleGlobalPointerMove, { passive: true });
+    document.addEventListener('mouseleave', handleGlobalPointerLeave);
+
+    return () => {
+      window.removeEventListener('pointermove', handleGlobalPointerMove);
+      document.removeEventListener('mouseleave', handleGlobalPointerLeave);
+      if (pointerFrame.current) {
+        window.cancelAnimationFrame(pointerFrame.current);
+        pointerFrame.current = null;
+      }
+    };
+  }, [isAdmin, effectMode.pointer]);
 
   React.useEffect(() => {
     const fields = document.querySelectorAll('.site-page-bubble-field');
@@ -77,7 +118,13 @@ export default function Layout({ children }) {
       '.blog-hero',
       '.blog-minimal-header',
       '.categories-minimal-head',
+      '.categories-minimal-group',
       '.tool-profile-hero',
+      '.tool-profile-section',
+      '.tool-profile-card',
+      '.tool-profile-sidebar-card',
+      '.tool-profile-media-card',
+      '.tool-profile-related',
       '.directory-filter-panel',
       '.content-section',
       '.simple-panel',
@@ -86,6 +133,19 @@ export default function Layout({ children }) {
       '.blog-related-card',
       '.blog-section-card',
       '.categories-minimal-card',
+      '.compare-hub-card',
+      '.compare-matrix-wrap',
+      '.compare-picker-card',
+      '.compare-verdict-card',
+      '.alt-hub-card',
+      '.alt-target-card',
+      '.industry-card',
+      '.pricing-plan-card',
+      '.founder-plan-card',
+      '.submit-form-card',
+      '.auth-card',
+      '.policy-section',
+      '.legal-card',
       '.glass-card',
       '.pricing-card',
       '.blog-author-card',
@@ -140,33 +200,21 @@ export default function Layout({ children }) {
     };
   }, [pathname, isAdmin]);
 
-  const handlePointerMove = (event) => {
-    if (isAdmin || pathname === '/' || !effectMode.pointer) return;
-    const main = event.currentTarget;
-    const clientX = event.clientX;
-    const clientY = event.clientY;
-    if (pointerFrame.current) window.cancelAnimationFrame(pointerFrame.current);
-    pointerFrame.current = window.requestAnimationFrame(() => {
-      const bounds = main.getBoundingClientRect();
-      main.style.setProperty('--page-mouse-x', `${clientX - bounds.left}px`);
-      main.style.setProperty('--page-mouse-y', `${clientY - bounds.top}px`);
-      main.classList.add('site-global-pointer-active');
-      pointerFrame.current = null;
-    });
-  };
-
-  const handlePointerLeave = (event) => {
-    if (pointerFrame.current) {
-      window.cancelAnimationFrame(pointerFrame.current);
-      pointerFrame.current = null;
-    }
-    event.currentTarget.classList.remove('site-global-pointer-active');
-  };
+  const handlePointerMove = () => {};
+  const handlePointerLeave = () => {};
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
       <Seo />
       <StructuredData />
+      {!isAdmin && effectMode.pointer && (
+        <div ref={pointerFieldRef} className="site-page-pointer-field" aria-hidden="true">
+          <span className="site-page-pointer-glow" />
+          {Array.from({ length: 5 }, (_, index) => (
+            <span className={`site-page-pointer-clone site-page-pointer-clone-${index + 1}`} key={index} />
+          ))}
+        </div>
+      )}
       {!isAdmin && <Header />}
       <main
         className={`site-main-canvas${isAdmin ? '' : ' site-global-effects-zone public-site-main'}${showGlobalBreadcrumb ? ' has-global-breadcrumb' : ''}`}
@@ -188,14 +236,6 @@ export default function Layout({ children }) {
                 ))}
               </div>
             ))}
-            {effectMode.pointer && (
-              <div className="site-page-pointer-field">
-                <span className="site-page-pointer-glow" />
-                {Array.from({ length: 5 }, (_, index) => (
-                  <span className={`site-page-pointer-clone site-page-pointer-clone-${index + 1}`} key={index} />
-                ))}
-              </div>
-            )}
           </div>
         )}
         <PageBreadcrumb pathname={pathname} />
