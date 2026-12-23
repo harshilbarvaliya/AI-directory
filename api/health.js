@@ -135,6 +135,7 @@ export default async function handler(req, res) {
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap><loc>${SITE}/page-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/category-sitemap.xml</loc></sitemap>
+  <sitemap><loc>${SITE}/industry-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/tool-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/blog-sitemap.xml</loc></sitemap>
   <sitemap><loc>${SITE}/image-sitemap.xml</loc></sitemap>
@@ -174,11 +175,18 @@ export default async function handler(req, res) {
         '/refund-policy',
         '/cookies',
         '/community-guidelines',
-        ...industriesMeta.map(ind => `/industries/${ind.slug}`),
         ...comparisons.map(c => `/compare/${c.slug}`)
       ];
       const urls = staticPages
         .map(path => `  <url><loc>${escXml(`${SITE}${path}`)}</loc></url>`)
+        .join('\n');
+      return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
+    }
+
+    if (sitemapType === 'industry' || sitemapType === 'industries') {
+      const urls = industriesMeta
+        .filter(ind => ind?.slug)
+        .map(ind => `  <url><loc>${escXml(`${SITE}/industries/${ind.slug}`)}</loc></url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
