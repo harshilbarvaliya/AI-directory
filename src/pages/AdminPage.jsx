@@ -3074,7 +3074,6 @@ function BlogsTableView({ blogs, blogCategoriesList = [], onTogglePublished, onD
       <div className="admin-card-head">
         <div>
           <h2>Blogs</h2>
-          <p>Create, edit, publish, and manage A-to-Z blog posts, cover images, FAQs, and SEO metadata.</p>
         </div>
         <Link to="/blogs/new" className="btn btn-primary btn-sm">
           <Plus size={14} /> Add New Blog
