@@ -324,11 +324,12 @@ export function renderMarkdown(source) {
       }
       blocks.push(<ol key={key++}>{items}</ol>);
     } else {
-      const paraLines = [];
+      const paraLines = [trimmed];
+      i += 1;
       while (
         i < lines.length &&
         lines[i].trim() &&
-        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+|<div\b|---|\*\*\*)/i.test(lines[i].trim())
+        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+|---\s*$|\*\*\*\s*$|<div\b[^>]*class\s*=\s*["'][^"']*(?:blog-embedded-cta|horizontal-cta-banner))/i.test(lines[i].trim())
       ) {
         paraLines.push(lines[i].trim());
         i += 1;
