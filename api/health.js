@@ -144,41 +144,41 @@ export default async function handler(req, res) {
 
     if (sitemapType === 'page') {
       const staticPages = [
-        ['/', 'daily', '1.0'],
-        ['/categories', 'weekly', '0.9'],
-        ['/industries', 'weekly', '0.8'],
-        ['/compare-ai-tools', 'weekly', '0.9'],
-        ['/ai-tool-alternatives', 'weekly', '0.8'],
-        ['/ai-finder', 'monthly', '0.8'],
-        ['/free-ai-tools', 'weekly', '0.8'],
-        ['/freemium-ai-tools', 'weekly', '0.8'],
-        ['/paid-ai-tools', 'weekly', '0.8'],
-        ['/free-trial-ai-tools', 'weekly', '0.8'],
-        ['/trending-ai-tools', 'daily', '0.8'],
-        ['/new-ai-tools', 'daily', '0.8'],
-        ['/ai-launches', 'daily', '0.7'],
-        ['/blog', 'weekly', '0.8'],
-        ['/submit', 'monthly', '0.7'],
-        ['/pricing', 'monthly', '0.7'],
-        ['/promote', 'monthly', '0.6'],
-        ['/verified', 'monthly', '0.6'],
-        ['/claim', 'monthly', '0.5'],
-        ['/advertise', 'monthly', '0.5'],
-        ['/ranking-methodology', 'monthly', '0.6'],
-        ['/review-methodology', 'monthly', '0.6'],
-        ['/sponsored-policy', 'monthly', '0.6'],
-        ['/about', 'monthly', '0.5'],
-        ['/contact', 'yearly', '0.5'],
-        ['/terms', 'yearly', '0.3'],
-        ['/privacy', 'yearly', '0.3'],
-        ['/refund-policy', 'yearly', '0.3'],
-        ['/cookies', 'yearly', '0.3'],
-        ['/community-guidelines', 'yearly', '0.3'],
-        ...industriesMeta.map(ind => [`/industries/${ind.slug}`, 'weekly', '0.7']),
-        ...comparisons.map(c => [`/compare/${c.slug}`, 'monthly', '0.8'])
+        '/',
+        '/categories',
+        '/industries',
+        '/compare-ai-tools',
+        '/ai-tool-alternatives',
+        '/ai-finder',
+        '/free-ai-tools',
+        '/freemium-ai-tools',
+        '/paid-ai-tools',
+        '/free-trial-ai-tools',
+        '/trending-ai-tools',
+        '/new-ai-tools',
+        '/ai-launches',
+        '/blog',
+        '/submit',
+        '/pricing',
+        '/promote',
+        '/verified',
+        '/claim',
+        '/advertise',
+        '/ranking-methodology',
+        '/review-methodology',
+        '/sponsored-policy',
+        '/about',
+        '/contact',
+        '/terms',
+        '/privacy',
+        '/refund-policy',
+        '/cookies',
+        '/community-guidelines',
+        ...industriesMeta.map(ind => `/industries/${ind.slug}`),
+        ...comparisons.map(c => `/compare/${c.slug}`)
       ];
       const urls = staticPages
-        .map(([path, freq, prio]) => `  <url><loc>${escXml(`${SITE}${path}`)}</loc><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`)
+        .map(path => `  <url><loc>${escXml(`${SITE}${path}`)}</loc></url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
@@ -187,21 +187,21 @@ export default async function handler(req, res) {
 
     if (sitemapType === 'category') {
       const urls = mergedCategories
-        .map(c => `  <url><loc>${escXml(`${SITE}/categories/${c.slug}`)}</loc>${c.lastmod ? `<lastmod>${c.lastmod}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.8</priority></url>`)
+        .map(c => `  <url><loc>${escXml(`${SITE}/categories/${c.slug}`)}</loc>${c.lastmod ? `<lastmod>${c.lastmod}</lastmod>` : ''}</url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
 
     if (sitemapType === 'tool') {
       const urls = mergedTools
-        .map(t => `  <url><loc>${escXml(`${SITE}/tool/${t.slug}`)}</loc>${t.lastmod ? `<lastmod>${t.lastmod}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.8</priority></url>`)
+        .map(t => `  <url><loc>${escXml(`${SITE}/tool/${t.slug}`)}</loc>${t.lastmod ? `<lastmod>${t.lastmod}</lastmod>` : ''}</url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
 
     if (sitemapType === 'blog') {
       const urls = mergedBlogs
-        .map(b => `  <url><loc>${escXml(`${SITE}/blog/${b.slug}`)}</loc>${b.lastmod ? `<lastmod>${b.lastmod}</lastmod>` : ''}<changefreq>weekly</changefreq><priority>0.8</priority></url>`)
+        .map(b => `  <url><loc>${escXml(`${SITE}/blog/${b.slug}`)}</loc>${b.lastmod ? `<lastmod>${b.lastmod}</lastmod>` : ''}</url>`)
         .join('\n');
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
