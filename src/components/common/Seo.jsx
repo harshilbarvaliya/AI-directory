@@ -135,8 +135,12 @@ export default function Seo() {
       const [title, description] = seo;
       const canonicalUrl = `${SITE}${pathname === '/' ? '/' : pathname}`;
       const isFilterOrSearch = pathname === '/search' || pathname.startsWith('/search/') || Boolean(search && search.trim().length > 1);
-      // Filter/search query URLs and /search are always noindex, nofollow (and site-wide noindex while launch setup is in progress)
-      const robotsContent = isFilterOrSearch ? 'noindex, nofollow' : 'noindex, nofollow';
+      const isAllowedBlog = pathname.replace(/\/+$/, '') === '/blog/ai-checker-pro-vs-humanizechecker';
+      const robotsContent = isFilterOrSearch
+        ? 'noindex, nofollow'
+        : isAllowedBlog
+          ? 'index, follow'
+          : 'noindex, nofollow';
       document.title = title;
       setMeta('meta[name="description"]', 'name', 'description').content = description;
       if (metaKeywords) {
