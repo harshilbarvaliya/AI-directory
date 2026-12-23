@@ -1,8 +1,39 @@
+import bcrypt from 'bcryptjs';
 import { ensureSchema, getSql } from '../_lib/db.js';
 import { getSessionUser } from '../_lib/auth.js';
-import { sendJson } from '../_lib/http.js';
+import { readBody, sendJson } from '../_lib/http.js';
 
 export default async function handler(req, res) {
+  if (req.method === 'PATCH') {
+    try {
+      const user = await getSessionUser(req);
+      if (!user || user.role !== 'admin') {
+        return sendJson(res, 403, { error: 'Admin access required.' });
+      }
+      const body = await readBody(req);
+      const userId = Number(body.userId);
+      const newPassword = String(body.newPassword || '');
+      if (!userId || newPassword.length < 6) {
+        return sendJson(res, 400, { error: 'Valid userId and password (min 6 characters) are required.' });
+      }
+      const sql = getSql();
+      await ensureSchema(sql);
+      const nextHash = await bcrypt.hash(newPassword, 10);
+      const updated = await sql`
+        UPDATE users
+        SET password_hash = ${nextHash}
+        WHERE id = ${userId}
+        RETURNING id, email
+      `;
+      if (updated.length === 0) {
+        return sendJson(res, 404, { error: 'User not found.' });
+      }
+      return sendJson(res, 200, { ok: true, user: updated[0] });
+    } catch (error) {
+      return sendJson(res, 500, { error: error.message || 'Failed to reset user password.' });
+    }
+  }
+
   if (req.method !== 'GET') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }

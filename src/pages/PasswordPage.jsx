@@ -1,63 +1,156 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Button from '../components/common/Button';
+import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 
 export default function PasswordPage() {
   const { pathname } = useLocation();
   const reset = pathname === '/reset-password';
-  const [sent, setSent] = useState(false);
+  const [user, setUser] = useState(() => getLocalSession());
+  const [checking, setChecking] = useState(reset);
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (!reset) return undefined;
+    let cancelled = false;
+    apiFetch('/api/auth/me')
+      .then((res) => {
+        if (!cancelled) {
+          const u = res?.user || null;
+          setUser(u);
+          setLocalSession(u);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
+      .finally(() => {
+        if (!cancelled) setChecking(false);
+      });
+    return () => { cancelled = true; };
+  }, [reset]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (reset && newPassword !== confirmPassword) {
-      setError('Passwords do not match. Please enter the same password in both fields.');
-      return;
-    }
     setError('');
-    setSent(true);
+    if (newPassword.length < 6) {
+      return setError('New password must contain at least 6 characters.');
+    }
+    if (newPassword !== confirmPassword) {
+      return setError('Passwords do not match. Please enter the same password in both fields.');
+    }
+    setSubmitting(true);
+    try {
+      await apiFetch('/api/auth/login', {
+        method: 'PATCH',
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
+      setSaved(true);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setError(err.message || 'Unable to update password.');
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (!reset) {
+    return (
+      <div className="page-wrapper container-narrow">
+        <div className="page-hero">
+          <h1 className="page-hero-title">Forgot Password</h1>
+          <p className="page-hero-desc">
+            Automated email password reset is not enabled yet. Contact our support team with your registered email address and we will reset your account password.
+          </p>
+        </div>
+        <div className="simple-panel" style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gap: '1rem', textAlign: 'center' }}>
+          <Button to="/contact">Contact Support for Password Reset</Button>
+          <Link to="/reset-password" style={{ fontSize: '0.875rem', color: 'var(--accent-primary)' }}>
+            Already logged in? Change your password
+          </Link>
+          <Link to="/login" style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+            Back to login
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-wrapper container-narrow">
       <div className="page-hero">
-        <h1 className="page-hero-title">{reset ? 'Set a new password' : 'Reset your password'}</h1>
-        <p className="page-hero-desc">{reset ? 'Choose a strong password for your account.' : 'Enter your account email and we’ll send reset instructions.'}</p>
+        <h1 className="page-hero-title">Change Password</h1>
+        <p className="page-hero-desc">Update the password for your signed-in account.</p>
       </div>
-      <form className="simple-panel" style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gap: '1rem' }} onSubmit={handleSubmit}>
-        {sent ? (
+      <div className="simple-panel" style={{ maxWidth: 480, margin: '0 auto', display: 'grid', gap: '1rem' }}>
+        {checking ? (
+          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>Checking account session…</p>
+        ) : !user ? (
           <>
-            <p role="status">{reset ? 'Password updated in this demo flow.' : 'If an account exists, reset instructions have been prepared.'}</p>
-            <Button to="/login">Return to login</Button>
+            <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.92rem' }}>
+              Please log in first to change your password, or contact support if you forgot your password.
+            </p>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Button to="/login?next=%2Freset-password">Login</Button>
+              <Link to="/contact" className="btn btn-secondary">Contact Support</Link>
+            </div>
+          </>
+        ) : saved ? (
+          <>
+            <p role="status" style={{ margin: 0, color: '#059669', fontWeight: 600 }}>
+              Your password has been updated successfully.
+            </p>
+            <Button to="/my-tools">Go to My Tool</Button>
           </>
         ) : (
-          <>
+          <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '1rem' }}>
             {error && <p role="alert" style={{ color: '#e11d48', fontSize: '0.875rem', margin: 0 }}>{error}</p>}
-            {!reset && (
-              <label>
-                Email address
-                <input type="email" required style={fieldStyle} />
-              </label>
-            )}
-            {reset && (
-              <>
-                <label>
-                  New password
-                  <input type="password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} style={fieldStyle} />
-                </label>
-                <label>
-                  Confirm password
-                  <input type="password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} style={fieldStyle} />
-                </label>
-              </>
-            )}
-            <Button type="submit">{reset ? 'Update password' : 'Send reset instructions'}</Button>
+            <label>
+              Current password
+              <input
+                type="password"
+                required
+                value={currentPassword}
+                onChange={e => setCurrentPassword(e.target.value)}
+                style={fieldStyle}
+              />
+            </label>
+            <label>
+              New password
+              <input
+                type="password"
+                minLength={6}
+                required
+                value={newPassword}
+                onChange={e => setNewPassword(e.target.value)}
+                style={fieldStyle}
+              />
+            </label>
+            <label>
+              Confirm new password
+              <input
+                type="password"
+                minLength={6}
+                required
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                style={fieldStyle}
+              />
+            </label>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? 'Updating...' : 'Update Password'}
+            </Button>
             <Link to="/login">Back to login</Link>
-          </>
+          </form>
         )}
-      </form>
+      </div>
     </div>
   );
 }

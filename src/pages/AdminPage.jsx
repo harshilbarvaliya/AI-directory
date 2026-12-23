@@ -767,7 +767,7 @@ export default function AdminPage() {
             )}
 
             {active === 'Messages' && <MessagesAdmin rows={messages} />}
-            {active === 'Users & Founders' && <UsersAdmin rows={usersList} />}
+            {active === 'Users & Founders' && <UsersAdmin rows={usersList} onNotice={notifyAction} />}
             {active === 'Plans & Payments' && <PlansAdmin onAction={notifyAction} />}
           </>
         )}
@@ -2121,7 +2121,32 @@ function MessagesAdmin({ rows }) {
   );
 }
 
-function UsersAdmin({ rows }) {
+function UsersAdmin({ rows, onNotice }) {
+  const [resetUserId, setResetUserId] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const handleReset = async (u) => {
+    if (newPassword.length < 6) {
+      onNotice?.('Password must be at least 6 characters.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiFetch('/api/admin/overview', {
+        method: 'PATCH',
+        body: JSON.stringify({ userId: u.id, newPassword })
+      });
+      onNotice?.(`Password updated for ${u.email}.`);
+      setResetUserId(null);
+      setNewPassword('');
+    } catch (err) {
+      onNotice?.(err.message || 'Failed to reset user password.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <section className="admin-card">
       <div className="admin-card-head"><div><h2>Users and founders</h2><p>Registered accounts stored in Neon PostgreSQL.</p></div></div>
@@ -2130,7 +2155,7 @@ function UsersAdmin({ rows }) {
       ) : (
         <div className="table-scroll">
           <table className="admin-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr></thead>
             <tbody>
               {rows.map(u => (
                 <tr key={u.id}>
@@ -2138,6 +2163,29 @@ function UsersAdmin({ rows }) {
                   <td>{u.email}</td>
                   <td><span className="status-pill">{u.role}</span></td>
                   <td>{new Date(u.created_at).toLocaleDateString()}</td>
+                  <td>
+                    {resetUserId === u.id ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                        <input
+                          type="password"
+                          placeholder="New password (min 6)"
+                          value={newPassword}
+                          onChange={e => setNewPassword(e.target.value)}
+                          style={{ padding: '0.35rem 0.6rem', borderRadius: '8px', border: '1px solid var(--border-medium)', fontSize: '0.8rem', minWidth: '150px' }}
+                        />
+                        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => handleReset(u)}>
+                          {busy ? 'Saving...' : 'Save'}
+                        </button>
+                        <button type="button" className="btn btn-secondary btn-sm" disabled={busy} onClick={() => { setResetUserId(null); setNewPassword(''); }}>
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setResetUserId(u.id); setNewPassword(''); }}>
+                        <Lock size={13} /> Reset Password
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
