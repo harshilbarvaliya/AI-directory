@@ -51,11 +51,13 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
   const [session, setSession] = useState(readSession);
   const scrollFrame = useRef(null);
   const scrolledRef = useRef(false);
   const navRef = useRef(null);
+  const userMenuRef = useRef(null);
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
 
@@ -97,6 +99,9 @@ export default function Header() {
       if (navRef.current && !navRef.current.contains(e.target)) {
         closeMenu();
       }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
     };
     document.addEventListener('pointerdown', handleClickOutside);
     return () => {
@@ -107,6 +112,7 @@ export default function Header() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setUserMenuOpen(false);
     closeMenu();
     setSession(readSession());
   }, [location.pathname]);
@@ -232,9 +238,42 @@ export default function Header() {
             {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
           </button>
           {session ? (
-            <button type="button" className="premium-login-link" onClick={handleLogout} title={`Signed in as ${session.name || session.email}`}>
-              <LogOut size={16} /><span>Logout</span>
-            </button>
+            <div className="premium-user-menu" ref={userMenuRef}>
+              <button
+                type="button"
+                className={`premium-user-pill${userMenuOpen ? ' is-open' : ''}`}
+                onClick={() => setUserMenuOpen(v => !v)}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                title={`${session.name || 'User'} (${session.email || ''})`}
+              >
+                <span className="premium-user-avatar" aria-hidden="true">
+                  {(session.name || session.email || 'U').charAt(0).toUpperCase()}
+                </span>
+                <span className="premium-user-name">{session.name || session.email}</span>
+              </button>
+              {userMenuOpen && (
+                <div className="premium-user-dropdown" role="menu">
+                  <div className="premium-user-dropdown-head">
+                    <span className="premium-user-avatar is-lg" aria-hidden="true">
+                      {(session.name || session.email || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                      <strong>{session.name || 'Account'}</strong>
+                      <small>{session.email}</small>
+                    </div>
+                  </div>
+                  <div className="premium-user-dropdown-links">
+                    <Link to="/submit/new" onClick={() => setUserMenuOpen(false)} role="menuitem">
+                      <Plus size={14} /> Submit AI Tool
+                    </Link>
+                    <button type="button" className="is-logout" onClick={() => { setUserMenuOpen(false); handleLogout(); }} role="menuitem">
+                      <LogOut size={14} /> Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <Link to="/login" onMouseEnter={() => prefetchRoute('/login')} onFocus={() => prefetchRoute('/login')} className="premium-login-link"><User size={16} /><span>Login</span></Link>
           )}
@@ -275,7 +314,18 @@ export default function Header() {
             </div>
             <div className="premium-mobile-actions">
               {session ? (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout ({session.name || 'Account'})</button>
+                <>
+                  <div className="premium-mobile-user-badge">
+                    <span className="premium-user-avatar" aria-hidden="true">
+                      {(session.name || session.email || 'U').charAt(0).toUpperCase()}
+                    </span>
+                    <div>
+                      <strong>{session.name || 'Account'}</strong>
+                      <small>{session.email}</small>
+                    </div>
+                  </div>
+                  <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout</button>
+                </>
               ) : (
                 <Link to="/login"><User size={16} />Login</Link>
               )}
