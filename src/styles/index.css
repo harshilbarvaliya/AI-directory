@@ -19858,6 +19858,43 @@ main .page-hero-title {
   line-height: 1.7;
 }
 
+.admin-rte-visual {
+  padding: 1rem 1.15rem;
+  min-height: 360px;
+  max-height: 560px;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  outline: none;
+  cursor: text;
+}
+
+.admin-rte-visual:empty::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.admin-rte-visual table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.admin-rte-visual th,
+.admin-rte-visual td {
+  border: 1px solid #cbd5e1;
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+}
+
+.admin-rte-visual th {
+  background: #f8fafc;
+  font-weight: 700;
+}
+
 .tool-profile-markdown {
   margin-top: 1.5rem;
   padding-top: 1.5rem;

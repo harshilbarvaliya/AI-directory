@@ -14,7 +14,7 @@ import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
 import { clearCatalogOverridesCache, getMergedBlogArticles, getMergedPricingPlans, getMergedToolsList } from '../utils/catalogOverrides';
-import { renderMarkdown } from '../utils/renderMarkdown';
+import { htmlToMarkdown, markdownToEditableHtml, renderMarkdown } from '../utils/renderMarkdown';
 
 const navGroups = [
   {
@@ -2799,7 +2799,52 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
   const [redoStack, setRedoStack] = useState([]);
   const [linkDraft, setLinkDraft] = useState(null);
   const textareaRef = useRef(null);
+  const richRef = useRef(null);
+  const richSyncingRef = useRef(false);
+  const savedRangeRef = useRef(null);
   const imageInputRef = useRef(null);
+
+  useEffect(() => {
+    if (expanded || mode !== 'rich' || !richRef.current) return;
+    if (richSyncingRef.current) {
+      richSyncingRef.current = false;
+      return;
+    }
+    richRef.current.innerHTML = markdownToEditableHtml(value, { inlineImages });
+  }, [mode, expanded, value, inlineImages]);
+
+  const syncFromRich = () => {
+    if (!richRef.current) return;
+    richSyncingRef.current = true;
+    const nextMd = htmlToMarkdown(richRef.current);
+    setHistory(prev => [...prev.slice(-24), value]);
+    setRedoStack([]);
+    onChange(nextMd);
+  };
+
+  const saveRichSelection = () => {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && richRef.current?.contains(sel.anchorNode)) {
+      savedRangeRef.current = sel.getRangeAt(0).cloneRange();
+    }
+  };
+
+  const restoreRichSelection = () => {
+    if (!richRef.current) return;
+    richRef.current.focus();
+    const sel = window.getSelection();
+    if (savedRangeRef.current && sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedRangeRef.current);
+    }
+  };
+
+  const execRich = (cmd, arg = null) => {
+    if (!richRef.current) return;
+    restoreRichSelection();
+    document.execCommand(cmd, false, arg);
+    syncFromRich();
+  };
 
   const commitValue = (next) => {
     setHistory(prev => [...prev.slice(-24), value]);
@@ -2824,6 +2869,13 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
   };
 
   const insertAtCursor = (snippet) => {
+    if (!expanded && mode === 'rich' && richRef.current) {
+      restoreRichSelection();
+      const html = markdownToEditableHtml(snippet.trim(), { inlineImages }) || `<p>${snippet}</p>`;
+      document.execCommand('insertHTML', false, html);
+      syncFromRich();
+      return;
+    }
     const el = textareaRef.current;
     const start = el?.selectionStart ?? value.length;
     const end = el?.selectionEnd ?? value.length;
@@ -2838,6 +2890,24 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
   };
 
   const applyFormat = (before, after = '', fallbackText = 'text') => {
+    if (!expanded && mode === 'rich' && richRef.current) {
+      if (before === '**') return execRich('bold');
+      if (before === '*') return execRich('italic');
+      if (before === '<u>') return execRich('underline');
+      if (before === '~~') return execRich('strikeThrough');
+      if (before === '`') {
+        restoreRichSelection();
+        const selText = window.getSelection()?.toString() || fallbackText;
+        document.execCommand('insertHTML', false, `<code>${selText}</code>`);
+        syncFromRich();
+        return;
+      }
+      if (before.trim() === '>') return execRich('formatBlock', 'blockquote');
+      if (before.trim() === '-') return execRich('insertUnorderedList');
+      if (before.trim() === '1.') return execRich('insertOrderedList');
+      if (before.trim() === 'p') return execRich('formatBlock', 'p');
+      if (/^#{2,6}$/.test(before.trim())) return execRich('formatBlock', `h${before.trim().length}`);
+    }
     const el = textareaRef.current;
     if (!el) return;
     const start = el.selectionStart ?? value.length;
@@ -2856,6 +2926,12 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
       setLinkDraft(null);
       return;
     }
+    if (!expanded && mode === 'rich' && richRef.current) {
+      saveRichSelection();
+      const selectedText = window.getSelection()?.toString() || '';
+      setLinkDraft({ text: selectedText, url: '', rel: 'dofollow', rich: true });
+      return;
+    }
     const el = textareaRef.current;
     const start = el?.selectionStart ?? value.length;
     const end = el?.selectionEnd ?? value.length;
@@ -2872,6 +2948,14 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
     if (!linkDraft) return;
     const url = linkDraft.url.trim() || 'https://example.com';
     const label = linkDraft.text.trim() || url;
+    if (linkDraft.rich && !expanded && mode === 'rich' && richRef.current) {
+      restoreRichSelection();
+      const relAttr = linkDraft.rel === 'nofollow' ? ' data-rel="nofollow"' : '';
+      document.execCommand('insertHTML', false, `<a href="${url}"${relAttr}>${label}</a>`);
+      syncFromRich();
+      setLinkDraft(null);
+      return;
+    }
     const snippet = linkDraft.rel === 'nofollow'
       ? `[${label}](${url} "nofollow")`
       : `[${label}](${url})`;
@@ -3034,14 +3118,28 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
         <div className="admin-rte-preview tool-profile-markdown blog-markdown-prose">
           {value?.trim() ? renderMarkdown(value, { inlineImages }) : <p style={{ color: '#94a3b8' }}>Nothing to preview yet.</p>}
         </div>
-      ) : (
+      ) : mode === 'markdown' ? (
         <textarea
           ref={textareaRef}
-          className={`admin-rte-input ${mode === 'markdown' ? 'is-mono' : ''}`}
+          className="admin-rte-input is-mono"
           rows={rows}
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
+        />
+      ) : (
+        <div
+          ref={richRef}
+          className="admin-rte-visual tool-profile-markdown blog-markdown-prose"
+          contentEditable
+          suppressContentEditableWarning
+          role="textbox"
+          aria-multiline="true"
+          data-placeholder={placeholder}
+          onInput={syncFromRich}
+          onKeyUp={saveRichSelection}
+          onMouseUp={saveRichSelection}
+          onBlur={saveRichSelection}
         />
       )}
 

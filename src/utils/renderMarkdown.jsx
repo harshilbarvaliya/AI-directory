@@ -342,3 +342,213 @@ export function renderMarkdown(source, options = {}) {
 
   return blocks;
 }
+
+function escHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function inlineMdToHtml(text = '') {
+  const regex = /(\*\*[^*]+\*\*|~~[^~]+~~|<u>[\s\S]*?<\/u>|<a\s+[^>]+>[\s\S]*?<\/a>|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/gi;
+  let out = '';
+  let lastIndex = 0;
+  let match;
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) out += escHtml(text.slice(lastIndex, match.index));
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      out += `<strong>${escHtml(token.slice(2, -2))}</strong>`;
+    } else if (token.startsWith('~~') && token.endsWith('~~')) {
+      out += `<del>${escHtml(token.slice(2, -2))}</del>`;
+    } else if (token.toLowerCase().startsWith('<u>') && token.toLowerCase().endsWith('</u>')) {
+      out += `<u>${escHtml(token.slice(3, -4))}</u>`;
+    } else if (/^<a\s+/i.test(token)) {
+      const aMatch = token.match(/^<a\s+([^>]+)>([\s\S]*?)<\/a>$/i);
+      const attrs = aMatch?.[1] || '';
+      const label = aMatch?.[2] || '';
+      const href = (attrs.match(/href\s*=\s*["']([^"']+)["']/i)?.[1] || '#').trim();
+      const isNofollow = /\bnofollow\b/i.test(attrs);
+      out += `<a href="${escHtml(href)}"${isNofollow ? ' data-rel="nofollow"' : ''}>${escHtml(label)}</a>`;
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      out += `<em>${escHtml(token.slice(1, -1))}</em>`;
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      out += `<code>${escHtml(token.slice(1, -1))}</code>`;
+    } else if (token.startsWith('[')) {
+      const mid = token.indexOf('](');
+      const label = token.slice(1, mid);
+      const rawTarget = token.slice(mid + 2, -1).trim();
+      const targetMatch = rawTarget.match(/^([^\s"]+)\s*(?:"([^"]*)")?$/);
+      const href = (targetMatch ? targetMatch[1] : rawTarget).trim();
+      const isNofollow = (targetMatch?.[2] || '').trim().toLowerCase() === 'nofollow';
+      out += `<a href="${escHtml(href)}"${isNofollow ? ' data-rel="nofollow"' : ''}>${escHtml(label)}</a>`;
+    }
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < text.length) out += escHtml(text.slice(lastIndex));
+  return out;
+}
+
+export function markdownToEditableHtml(source, options = {}) {
+  const inlineImages = options?.inlineImages && typeof options.inlineImages === 'object' ? options.inlineImages : {};
+  const lines = String(source || '').replace(/\r\n/g, '\n').split('\n');
+  const html = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) {
+      i += 1;
+      continue;
+    }
+    if (trimmed === '---' || trimmed === '***') {
+      html.push('<hr />');
+      i += 1;
+    } else if (/^#{1,6}\s+/.test(trimmed)) {
+      const m = trimmed.match(/^(#{1,6})\s+(.*)$/);
+      const lvl = Math.max(2, Math.min(6, m[1].length));
+      html.push(`<h${lvl}>${inlineMdToHtml(m[2])}</h${lvl}>`);
+      i += 1;
+    } else if (/^!\[([^\]]*)\]\(([^)]+)\)$/.test(trimmed)) {
+      const m = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      const alt = m[1] || '';
+      const rawSrc = m[2].trim();
+      const resolved = rawSrc.startsWith('media://') ? (inlineImages[rawSrc.slice(8)] || '') : rawSrc;
+      if (/^(https?:\/\/|\/|data:image\/)/i.test(resolved)) {
+        html.push(
+          `<figure class="blog-md-figure" data-media-src="${escHtml(rawSrc)}" data-media-alt="${escHtml(alt)}" contenteditable="false"><img src="${escHtml(resolved)}" alt="${escHtml(alt)}" /></figure>`
+        );
+      }
+      i += 1;
+    } else if (trimmed.startsWith('> ')) {
+      html.push(`<blockquote>${inlineMdToHtml(trimmed.slice(2))}</blockquote>`);
+      i += 1;
+    } else if (trimmed.startsWith('|') && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+      const parseRow = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = parseRow(trimmed);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(parseRow(lines[i]));
+        i += 1;
+      }
+      const ths = headers.map(h => `<th>${inlineMdToHtml(h)}</th>`).join('');
+      const trs = rows.map(r => `<tr>${r.map(c => `<td>${inlineMdToHtml(c)}</td>`).join('')}</tr>`).join('');
+      html.push(`<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`);
+    } else if (/^[-*]\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(`<li>${inlineMdToHtml(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+        i += 1;
+      }
+      html.push(`<ul>${items.join('')}</ul>`);
+    } else if (/^\d+\.\s+/.test(trimmed)) {
+      const items = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(`<li>${inlineMdToHtml(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
+        i += 1;
+      }
+      html.push(`<ol>${items.join('')}</ol>`);
+    } else {
+      const para = [trimmed];
+      i += 1;
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^(#{1,6}\s+|>\s+|[-*]\s+|\d+\.\s+|---\s*$|\*\*\*\s*$)/i.test(lines[i].trim())
+      ) {
+        para.push(lines[i].trim());
+        i += 1;
+      }
+      html.push(`<p>${inlineMdToHtml(para.join(' '))}</p>`);
+    }
+  }
+
+  return html.join('');
+}
+
+function serializeInlineNode(node) {
+  if (!node) return '';
+  if (node.nodeType === 3) return node.nodeValue || '';
+  if (node.nodeType !== 1) return '';
+  const tag = node.tagName.toLowerCase();
+  if (tag === 'br') return '\n';
+  const inner = Array.from(node.childNodes).map(serializeInlineNode).join('');
+  if (tag === 'strong' || tag === 'b') return inner ? `**${inner}**` : '';
+  if (tag === 'em' || tag === 'i') return inner ? `*${inner}*` : '';
+  if (tag === 'u') return inner ? `<u>${inner}</u>` : '';
+  if (tag === 'del' || tag === 's' || tag === 'strike') return inner ? `~~${inner}~~` : '';
+  if (tag === 'code') return inner ? `\`${inner}\`` : '';
+  if (tag === 'a') {
+    const href = node.getAttribute('href') || '#';
+    const isNofollow = (node.getAttribute('data-rel') || node.getAttribute('rel') || '').includes('nofollow');
+    return isNofollow ? `[${inner}](${href} "nofollow")` : `[${inner}](${href})`;
+  }
+  if (tag === 'img') {
+    const src = node.getAttribute('data-media-src') || node.getAttribute('src') || '';
+    const alt = node.getAttribute('alt') || 'image';
+    return src ? `![${alt}](${src})` : '';
+  }
+  return inner;
+}
+
+export function htmlToMarkdown(rootEl) {
+  if (!rootEl) return '';
+  const blocks = [];
+  for (const child of Array.from(rootEl.childNodes)) {
+    if (child.nodeType === 3) {
+      const txt = (child.nodeValue || '').trim();
+      if (txt) blocks.push(txt);
+      continue;
+    }
+    if (child.nodeType !== 1) continue;
+    const tag = child.tagName.toLowerCase();
+    if (tag === 'hr') {
+      blocks.push('---');
+    } else if (/^h[1-6]$/.test(tag)) {
+      const lvl = Math.max(2, Number(tag[1]));
+      const text = Array.from(child.childNodes).map(serializeInlineNode).join('').trim();
+      if (text) blocks.push(`${'#'.repeat(lvl)} ${text}`);
+    } else if (tag === 'blockquote') {
+      const text = Array.from(child.childNodes).map(serializeInlineNode).join('').trim();
+      if (text) blocks.push(`> ${text}`);
+    } else if (tag === 'figure') {
+      const img = child.querySelector('img');
+      const rawSrc = child.getAttribute('data-media-src') || img?.getAttribute('src') || '';
+      const alt = child.getAttribute('data-media-alt') || img?.getAttribute('alt') || 'image';
+      if (rawSrc) blocks.push(`![${alt}](${rawSrc})`);
+    } else if (tag === 'img') {
+      const rawSrc = child.getAttribute('data-media-src') || child.getAttribute('src') || '';
+      const alt = child.getAttribute('alt') || 'image';
+      if (rawSrc) blocks.push(`![${alt}](${rawSrc})`);
+    } else if (tag === 'ul') {
+      const items = Array.from(child.querySelectorAll(':scope > li'))
+        .map(li => `- ${Array.from(li.childNodes).map(serializeInlineNode).join('').trim()}`)
+        .filter(line => line !== '- ');
+      if (items.length) blocks.push(items.join('\n'));
+    } else if (tag === 'ol') {
+      const items = Array.from(child.querySelectorAll(':scope > li'))
+        .map((li, idx) => `${idx + 1}. ${Array.from(li.childNodes).map(serializeInlineNode).join('').trim()}`)
+        .filter(line => !/^\d+\.\s*$/.test(line));
+      if (items.length) blocks.push(items.join('\n'));
+    } else if (tag === 'table') {
+      const rows = Array.from(child.querySelectorAll('tr')).map(tr =>
+        Array.from(tr.querySelectorAll('th, td')).map(cell =>
+          Array.from(cell.childNodes).map(serializeInlineNode).join('').trim().replace(/\|/g, '\\|')
+        )
+      ).filter(r => r.length > 0);
+      if (rows.length > 0) {
+        const header = `| ${rows[0].join(' | ')} |`;
+        const sep = `| ${rows[0].map(() => '---').join(' | ')} |`;
+        const body = rows.slice(1).map(r => `| ${r.join(' | ')} |`);
+        blocks.push([header, sep, ...body].join('\n'));
+      }
+    } else {
+      const text = Array.from(child.childNodes).map(serializeInlineNode).join('').trim();
+      if (text) blocks.push(text);
+    }
+  }
+  return blocks.join('\n\n');
+}
