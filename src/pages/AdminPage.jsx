@@ -195,11 +195,30 @@ export default function AdminPage() {
     const previous = submissions;
     setSubmissions(rows => rows.map(row => row.id === id ? { ...row, status } : row));
     try {
-      await apiFetch('/api/admin/submissions', {
+      const res = await apiFetch('/api/admin/submissions', {
         method: 'PATCH',
         body: JSON.stringify({ id, status })
       });
-      setActionNotice(`Submission #${id} updated to "${status}".`);
+      if (res.toolOverride) {
+        setToolOverrides(prev => ({ ...prev, [res.toolOverride.tool_id]: res.toolOverride }));
+      }
+      if (res.toolFlag) {
+        setToolState(prev => ({
+          ...prev,
+          [res.toolFlag.tool_id]: {
+            published: Boolean(res.toolFlag.published),
+            verified: Boolean(res.toolFlag.verified),
+            sponsored: Boolean(res.toolFlag.sponsored),
+            featured: Boolean(res.toolFlag.featured)
+          }
+        }));
+      }
+      clearCatalogOverridesCache();
+      setActionNotice(
+        status === 'Approved'
+          ? `Submission #${id} approved and published live to Tools!`
+          : `Submission #${id} updated to "${status}".`
+      );
     } catch (err) {
       setSubmissions(previous);
       setActionNotice(err.message || 'Failed to update submission.');
