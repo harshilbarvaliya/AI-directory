@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Rocket, AlertCircle, Plus, Trash2 } from 'lucide-react';
+import { Rocket, AlertCircle, Plus, Trash2, Upload } from 'lucide-react';
 import Button from '../components/common/Button';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
@@ -25,6 +25,43 @@ function isValidUrl(value) {
   } catch {
     return false;
   }
+}
+
+function isValidImageSource(value) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('data:image/webp')) return true;
+  return isValidUrl(trimmed);
+}
+
+function compressWebpFile(file, { maxWidth = 800, targetMaxChars = 45000, onSuccess, onError }) {
+  if (!file) return;
+  const isWebp = file.type === 'image/webp' || file.name.toLowerCase().endsWith('.webp');
+  if (!isWebp) {
+    onError?.(`"${file.name}" rejected. Only .webp format is allowed.`);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / Math.max(img.width || maxWidth, 1));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+      canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      let quality = 0.8;
+      let dataUrl = canvas.toDataURL('image/webp', quality);
+      while (dataUrl.length > targetMaxChars && quality > 0.35) {
+        quality = Number((quality - 0.1).toFixed(2));
+        dataUrl = canvas.toDataURL('image/webp', quality);
+      }
+      onSuccess(dataUrl, file.name);
+    };
+    img.src = String(reader.result || '');
+  };
+  reader.readAsDataURL(file);
 }
 
 function isValidEmail(value) {
@@ -121,9 +158,9 @@ export default function SubmitFormPage() {
 
     if (!formData.toolName.trim()) return setError('Please enter Tool Name.');
     if (!isValidUrl(formData.websiteUrl.trim())) return setError('Please enter a valid Website URL (https://...).');
-    if (!isValidUrl(formData.logoUrl.trim())) return setError('Please enter a valid Tool Logo (.webp) URL (https://...).');
-    if (formData.screenshotUrl.trim() && !isValidUrl(formData.screenshotUrl.trim())) {
-      return setError('Tool Website Image URL must start with http:// or https://.');
+    if (!isValidImageSource(formData.logoUrl)) return setError('Please upload a Tool Logo (.webp) or enter a valid image URL.');
+    if (formData.screenshotUrl.trim() && !isValidImageSource(formData.screenshotUrl)) {
+      return setError('Tool Website Image must be a .webp upload or valid http(s) URL.');
     }
     if (!formData.primaryCategory) return setError('Please select a Category.');
     if (!formData.industry) return setError('Please select an Industry.');
@@ -217,11 +254,80 @@ export default function SubmitFormPage() {
             </div>
             <div>
               <label style={labelStyle}>Tool Logo * (.webp)</label>
-              <input type="url" required placeholder="https://yourtool.com/logo.webp" value={formData.logoUrl} onChange={e => updateField('logoUrl', e.target.value)} style={inputStyle} />
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  required
+                  placeholder="Upload .webp or paste https://.../logo.webp"
+                  value={formData.logoUrl.startsWith('data:') ? 'Uploaded .webp logo' : formData.logoUrl}
+                  onChange={e => updateField('logoUrl', e.target.value)}
+                  readOnly={formData.logoUrl.startsWith('data:')}
+                  style={inputStyle}
+                />
+                <label className="btn btn-secondary btn-sm" style={{ flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <Upload size={14} /> Upload
+                  <input
+                    type="file"
+                    accept=".webp,image/webp"
+                    hidden
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      compressWebpFile(file, {
+                        maxWidth: 256,
+                        targetMaxChars: 35000,
+                        onError: setError,
+                        onSuccess: dataUrl => updateField('logoUrl', dataUrl)
+                      });
+                    }}
+                  />
+                </label>
+              </div>
+              {formData.logoUrl && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.45rem' }}>
+                  <img src={formData.logoUrl} alt="Logo preview" style={{ width: '36px', height: '36px', borderRadius: '8px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
+                  <button type="button" onClick={() => updateField('logoUrl', '')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer' }}>
+                    Remove
+                  </button>
+                </div>
+              )}
             </div>
             <div>
               <label style={labelStyle}>Tool Website Image (.webp)</label>
-              <input type="url" placeholder="https://yourtool.com/preview.webp" value={formData.screenshotUrl} onChange={e => updateField('screenshotUrl', e.target.value)} style={inputStyle} />
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  placeholder="Upload .webp or paste https://.../preview.webp"
+                  value={formData.screenshotUrl.startsWith('data:') ? 'Uploaded .webp image' : formData.screenshotUrl}
+                  onChange={e => updateField('screenshotUrl', e.target.value)}
+                  readOnly={formData.screenshotUrl.startsWith('data:')}
+                  style={inputStyle}
+                />
+                <label className="btn btn-secondary btn-sm" style={{ flexShrink: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                  <Upload size={14} /> Upload
+                  <input
+                    type="file"
+                    accept=".webp,image/webp"
+                    hidden
+                    onChange={e => {
+                      const file = e.target.files?.[0];
+                      compressWebpFile(file, {
+                        maxWidth: 800,
+                        targetMaxChars: 45000,
+                        onError: setError,
+                        onSuccess: dataUrl => updateField('screenshotUrl', dataUrl)
+                      });
+                    }}
+                  />
+                </label>
+              </div>
+              {formData.screenshotUrl && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginTop: '0.45rem' }}>
+                  <img src={formData.screenshotUrl} alt="Website preview" style={{ width: '56px', height: '36px', borderRadius: '6px', objectFit: 'cover', border: '1px solid var(--border-subtle)' }} />
+                  <button type="button" onClick={() => updateField('screenshotUrl', '')} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer' }}>
+                    Remove
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>
