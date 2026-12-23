@@ -1,9 +1,10 @@
 import React from 'react';
 import { DollarSign, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import PricingCard from '../components/cards/PricingCard';
-import { founderPricingPlans } from '../data/mockData';
+import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function FounderPricingPage() {
+  const plans = usePricingPlans();
   return (
     <div className="page-wrapper container">
       <div className="page-hero">
@@ -18,7 +19,7 @@ export default function FounderPricingPage() {
       </div>
 
       <div className="grid-pricing" style={{ marginBottom: '4rem' }}>
-        {founderPricingPlans.map(plan => (
+        {plans.map(plan => (
           <PricingCard key={plan.id} plan={plan} />
         ))}
       </div>

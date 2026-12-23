@@ -100,7 +100,7 @@ export default async function handler(req, res) {
     const sql = getSql();
     await ensureSchema(sql);
 
-    const [submissions, users, toolFlags, messages, toolOverrides, categoryOverrides, blogPosts, authors, blogCategories] = await Promise.all([
+    const [submissions, users, toolFlags, messages, toolOverrides, categoryOverrides, blogPosts, authors, blogCategories, pricingPlans] = await Promise.all([
       sql`
         SELECT *
         FROM submissions
@@ -146,6 +146,10 @@ export default async function handler(req, res) {
         FROM blog_categories
         WHERE active = TRUE
         ORDER BY created_at ASC
+      `,
+      sql`
+        SELECT plan_id, name, price, period, description, badge, cta, features, popular, active, updated_at
+        FROM pricing_plans
       `
     ]);
 
@@ -181,7 +185,8 @@ export default async function handler(req, res) {
       categoryOverrides,
       blogPosts,
       authors,
-      blogCategories
+      blogCategories,
+      pricingPlans
     });
   } catch (error) {
     return sendJson(res, 500, { error: error.message || 'Failed to load admin overview.' });

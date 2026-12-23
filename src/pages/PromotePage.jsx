@@ -2,9 +2,10 @@ import React from 'react';
 import { Rocket, Zap, CheckCircle2, ArrowRight } from 'lucide-react';
 import Button from '../components/common/Button';
 import PricingCard from '../components/cards/PricingCard';
-import { founderPricingPlans } from '../data/mockData';
+import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function PromotePage() {
+  const plans = usePricingPlans();
   return (
     <div className="page-wrapper container">
       <div className="page-hero">
@@ -19,7 +20,7 @@ export default function PromotePage() {
       </div>
 
       <div className="grid-pricing">
-        {founderPricingPlans.map(plan => (
+        {plans.map(plan => (
           <PricingCard key={plan.id} plan={plan} />
         ))}
       </div>

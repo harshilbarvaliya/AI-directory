@@ -137,5 +137,20 @@ export async function ensureSchema(sql) {
       ('trust-safety', 'Trust & safety', TRUE)
     ON CONFLICT (category_id) DO NOTHING
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS pricing_plans (
+      plan_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL DEFAULT '',
+      price TEXT NOT NULL DEFAULT '',
+      period TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      badge TEXT NOT NULL DEFAULT '',
+      cta TEXT NOT NULL DEFAULT '',
+      features JSONB NOT NULL DEFAULT '[]'::jsonb,
+      popular BOOLEAN NOT NULL DEFAULT FALSE,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
   schemaInitialized = true;
 }

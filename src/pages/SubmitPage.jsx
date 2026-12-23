@@ -2,9 +2,10 @@ import React from 'react';
 import { Rocket, CheckCircle2, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
 import Button from '../components/common/Button';
 import PricingCard from '../components/cards/PricingCard';
-import { founderPricingPlans } from '../data/mockData';
+import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function SubmitPage() {
+  const plans = usePricingPlans();
   return (
     <div className="page-wrapper container">
       {/* Hero Section */}
@@ -36,7 +37,7 @@ export default function SubmitPage() {
       </div>
 
       <div className="grid-pricing" style={{ marginBottom: '4rem' }}>
-        {founderPricingPlans.slice(0, 3).map(plan => (
+        {plans.slice(0, 3).map(plan => (
           <PricingCard key={plan.id} plan={plan} />
         ))}
       </div>

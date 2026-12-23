@@ -180,3 +180,60 @@ export async function handleBlogCategoriesRequest(req, res) {
     return sendJson(res, 500, { error: error.message || 'Failed to save blog category.' });
   }
 }
+
+export async function handlePricingPlansRequest(req, res) {
+  if (req.method !== 'PUT') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const user = await getSessionUser(req);
+    if (!user || user.role !== 'admin') {
+      return sendJson(res, 403, { error: 'Admin access required.' });
+    }
+
+    const body = await readBody(req);
+    const planId = String(body.planId || '').trim();
+    if (!planId) {
+      return sendJson(res, 400, { error: 'planId is required.' });
+    }
+
+    const name = String(body.name || '').trim();
+    const price = String(body.price || '').trim();
+    const period = String(body.period || '').trim();
+    const description = String(body.description || '').trim();
+    const badge = String(body.badge || '').trim();
+    const cta = String(body.cta || '').trim();
+    const features = JSON.stringify(Array.isArray(body.features) ? body.features.map(f => String(f || '').trim()).filter(Boolean) : []);
+    const popular = Boolean(body.popular);
+    const active = body.active === undefined ? true : Boolean(body.active);
+
+    const sql = getSql();
+    await ensureSchema(sql);
+
+    const rows = await sql`
+      INSERT INTO pricing_plans (
+        plan_id, name, price, period, description, badge, cta, features, popular, active, updated_at
+      )
+      VALUES (
+        ${planId}, ${name}, ${price}, ${period}, ${description}, ${badge}, ${cta}, ${features}::jsonb, ${popular}, ${active}, NOW()
+      )
+      ON CONFLICT (plan_id) DO UPDATE SET
+        name = EXCLUDED.name,
+        price = EXCLUDED.price,
+        period = EXCLUDED.period,
+        description = EXCLUDED.description,
+        badge = EXCLUDED.badge,
+        cta = EXCLUDED.cta,
+        features = EXCLUDED.features,
+        popular = EXCLUDED.popular,
+        active = EXCLUDED.active,
+        updated_at = NOW()
+      RETURNING plan_id, name, price, period, description, badge, cta, features, popular, active, updated_at
+    `;
+
+    return sendJson(res, 200, { plan: rows[0] });
+  } catch (error) {
+    return sendJson(res, 500, { error: error.message || 'Failed to save pricing plan.' });
+  }
+}

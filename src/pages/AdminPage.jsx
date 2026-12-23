@@ -13,7 +13,7 @@ import { blogCategories } from '../data/blogData';
 import { industriesMeta } from '../data/industriesData';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { MAIN_SITE_URL } from '../utils/adminHost';
-import { clearCatalogOverridesCache, getMergedBlogArticles, getMergedToolsList } from '../utils/catalogOverrides';
+import { clearCatalogOverridesCache, getMergedBlogArticles, getMergedPricingPlans, getMergedToolsList } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
 const navGroups = [
@@ -70,6 +70,7 @@ export default function AdminPage() {
   const [categoryOverrides, setCategoryOverrides] = useState({});
   const [blogPosts, setBlogPosts] = useState({});
   const [authorsMap, setAuthorsMap] = useState({});
+  const [pricingPlansMap, setPricingPlansMap] = useState({});
   const [blogCategoriesList, setBlogCategoriesList] = useState(() =>
     blogCategories
       .filter(c => c !== 'All guides')
@@ -227,6 +228,10 @@ export default function AdminPage() {
         if (Array.isArray(data.blogCategories) && data.blogCategories.length > 0) {
           setBlogCategoriesList(data.blogCategories);
         }
+
+        const pMap = {};
+        for (const row of data.pricingPlans || []) pMap[row.plan_id] = row;
+        setPricingPlansMap(pMap);
 
         setAuthRequired(false);
       })
@@ -622,6 +627,28 @@ export default function AdminPage() {
     });
   };
 
+  const savePricingPlan = async (payload) => {
+    setSaving(true);
+    try {
+      const res = await apiFetch('/api/admin/plans', {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      if (res.plan) {
+        setPricingPlansMap(prev => ({ ...prev, [payload.planId]: res.plan }));
+        clearCatalogOverridesCache();
+        setActionNotice(`Saved plan "${res.plan.name || payload.name}".`);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to save pricing plan.');
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
 
   if (loading) {
@@ -962,7 +989,13 @@ export default function AdminPage() {
                 onDelete={requestDeleteUser}
               />
             )}
-            {active === 'Plans & Payments' && <PlansAdmin onAction={notifyAction} />}
+            {active === 'Plans & Payments' && (
+              <PlansAdmin
+                plans={getMergedPricingPlans(pricingPlansMap)}
+                saving={saving}
+                onSavePlan={savePricingPlan}
+              />
+            )}
           </>
         )}
       </div>
@@ -2468,12 +2501,156 @@ function UsersAdmin({ rows, currentUserId, onNotice, onDelete }) {
   );
 }
 
-function PlansAdmin({ onAction }) {
+function PlansAdmin({ plans = founderPricingPlans, saving, onSavePlan }) {
+  const [editingPlan, setEditingPlan] = useState(null);
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [period, setPeriod] = useState('');
+  const [badge, setBadge] = useState('');
+  const [cta, setCta] = useState('');
+  const [description, setDescription] = useState('');
+  const [featuresText, setFeaturesText] = useState('');
+  const [popular, setPopular] = useState(false);
+  const [active, setActive] = useState(true);
+
+  const openEditor = (plan) => {
+    setEditingPlan(plan);
+    setName(plan.name || '');
+    setPrice(plan.price || '');
+    setPeriod(plan.period || '');
+    setBadge(plan.badge || '');
+    setCta(plan.cta || '');
+    setDescription(plan.description || '');
+    setFeaturesText(Array.isArray(plan.features) ? plan.features.join('\n') : '');
+    setPopular(Boolean(plan.popular));
+    setActive(plan.active !== false);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!editingPlan) return;
+    const features = featuresText.split('\n').map(l => l.trim()).filter(Boolean);
+    const ok = await onSavePlan?.({
+      planId: editingPlan.id,
+      name,
+      price,
+      period,
+      badge,
+      cta,
+      description,
+      features,
+      popular,
+      active
+    });
+    if (ok) setEditingPlan(null);
+  };
+
+  const activeCount = plans.filter(p => p.active !== false).length;
+
   return (
-    <>
-      <section className="admin-stats"><Stat icon={CreditCard} label="Payment gateway" value="Manual" detail="Connect Stripe/Razorpay webhook when ready" tone="amber" /><Stat icon={BadgeDollarSign} label="Plans configured" value={founderPricingPlans.length} detail="Active founder tiers" tone="green" /></section>
-      <section className="admin-card"><div className="admin-card-head"><div><h2>Founder plans</h2><p>Published pricing configuration. Payment does not influence organic ranking.</p></div></div><div className="admin-taxonomy">{founderPricingPlans.map(plan => <div key={plan.id}><div><strong>{plan.name}</strong><p>{plan.description}</p></div><span>{plan.price} · {plan.period}</span><button type="button" className="btn btn-secondary btn-sm" onClick={() => onAction(`Managing "${plan.name}"`)}>Manage</button></div>)}</div></section>
-    </>
+    <div className="admin-stack">
+      <section className="admin-stats">
+        <Stat icon={CreditCard} label="Payment gateway" value="Manual" detail="Connect Stripe/Razorpay webhook when ready" tone="amber" />
+        <Stat icon={BadgeDollarSign} label="Plans configured" value={activeCount} detail={`${plans.length} total founder tiers`} tone="green" />
+      </section>
+
+      {editingPlan && (
+        <section className="admin-card">
+          <div className="admin-card-head">
+            <div>
+              <h2>Manage Plan · {editingPlan.name}</h2>
+              <p>Changes save to Neon PostgreSQL and update /pricing &amp; /submit live.</p>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingPlan(null)}>
+              Cancel
+            </button>
+          </div>
+
+          <form onSubmit={handleSave} className="admin-stack">
+            <div className="admin-form-grid">
+              <div className="admin-field">
+                <label>Plan Name *</label>
+                <input value={name} onChange={e => setName(e.target.value)} required />
+              </div>
+              <div className="admin-field">
+                <label>Price *</label>
+                <input value={price} onChange={e => setPrice(e.target.value)} placeholder="e.g. $19" required />
+              </div>
+              <div className="admin-field">
+                <label>Billing Period *</label>
+                <input value={period} onChange={e => setPeriod(e.target.value)} placeholder="e.g. One-time fee" required />
+              </div>
+              <div className="admin-field">
+                <label>Badge</label>
+                <input value={badge} onChange={e => setBadge(e.target.value)} placeholder="e.g. Most Popular" />
+              </div>
+              <div className="admin-field">
+                <label>Button CTA</label>
+                <input value={cta} onChange={e => setCta(e.target.value)} placeholder="e.g. Get Fast Track" />
+              </div>
+            </div>
+
+            <div className="admin-field">
+              <label>Description</label>
+              <textarea rows={2} value={description} onChange={e => setDescription(e.target.value)} />
+            </div>
+
+            <div className="admin-field">
+              <label>Features (one per line)</label>
+              <textarea rows={4} value={featuresText} onChange={e => setFeaturesText(e.target.value)} />
+            </div>
+
+            <div className="admin-check-grid">
+              <label>
+                <input type="checkbox" checked={popular} onChange={e => setPopular(e.target.checked)} />
+                Mark as Popular
+              </label>
+              <label>
+                <input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} />
+                Active (visible on site)
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+                {saving ? 'Saving...' : 'Save Plan'}
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditingPlan(null)}>
+                Cancel
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <section className="admin-card">
+        <div className="admin-card-head">
+          <div>
+            <h2>Founder plans</h2>
+            <p>Published pricing configuration. Payment does not influence organic ranking.</p>
+          </div>
+        </div>
+        <div className="admin-taxonomy">
+          {plans.map(plan => (
+            <div key={plan.id}>
+              <div>
+                <strong>
+                  {plan.name}{' '}
+                  {plan.active === false && (
+                    <span className="admin-status-badge is-draft" style={{ marginLeft: '0.4rem' }}>Hidden</span>
+                  )}
+                </strong>
+                <p>{plan.description}</p>
+              </div>
+              <span>{plan.price} · {plan.period}</span>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEditor(plan)}>
+                Manage
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
 

@@ -4,7 +4,7 @@ import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock } from 'lucide-react';
 import Button from '../components/common/Button';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
-import { useCatalogData } from '../utils/catalogOverrides';
+import { useCatalogData, usePricingPlans } from '../utils/catalogOverrides';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 
 const PRICING_OPTIONS = ['Free', 'Freemium', 'Free Trial', 'Paid'];
@@ -73,9 +73,11 @@ export default function SubmitFormPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { categories } = useCatalogData();
-  const defaultPlanId = founderPricingPlans[0]?.id || 'fast-track';
+  const plans = usePricingPlans();
+  const activePlans = plans.length > 0 ? plans : founderPricingPlans;
+  const defaultPlanId = activePlans[0]?.id || 'fast-track';
   const requestedPlan = searchParams.get('plan');
-  const selectedPlanObj = founderPricingPlans.find(p => p.id === requestedPlan) || founderPricingPlans[0];
+  const selectedPlanObj = activePlans.find(p => p.id === requestedPlan) || activePlans[0];
   const initialPlan = selectedPlanObj?.id || defaultPlanId;
 
   const [authUser, setAuthUser] = useState(() => getLocalSession());

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { tools as baseTools, categories as baseCategories } from '../data/mockData';
+import { tools as baseTools, categories as baseCategories, founderPricingPlans as basePricingPlans } from '../data/mockData';
 import { blogArticles as baseBlogArticles, blogCategories as baseBlogCategories } from '../data/blogData';
 
 let cachedPromise = null;
@@ -32,11 +32,15 @@ export async function loadCatalogOverrides() {
           authorMap[item.author_id] = item;
         }
         const blogCategories = Array.isArray(payload.blogCategories) ? payload.blogCategories : null;
-        cachedData = { toolMap, categoryMap, flagMap, blogMap, authorMap, blogCategories };
+        const pricingPlanMap = {};
+        for (const item of payload.pricingPlans || []) {
+          pricingPlanMap[item.plan_id] = item;
+        }
+        cachedData = { toolMap, categoryMap, flagMap, blogMap, authorMap, blogCategories, pricingPlanMap };
         return cachedData;
       })
       .catch(() => {
-        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {}, blogCategories: null };
+        cachedData = { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {}, blogCategories: null, pricingPlanMap: {} };
         return cachedData;
       });
   }
@@ -229,4 +233,40 @@ export function useBlogData() {
   }, [overrides.blogCategories]);
 
   return { articles, blogCategories, blogMap: overrides.blogMap, authorMap: overrides.authorMap, loading };
+}
+
+export function getMergedPricingPlans(pricingPlanMap = {}) {
+  return basePricingPlans.map((plan) => {
+    const ov = pricingPlanMap?.[plan.id];
+    if (!ov) return { ...plan, active: true };
+    return {
+      ...plan,
+      name: ov.name || plan.name,
+      price: ov.price || plan.price,
+      period: ov.period || plan.period,
+      description: ov.description || plan.description,
+      badge: ov.badge ?? plan.badge,
+      cta: ov.cta || plan.cta,
+      features: Array.isArray(ov.features) && ov.features.length > 0 ? ov.features : plan.features,
+      popular: ov.popular !== undefined ? Boolean(ov.popular) : Boolean(plan.popular),
+      active: ov.active !== undefined ? Boolean(ov.active) : true
+    };
+  });
+}
+
+export function usePricingPlans() {
+  const [overrides, setOverrides] = useState(() => cachedData || { pricingPlanMap: {} });
+
+  useEffect(() => {
+    let cancelled = false;
+    loadCatalogOverrides().then((data) => {
+      if (!cancelled) setOverrides(data);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  return useMemo(
+    () => getMergedPricingPlans(overrides.pricingPlanMap).filter((p) => p.active !== false),
+    [overrides.pricingPlanMap]
+  );
 }
