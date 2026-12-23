@@ -5,6 +5,12 @@
       "has": [{ "type": "host", "value": "admin.onlineaitoolsdirectory.com" }],
       "destination": "/robots-admin.txt"
     },
+    { "source": "/sitemap.xml", "destination": "/api/health?sitemap=index" },
+    { "source": "/page-sitemap.xml", "destination": "/api/health?sitemap=page" },
+    { "source": "/category-sitemap.xml", "destination": "/api/health?sitemap=category" },
+    { "source": "/tool-sitemap.xml", "destination": "/api/health?sitemap=tool" },
+    { "source": "/blog-sitemap.xml", "destination": "/api/health?sitemap=blog" },
+    { "source": "/image-sitemap.xml", "destination": "/api/health?sitemap=image" },
     { "source": "/api/admin/authors", "destination": "/api/admin/tools?resource=authors" },
     { "source": "/api/admin/blogs", "destination": "/api/admin/tools?resource=blogs" },
     { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
