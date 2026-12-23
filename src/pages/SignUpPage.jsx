@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
@@ -9,6 +9,9 @@ export default function SignUpPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawNext = searchParams.get('next') || '';
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/categories';
 
   const createAccount = async (event) => {
     event.preventDefault();
@@ -26,7 +29,7 @@ export default function SignUpPage() {
         body: JSON.stringify({ name, email, password, role })
       });
       setLocalSession(result.user);
-      navigate('/categories');
+      navigate(safeNext);
     } catch (err) {
       setError(err.message || 'Unable to create account.');
     } finally {

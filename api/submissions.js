@@ -23,6 +23,10 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      const user = await getSessionUser(req);
+      if (!user) {
+        return sendJson(res, 401, { error: 'Please log in to submit a tool.' });
+      }
       const body = await readBody(req);
       const toolName = String(body.toolName || '').trim();
       const websiteUrl = String(body.websiteUrl || '').trim();

@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Rocket, AlertCircle, Plus, Trash2, Upload } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock } from 'lucide-react';
 import Button from '../components/common/Button';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { useCatalogData } from '../utils/catalogOverrides';
-import { apiFetch } from '../utils/api';
+import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 
 const PRICING_OPTIONS = ['Free', 'Freemium', 'Free Trial', 'Paid'];
 
@@ -70,6 +70,7 @@ function isValidEmail(value) {
 
 export default function SubmitFormPage() {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { categories } = useCatalogData();
   const defaultPlanId = founderPricingPlans[0]?.id || 'fast-track';
@@ -77,6 +78,8 @@ export default function SubmitFormPage() {
   const selectedPlanObj = founderPricingPlans.find(p => p.id === requestedPlan) || founderPricingPlans[0];
   const initialPlan = selectedPlanObj?.id || defaultPlanId;
 
+  const [authUser, setAuthUser] = useState(() => getLocalSession());
+  const [authChecking, setAuthChecking] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -114,11 +117,39 @@ export default function SubmitFormPage() {
       openSource: false,
       noSignupRequired: false
     },
-    founderName: '',
-    founderEmail: '',
+    founderName: authUser?.name || '',
+    founderEmail: authUser?.email || '',
     selectedPlan: initialPlan,
     consentTerms: false
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    apiFetch('/api/auth/me')
+      .then((res) => {
+        if (cancelled) return;
+        const user = res?.user || null;
+        setAuthUser(user);
+        setLocalSession(user);
+        if (user) {
+          setFormData(prev => ({
+            ...prev,
+            founderName: prev.founderName || user.name || '',
+            founderEmail: prev.founderEmail || user.email || ''
+          }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setAuthUser(null);
+          setLocalSession(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAuthChecking(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const updateField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -202,6 +233,42 @@ export default function SubmitFormPage() {
       setSubmitting(false);
     }
   };
+
+  if (authChecking && !authUser) {
+    return (
+      <div className="route-loader" role="status" aria-live="polite" style={{ minHeight: '55vh' }}>
+        <span className="route-loader-spinner" aria-hidden="true" />
+        <span>Checking account session…</span>
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    const nextPath = `${location.pathname}${location.search}`;
+    return (
+      <div className="page-wrapper container" style={{ maxWidth: '520px', paddingTop: '3.5rem', paddingBottom: '4rem' }}>
+        <div className="glass-card" style={{ padding: '2.5rem 2rem', borderRadius: '22px', border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
+          <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'rgba(99, 102, 241, 0.12)', color: 'var(--accent-primary)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
+            <Lock size={22} />
+          </div>
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+            Login Required to Submit a Tool
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.6, marginBottom: '1.75rem' }}>
+            Please log in or create a free account before submitting your AI tool so we can link your listing and send review updates.
+          </p>
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link to={`/login?next=${encodeURIComponent(nextPath)}`} className="btn btn-primary">
+              Login to Submit
+            </Link>
+            <Link to={`/signup?next=${encodeURIComponent(nextPath)}`} className="btn btn-secondary">
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-wrapper container" style={{ maxWidth: '820px' }}>

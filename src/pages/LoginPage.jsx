@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
@@ -10,6 +10,9 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawNext = searchParams.get('next') || '';
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/categories';
   const adminPortal = isAdminHost();
 
   useEffect(() => {
@@ -44,7 +47,7 @@ export default function LoginPage() {
         window.location.href = ADMIN_SITE_URL;
         return;
       }
-      navigate('/categories');
+      navigate(safeNext);
     } catch (err) {
       setError(err.message || 'Email or password is incorrect.');
     } finally {
