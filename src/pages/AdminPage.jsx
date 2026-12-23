@@ -741,7 +741,6 @@ export default function AdminPage() {
             </h1>
           </div>
           <div className="admin-topbar-actions">
-            <a href={MAIN_SITE_URL} className="btn btn-secondary btn-sm"><ExternalLink size={14} /> Website</a>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}>
               <LogOut size={14} /> Logout
             </button>
