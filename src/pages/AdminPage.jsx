@@ -22,6 +22,7 @@ const navItems = [
   { label: 'Admin Tools', to: '/admin-tools', icon: Plus },
   { label: 'Categories', to: '/categories', icon: FolderTree },
   { label: 'Blogs', to: '/blogs', icon: FileText },
+  { label: 'BlogCategory', to: '/blog-categories', icon: FolderTree },
   { label: 'AddAuthor', to: '/authors', icon: UserRound },
   { label: 'Submissions', to: '/submissions', icon: Inbox },
   { label: 'Messages', to: '/messages', icon: Mail },
@@ -66,10 +67,12 @@ export default function AdminPage() {
 
   const isNewTool = /^\/(tools|admin-tools)\/new\/?$/.test(pathname);
   const isNewBlog = /^\/blogs\/new\/?$/.test(pathname);
+  const isNewBlogCategory = /^\/blog-categories\/new\/?$/.test(pathname);
   const isNewAuthor = /^\/authors\/new\/?$/.test(pathname);
   const toolEditMatch = pathname.match(/^\/tools\/([^/]+)\/edit\/?$/);
   const catEditMatch = pathname.match(/^\/categories\/([^/]+)\/edit\/?$/);
   const blogEditMatch = pathname.match(/^\/blogs\/([^/]+)\/edit\/?$/);
+  const blogCategoryEditMatch = pathname.match(/^\/blog-categories\/([^/]+)\/edit\/?$/);
   const authorEditMatch = pathname.match(/^\/authors\/([^/]+)\/edit\/?$/);
 
   const [toolState, setToolState] = useState(() =>
@@ -113,6 +116,10 @@ export default function AdminPage() {
     ),
     [blogEditMatch?.[1], allBlogs]
   );
+  const editingBlogCategory = useMemo(
+    () => (blogCategoryEditMatch ? blogCategoriesList.find(c => c.category_id === blogCategoryEditMatch[1]) || null : null),
+    [blogCategoryEditMatch?.[1], blogCategoriesList]
+  );
   const editingAuthor = useMemo(
     () => (authorEditMatch ? authorsMap[authorEditMatch[1]] || null : null),
     [authorEditMatch?.[1], authorsMap]
@@ -122,6 +129,7 @@ export default function AdminPage() {
     if (pathname.startsWith('/admin-tools')) return 'Admin Tools';
     if (pathname.startsWith('/tools')) return 'Tools';
     if (pathname.startsWith('/categories')) return 'Categories';
+    if (pathname.startsWith('/blog-categories')) return 'BlogCategory';
     if (pathname.startsWith('/blogs')) return 'Blogs';
     if (pathname.startsWith('/authors')) return 'AddAuthor';
     if (pathname.startsWith('/submissions')) return 'Submissions';
@@ -445,13 +453,14 @@ export default function AdminPage() {
     }
   };
 
-  const addBlogCategory = async (name) => {
+  const saveBlogCategory = async ({ categoryId, name }) => {
     const cleanName = String(name || '').trim();
     if (!cleanName) return;
+    setSaving(true);
     try {
       const res = await apiFetch('/api/admin/blog-categories', {
-        method: 'POST',
-        body: JSON.stringify({ name: cleanName })
+        method: 'PUT',
+        body: JSON.stringify({ categoryId, name: cleanName })
       });
       if (res.category) {
         setBlogCategoriesList(prev => {
@@ -461,10 +470,13 @@ export default function AdminPage() {
             : [...prev, res.category];
         });
         clearCatalogOverridesCache();
-        setActionNotice(`Added blog category "${res.category.name}".`);
+        setActionNotice(`Saved blog category "${res.category.name}".`);
+        navigate('/blog-categories');
       }
     } catch (err) {
-      setActionNotice(err.message || 'Failed to add blog category.');
+      setActionNotice(err.message || 'Failed to save blog category.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -588,17 +600,21 @@ export default function AdminPage() {
                 ? 'Add New Tool'
                 : isNewBlog
                   ? 'Add New Blog'
-                  : isNewAuthor
-                    ? 'AddAuthor'
-                    : editingTool
-                      ? `Update Tool · ${editingTool.name}`
-                      : editingCategory
-                        ? `Update Category · ${editingCategory.name}`
-                        : editingBlog
-                          ? `Update Blog · ${editingBlog.title}`
-                          : editingAuthor
-                            ? `Update Author · ${editingAuthor.name}`
-                            : active}
+                  : isNewBlogCategory
+                    ? 'BlogCategory'
+                    : isNewAuthor
+                      ? 'AddAuthor'
+                      : editingTool
+                        ? `Update Tool · ${editingTool.name}`
+                        : editingCategory
+                          ? `Update Category · ${editingCategory.name}`
+                          : editingBlog
+                            ? `Update Blog · ${editingBlog.title}`
+                            : editingBlogCategory
+                              ? `Update BlogCategory · ${editingBlogCategory.name}`
+                              : editingAuthor
+                                ? `Update Author · ${editingAuthor.name}`
+                                : active}
             </h1>
           </div>
           <div className="admin-topbar-actions">
@@ -693,6 +709,21 @@ export default function AdminPage() {
             blogCategoryOptions={blogCategoriesList.map(c => c.name)}
             saving={saving}
             onSave={saveBlogPost}
+          />
+        ) : isNewBlogCategory ? (
+          <UpdateBlogCategoryView
+            key="new-blog-category"
+            isNew
+            category={{ category_id: '', name: '' }}
+            saving={saving}
+            onSave={saveBlogCategory}
+          />
+        ) : editingBlogCategory ? (
+          <UpdateBlogCategoryView
+            key={editingBlogCategory.category_id}
+            category={editingBlogCategory}
+            saving={saving}
+            onSave={saveBlogCategory}
           />
         ) : isNewAuthor ? (
           <UpdateAuthorView
@@ -803,10 +834,15 @@ export default function AdminPage() {
               <BlogsTableView
                 blogs={allBlogs}
                 blogCategoriesList={blogCategoriesList}
-                onAddCategory={addBlogCategory}
-                onDeleteCategory={deleteBlogCategory}
                 onTogglePublished={toggleBlogPublished}
                 onDelete={deleteBlogPost}
+              />
+            )}
+
+            {active === 'BlogCategory' && (
+              <BlogCategoriesTableView
+                categories={blogCategoriesList}
+                onDelete={deleteBlogCategory}
               />
             )}
 
@@ -2658,13 +2694,11 @@ function RichMarkdownEditor({ value, onChange, placeholder, rows = 9 }) {
   );
 }
 
-function BlogsTableView({ blogs, blogCategoriesList = [], onAddCategory, onDeleteCategory, onTogglePublished, onDelete }) {
+function BlogsTableView({ blogs, blogCategoriesList = [], onTogglePublished, onDelete }) {
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
   const [openMenuId, setOpenMenuId] = useState(null);
-  const [newCatName, setNewCatName] = useState('');
-  const [catBusy, setCatBusy] = useState(false);
   const categoryOptions = blogCategoriesList.map(c => c.name);
 
   const filtered = useMemo(() => {
@@ -2704,71 +2738,6 @@ function BlogsTableView({ blogs, blogCategoriesList = [], onAddCategory, onDelet
           <option value="All">All Categories</option>
           {categoryOptions.map(cat => <option key={cat} value={cat}>{cat}</option>)}
         </select>
-      </div>
-
-      <div style={{ marginBottom: '1rem', padding: '0.85rem 1rem', borderRadius: '10px', border: '1px solid var(--border-subtle)', background: 'var(--bg-subtle, #f8fafc)' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.6rem' }}>
-          <strong style={{ fontSize: '0.88rem' }}>Blog Categories ({blogCategoriesList.length})</strong>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (!newCatName.trim() || catBusy) return;
-              setCatBusy(true);
-              await onAddCategory?.(newCatName.trim());
-              setNewCatName('');
-              setCatBusy(false);
-            }}
-            style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}
-          >
-            <input
-              value={newCatName}
-              onChange={e => setNewCatName(e.target.value)}
-              placeholder="New blog category..."
-              style={{ padding: '0.35rem 0.65rem', fontSize: '0.84rem', borderRadius: '6px', border: '1px solid var(--border-subtle)', background: '#fff', minWidth: '180px' }}
-            />
-            <button type="submit" className="btn btn-primary btn-sm" disabled={catBusy || !newCatName.trim()}>
-              <Plus size={13} /> {catBusy ? 'Adding...' : 'Add Category'}
-            </button>
-          </form>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-          {blogCategoriesList.map(cat => (
-            <span
-              key={cat.category_id}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.28rem 0.6rem',
-                fontSize: '0.8rem',
-                fontWeight: 500,
-                borderRadius: '999px',
-                background: '#fff',
-                border: '1px solid var(--border-subtle)'
-              }}
-            >
-              {cat.name}
-              <button
-                type="button"
-                title={`Remove ${cat.name}`}
-                aria-label={`Remove ${cat.name}`}
-                onClick={() => onDeleteCategory?.(cat)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  color: '#ef4444',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  padding: 0,
-                  fontSize: '0.95rem'
-                }}
-              >
-                ×
-              </button>
-            </span>
-          ))}
-        </div>
       </div>
 
       <div className="admin-table-wrap">
@@ -3043,7 +3012,10 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
               <div className="strapi-media-side">
                 <div className="admin-field">
-                  <label>blog_categories *</label>
+                  <div className="strapi-subbox-head" style={{ marginBottom: '0.35rem' }}>
+                    <label style={{ margin: 0 }}>blog_categories *</label>
+                    <Link to="/blog-categories/new" className="strapi-inline-link">+ BlogCategory</Link>
+                  </div>
                   <select value={category} onChange={e => setCategory(e.target.value)}>
                     {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
@@ -3241,6 +3213,102 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
           }}
         />
       )}
+    </form>
+  );
+}
+
+function BlogCategoriesTableView({ categories, onDelete }) {
+  return (
+    <section className="admin-card">
+      <div className="admin-card-head">
+        <div>
+          <h2>BlogCategory</h2>
+          <p>{categories.length} entries found · Manage blog categories and select them directly when creating a blog.</p>
+        </div>
+        <Link to="/blog-categories/new" className="btn btn-primary btn-sm">
+          <Plus size={14} /> Create new entry
+        </Link>
+      </div>
+
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Slug / ID</th>
+              <th>Created At</th>
+              <th>State</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {categories.length === 0 ? (
+              <tr>
+                <td colSpan={5} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  No blog categories found. Click &quot;+ Create new entry&quot; to add one.
+                </td>
+              </tr>
+            ) : categories.map(c => (
+              <tr key={c.category_id}>
+                <td>
+                  <Link to={`/blog-categories/${c.category_id}/edit`} className="admin-table-link">
+                    <strong>{c.name}</strong>
+                  </Link>
+                </td>
+                <td><code>{c.category_id}</code></td>
+                <td>{formatAdminDate(c.created_at)}</td>
+                <td><span className="admin-status-badge is-live">Published</span></td>
+                <td>
+                  <div style={{ display: 'flex', gap: '0.45rem' }}>
+                    <Link to={`/blog-categories/${c.category_id}/edit`} className="btn btn-secondary btn-sm">Edit</Link>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => onDelete(c)} style={{ color: '#dc2626' }}>
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function UpdateBlogCategoryView({ category, saving, onSave, isNew = false }) {
+  const [name, setName] = useState(category.name || '');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const categoryId = category.category_id || name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || `cat-${Date.now()}`;
+    onSave({ categoryId, name });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="admin-editor-wrap">
+      <div className="admin-editor-head">
+        <Link to="/blog-categories" className="btn btn-secondary btn-sm">
+          <ArrowLeft size={14} /> Back to BlogCategory
+        </Link>
+        <div className="admin-editor-actions">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
+            {saving ? 'Saving...' : isNew ? 'Save Category' : 'Update Category'}
+          </button>
+          <Link to="/blog-categories" className="btn btn-secondary btn-sm">Cancel</Link>
+        </div>
+      </div>
+
+      <section className="admin-card" style={{ maxWidth: '680px' }}>
+        <div className="admin-field">
+          <label>Title *</label>
+          <input
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="e.g. AI Agents"
+            required
+          />
+        </div>
+      </section>
     </form>
   );
 }

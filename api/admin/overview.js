@@ -89,7 +89,7 @@ export default async function handler(req, res) {
         ORDER BY updated_at DESC
       `,
       sql`
-        SELECT category_id, name
+        SELECT category_id, name, created_at
         FROM blog_categories
         WHERE active = TRUE
         ORDER BY created_at ASC
