@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Inbox, Wrench, FolderTree, Users, CreditCard,
   Search, ExternalLink, CheckCircle2, Clock3, Lock, Pencil,
-  ShieldCheck, BadgeDollarSign, ChevronRight, Mail, LogOut, MoreHorizontal, ArrowLeft,
+  ShieldCheck, BadgeDollarSign, ChevronRight, ChevronDown, Mail, LogOut, MoreHorizontal, ArrowLeft,
   Bold, Italic, Underline, Strikethrough, Link2, List, ListOrdered, Quote, Code, Eye, Trash2,
   Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound,
   Table, Minus, Undo2, Redo2
@@ -2860,7 +2860,9 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [category, setCategory] = useState(blog.category || categoryOptions[0] || 'Buying guides');
   const [excerpt, setExcerpt] = useState(blog.excerpt || '');
-  const [authorId, setAuthorId] = useState(blog.authorId || '');
+  const [authorId, setAuthorId] = useState(
+    () => blog.authorId || authors.find(a => a.name === blog.author)?.author_id || ''
+  );
   const [author, setAuthor] = useState(blog.author || 'Online AI Tools Directory Editorial');
   const [authorBio, setAuthorBio] = useState(
     blog.authorBio || 'Independent Online AI Tools Directory editorial team reviewing software workflows, pricing models, and practical tool trade-offs.'
@@ -3046,9 +3048,12 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                     <label style={{ margin: 0 }}>blog_categories *</label>
                     <Link to="/blog-categories/new" className="strapi-inline-link">+ BlogCategory</Link>
                   </div>
-                  <select value={category} onChange={e => setCategory(e.target.value)}>
-                    {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <div className="admin-select-wrap">
+                    <select value={category} onChange={e => setCategory(e.target.value)}>
+                      {categoryOptions.map(c => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
+                  </div>
                 </div>
                 <div className="admin-field">
                   <label>shortDescription *</label>
@@ -3064,24 +3069,27 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
               </div>
               <div className="admin-field">
                 <label>add_author</label>
-                <select
-                  value={authorId}
-                  onChange={e => {
-                    const id = e.target.value;
-                    setAuthorId(id);
-                    const found = authors.find(a => a.author_id === id);
-                    if (found) {
-                      setAuthor(found.name);
-                      setAuthorBio(found.bio || '');
-                      setAuthorAvatar(found.avatar || '');
-                    }
-                  }}
-                >
-                  <option value="">Add relation (Default: {author})</option>
-                  {authors.map(a => (
-                    <option key={a.author_id} value={a.author_id}>{a.name}</option>
-                  ))}
-                </select>
+                <div className="admin-select-wrap">
+                  <select
+                    value={authorId}
+                    onChange={e => {
+                      const id = e.target.value;
+                      setAuthorId(id);
+                      const found = authors.find(a => a.author_id === id);
+                      if (found) {
+                        setAuthor(found.name);
+                        setAuthorBio(found.bio || '');
+                        setAuthorAvatar(found.avatar || '');
+                      }
+                    }}
+                  >
+                    <option value="">Select Author</option>
+                    {authors.map(a => (
+                      <option key={a.author_id} value={a.author_id}>{a.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
+                </div>
               </div>
               {!authorId && (
                 <div className="admin-form-grid" style={{ marginTop: '0.65rem' }}>
