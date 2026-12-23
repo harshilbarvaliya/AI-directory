@@ -8,7 +8,7 @@ let cachedData = null;
 export async function loadCatalogOverrides() {
   if (cachedData) return cachedData;
   if (!cachedPromise) {
-    cachedPromise = fetch('/api/catalog-overrides', { cache: 'no-store' })
+    cachedPromise = fetch('/api/catalog-overrides')
       .then((res) => (res.ok ? res.json() : { toolOverrides: [], categoryOverrides: [], toolFlags: [], blogPosts: [] }))
       .then((payload) => {
         const toolMap = {};
