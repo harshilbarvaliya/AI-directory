@@ -2277,6 +2277,18 @@ function SubmissionReviewEditor({ item, onBack, onSave, onDelete }) {
   );
 }
 
+function formatSubmissionPlanPrice(plan) {
+  const raw = String(plan || '').trim();
+  if (!raw) return '$0';
+  if (/^\$/.test(raw)) return raw;
+  const key = raw.toLowerCase();
+  if (key === 'free' || key === 'free-listing') return '$0';
+  const matched = founderPricingPlans.find(
+    p => p.id.toLowerCase() === key || p.name.toLowerCase() === key
+  );
+  return matched?.price || raw;
+}
+
 function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false }) {
   if (rows.length === 0) {
     return <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>No submissions in Neon database yet.</p>;
@@ -2301,7 +2313,7 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
               <td><strong>{item.tool_name}</strong><small>{item.website_url}</small></td>
               <td>{categoryName}</td>
               {!compact && <td>{item.founder_name}<small>{item.founder_email}</small></td>}
-              <td>{item.selected_plan}</td>
+              <td title={item.selected_plan}><strong>{formatSubmissionPlanPrice(item.selected_plan)}</strong></td>
               <td><Status value={item.status} /></td>
               {!compact && <td>{new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</td>}
               {!compact && (
