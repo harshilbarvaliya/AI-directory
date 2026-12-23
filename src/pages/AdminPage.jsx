@@ -3366,7 +3366,6 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                     <span><ImageIcon size={20} /><br />Click to add .webp asset</span>
                   )}
                 </button>
-                <small className="admin-media-caption">{coverMeta.fileName} · Alt: {coverMeta.alt || '—'}</small>
               </div>
 
               <div className="strapi-media-side">
