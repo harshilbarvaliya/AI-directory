@@ -24,7 +24,6 @@ const staticSeo = {
   '/claim': ['Claim Your AI Tool Listing | Online AI Tools Directory', 'Verify ownership of your AI tool listing to request updates and supply approved product media.'],
   '/verified': ['Get Verified Partner Badge | Online AI Tools Directory', 'Learn how the $10 one-time verification review validates documentation, domain ownership and product details.'],
   '/advertise': ['Advertise & Sponsorship Opportunities | Online AI Tools Directory', 'Reach software engineers, AI builders and technology buyers with clearly labeled sponsorships.'],
-  '/stack-builder': ['AI Stack Builder | Online AI Tools Directory', 'Multi-tool workflow recommendations preview and AI Finder access.'],
   '/ranking-methodology': ['How Online AI Tools Directory Rankings Work', 'Learn how Online AI Tools Directory separates organic discovery signals from paid placements and labels sponsored tools.'],
   '/review-methodology': ['AI Tool Review Methodology | Online AI Tools Directory', 'Learn how AI tools are selected, assessed and corrected, and how sponsorship is separated from editorial conclusions.'],
   '/sponsored-policy': ['Sponsored Content and Paid Placement Policy', 'Understand what paid AI tool promotion can buy, what it cannot influence and how sponsored placements are labeled.'],

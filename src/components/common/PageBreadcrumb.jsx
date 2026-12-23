@@ -31,7 +31,6 @@ const routeLabels = {
   cookies: 'Cookie Policy',
   'community-guidelines': 'Community Guidelines',
   industries: 'Industries',
-  'stack-builder': 'Stack Builder',
   claim: 'Claim Listing',
   verified: 'Verified Badge',
   advertise: 'Advertise',

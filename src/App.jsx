@@ -146,7 +146,6 @@ export default function App() {
         <Route path="/new" element={<Navigate to="/new-ai-tools" replace />} />
         <Route path="/industries" element={<IndustriesPage />} />
         <Route path="/industries/:slug" element={<IndustriesPage />} />
-        <Route path="/stack-builder" element={<GenericInfoPage title="AI Stack Builder" tag="Architecture prepared" subtitle="Multi-tool workflow recommendations are intentionally deferred until after the core directory launch." content={<p>The planned experience will combine role, task and budget inputs. No recommendation engine or fabricated result is presented yet.</p>} ctaText="Use AI Finder preview" ctaLink="/ai-finder" />} />
         <Route path="/search" element={<SearchResultsPage />} />
 
         {/* Comparisons & Alternatives */}
