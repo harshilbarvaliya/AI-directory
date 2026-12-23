@@ -3354,10 +3354,10 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
             <div className="strapi-media-row">
               <div className="admin-field">
-                <label>coverImage (.webp)</label>
+                <label>Cover Image (.webp)</label>
                 <button
                   type="button"
-                  className="admin-gallery-preview admin-gallery-upload is-checkered strapi-cover-box"
+                  className={`admin-gallery-preview admin-gallery-upload is-checkered strapi-cover-box${coverImage ? ' has-image' : ''}`}
                   onClick={() => setShowCoverModal(true)}
                 >
                   {coverImage ? (
@@ -3372,7 +3372,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
               <div className="strapi-media-side">
                 <div className="admin-field">
                   <div className="strapi-subbox-head" style={{ marginBottom: '0.35rem' }}>
-                    <label style={{ margin: 0 }}>blog_categories *</label>
+                    <label style={{ margin: 0 }}>Blog Category *</label>
                     <Link to="/blog-categories/new" className="strapi-inline-link">+ BlogCategory</Link>
                   </div>
                   <div className="admin-select-wrap">
@@ -3382,39 +3382,37 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                     <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
                   </div>
                 </div>
-                <div className="admin-field">
-                  <label>shortDescription *</label>
+
+                <div className="admin-field strapi-desc-field">
+                  <label>Short Description *</label>
                   <textarea rows={4} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
                 </div>
 
-                <div className="strapi-subbox" style={{ marginTop: 0 }}>
-                  <div className="strapi-subbox-head">
-                    <span>author</span>
+                <div className="admin-field">
+                  <div className="strapi-subbox-head" style={{ marginBottom: '0.35rem' }}>
+                    <label style={{ margin: 0 }}>Author</label>
                     <Link to="/authors/new" className="strapi-inline-link">+ AddAuthor</Link>
                   </div>
-                  <div className="admin-field">
-                    <label>add_author</label>
-                    <div className="admin-select-wrap">
-                      <select
-                        value={authorId}
-                        onChange={e => {
-                          const id = e.target.value;
-                          setAuthorId(id);
-                          const found = authors.find(a => a.author_id === id);
-                          if (found) {
-                            setAuthor(found.name);
-                            setAuthorBio(found.bio || '');
-                            setAuthorAvatar(found.avatar || '');
-                          }
-                        }}
-                      >
-                        <option value="">Select Author</option>
-                        {authors.map(a => (
-                          <option key={a.author_id} value={a.author_id}>{a.name}</option>
-                        ))}
-                      </select>
-                      <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
-                    </div>
+                  <div className="admin-select-wrap">
+                    <select
+                      value={authorId}
+                      onChange={e => {
+                        const id = e.target.value;
+                        setAuthorId(id);
+                        const found = authors.find(a => a.author_id === id);
+                        if (found) {
+                          setAuthor(found.name);
+                          setAuthorBio(found.bio || '');
+                          setAuthorAvatar(found.avatar || '');
+                        }
+                      }}
+                    >
+                      <option value="">Select Author</option>
+                      {authors.map(a => (
+                        <option key={a.author_id} value={a.author_id}>{a.name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={16} className="admin-select-chevron" aria-hidden="true" />
                   </div>
                   {!authorId && (
                     <div className="admin-form-grid" style={{ marginTop: '0.65rem' }}>
