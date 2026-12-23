@@ -279,7 +279,7 @@ export default function ToolDetailPage() {
                     ]
                 ).map((faq, idx) => (
                   <details key={faq.q} open={idx === 0}>
-                    <summary>{faq.q}<span>+</span></summary>
+                    <summary>{faq.q}<span aria-hidden="true" /></summary>
                     <p>{faq.a}</p>
                   </details>
                 ))}

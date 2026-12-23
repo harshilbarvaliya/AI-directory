@@ -12269,6 +12269,13 @@ footer [style*="linear-gradient"] {
   border: 1px solid var(--tool-border);
   border-radius: 13px;
   background: var(--tool-soft);
+  transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.tool-profile-faq-list details[open] {
+  border-color: var(--tool-accent);
+  background: color-mix(in srgb, var(--tool-accent) 4%, var(--tool-surface));
+  box-shadow: 0 10px 24px rgba(79, 70, 229, .07);
 }
 
 .tool-profile-faq-list summary {
@@ -12299,13 +12306,24 @@ footer [style*="linear-gradient"] {
   border-radius: 50%;
   background: #fff;
   color: var(--tool-accent);
-  font-size: 1.05rem;
-  font-weight: 500;
-  transition: transform .18s ease;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+
+.tool-profile-faq-list summary span::before {
+  content: '+';
 }
 
 .tool-profile-faq-list details[open] summary span {
-  transform: rotate(45deg);
+  border-color: color-mix(in srgb, var(--tool-accent) 45%, var(--tool-border));
+  background: color-mix(in srgb, var(--tool-accent) 10%, #fff);
+  color: var(--tool-accent);
+}
+
+.tool-profile-faq-list details[open] summary span::before {
+  content: '\2212';
 }
 
 .tool-profile-faq-list details p {
@@ -21493,6 +21511,7 @@ main .page-hero-title {
    SITE-WIDE MOBILE RESPONSIVE POLISH (<= 767px & <= 480px)
    ========================================================================== */
 @media (max-width: 767px) {
+
   html,
   html:has(.blog-page),
   html:has(.blog-detail-page) {
@@ -21580,6 +21599,7 @@ main .page-hero-title {
 }
 
 @media (max-width: 640px) {
+
   .grid-tools,
   .grid-pricing,
   .grid-categories,
