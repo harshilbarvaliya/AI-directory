@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 
@@ -11,6 +12,9 @@ export default function PasswordPage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
@@ -114,35 +118,50 @@ export default function PasswordPage() {
             {error && <p role="alert" style={{ color: '#e11d48', fontSize: '0.875rem', margin: 0 }}>{error}</p>}
             <label>
               Current password
-              <input
-                type="password"
-                required
-                value={currentPassword}
-                onChange={e => setCurrentPassword(e.target.value)}
-                style={fieldStyle}
-              />
+              <div style={wrapStyle}>
+                <input
+                  type={showCurrent ? 'text' : 'password'}
+                  required
+                  value={currentPassword}
+                  onChange={e => setCurrentPassword(e.target.value)}
+                  style={fieldStyle}
+                />
+                <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? 'Hide current password' : 'Show current password'} style={eyeBtnStyle}>
+                  {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </label>
             <label>
               New password
-              <input
-                type="password"
-                minLength={6}
-                required
-                value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
-                style={fieldStyle}
-              />
+              <div style={wrapStyle}>
+                <input
+                  type={showNew ? 'text' : 'password'}
+                  minLength={6}
+                  required
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  style={fieldStyle}
+                />
+                <button type="button" onClick={() => setShowNew(v => !v)} aria-label={showNew ? 'Hide new password' : 'Show new password'} style={eyeBtnStyle}>
+                  {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </label>
             <label>
               Confirm new password
-              <input
-                type="password"
-                minLength={6}
-                required
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-                style={fieldStyle}
-              />
+              <div style={wrapStyle}>
+                <input
+                  type={showConfirm ? 'text' : 'password'}
+                  minLength={6}
+                  required
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  style={fieldStyle}
+                />
+                <button type="button" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'} style={eyeBtnStyle}>
+                  {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
             </label>
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Updating...' : 'Update Password'}
@@ -155,13 +174,31 @@ export default function PasswordPage() {
   );
 }
 
+const wrapStyle = {
+  position: 'relative',
+  marginTop: '0.35rem'
+};
+
 const fieldStyle = {
   display: 'block',
   width: '100%',
-  padding: '0.75rem',
-  marginTop: '0.35rem',
+  padding: '0.75rem 2.5rem 0.75rem 0.75rem',
   borderRadius: '10px',
   border: '1px solid var(--border-medium)',
   background: 'var(--bg-card)',
   color: 'var(--text-primary)'
+};
+
+const eyeBtnStyle = {
+  position: 'absolute',
+  right: '0.65rem',
+  top: '50%',
+  transform: 'translateY(-50%)',
+  background: 'transparent',
+  border: 'none',
+  color: 'var(--text-muted)',
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: '0.2rem'
 };
