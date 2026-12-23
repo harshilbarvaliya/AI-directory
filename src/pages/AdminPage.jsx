@@ -1073,6 +1073,9 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
     return lower.startsWith('data:image/webp') || /\.webp(\?.*)?$/i.test(lower);
   };
 
+  const [founderName, setFounderName] = useState(submissionMode?.item?.founder_name || '');
+  const [founderEmail, setFounderEmail] = useState(submissionMode?.item?.founder_email || '');
+
   const buildPayload = (overridePublished = null) => {
     const catObj = categories.find(c => c.slug === categorySlug);
     const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || tool.slug || name.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
@@ -1085,10 +1088,11 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
       fullDescription,
       metaTitle: metaTitle.trim() || `${name}: Features, Pricing and Alternatives`,
       metaDescription: metaDescription.trim() || shortDescription,
+      ...(submissionMode ? { founderName, founderEmail } : {}),
       flags: { published: overridePublished ?? published, verified, sponsored, featured },
       extra: {
         isCustom: isNew ? true : Boolean(ex.isCustom),
-        addedBy: ex.addedBy || (submissionMode?.item?.founder_name) || (isNew ? (getLocalSession()?.name || 'Admin') : 'Admin'),
+        addedBy: (submissionMode ? founderName.trim() : '') || ex.addedBy || (submissionMode?.item?.founder_name) || (isNew ? (getLocalSession()?.name || 'Admin') : 'Admin'),
         createdAt: ex.createdAt || new Date().toISOString().slice(0, 10),
         slug: cleanSlug,
         logo,
@@ -1498,6 +1502,24 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
         </div>
 
         <div className="admin-editor-col">
+          {submissionMode && (
+            <section className="admin-card">
+              <div className="admin-card-head">
+                <div>
+                  <h2>Submitted By</h2>
+                  <p>Plan: {submissionMode.item.selected_plan || 'fast-track'} · {submissionMode.item.created_at ? new Date(submissionMode.item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''}</p>
+                </div>
+              </div>
+              <div className="admin-field">
+                <label>User Name</label>
+                <input value={founderName} onChange={e => setFounderName(e.target.value)} />
+              </div>
+              <div className="admin-field" style={{ marginTop: '0.65rem' }}>
+                <label>User Email ID</label>
+                <input value={founderEmail} onChange={e => setFounderEmail(e.target.value)} />
+              </div>
+            </section>
+          )}
           <section className="admin-card">
             <div className="admin-card-head"><div><h2>Publish</h2></div></div>
             <div className="admin-check-grid">
