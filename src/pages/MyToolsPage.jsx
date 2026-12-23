@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Lock, Plus, Wrench } from 'lucide-react';
+import { categories } from '../data/mockData';
 import { apiFetch, getLocalSession } from '../utils/api';
 
 function toSlug(name = '') {
@@ -116,6 +117,9 @@ export default function MyToolsPage() {
           {rows.map((item) => {
             const st = statusStyles[item.status] || statusStyles['Pending review'];
             const toolSlug = toSlug(item.tool_name);
+            const categoryName =
+              categories.find(c => c.slug === item.primary_category || c.id === item.primary_category)?.name ||
+              item.primary_category;
             return (
               <div
                 key={item.id}
@@ -161,7 +165,7 @@ export default function MyToolsPage() {
                       </span>
                     </div>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                      {item.primary_category} · {item.pricing_model} · {new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                      {categoryName} · {item.pricing_model} · {new Date(item.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </div>
                   </div>
                 </div>
