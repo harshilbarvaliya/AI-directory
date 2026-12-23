@@ -9,6 +9,7 @@ import {
   Flame,
   GitCompare,
   List,
+  Lock,
   LogOut,
   Menu,
   Moon,
@@ -268,6 +269,9 @@ export default function Header() {
                     <Link to="/my-tools" onClick={() => setUserMenuOpen(false)} role="menuitem">
                       <List size={14} /> My Tool
                     </Link>
+                    <Link to="/reset-password" onClick={() => setUserMenuOpen(false)} role="menuitem">
+                      <Lock size={14} /> Change Password
+                    </Link>
                     <button type="button" className="is-logout" onClick={() => { setUserMenuOpen(false); handleLogout(); }} role="menuitem">
                       <LogOut size={14} /> Logout
                     </button>
@@ -326,6 +330,7 @@ export default function Header() {
                     </div>
                   </div>
                   <Link to="/my-tools" className="btn btn-secondary btn-sm"><List size={15} />My Tool</Link>
+                  <Link to="/reset-password" className="btn btn-secondary btn-sm"><Lock size={15} />Change Password</Link>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout</button>
                 </>
               ) : (
