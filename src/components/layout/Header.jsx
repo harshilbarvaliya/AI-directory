@@ -8,6 +8,7 @@ import {
   CircleDollarSign,
   Flame,
   GitCompare,
+  List,
   LogOut,
   Menu,
   Moon,
@@ -264,8 +265,8 @@ export default function Header() {
                     </div>
                   </div>
                   <div className="premium-user-dropdown-links">
-                    <Link to="/submit/new" onClick={() => setUserMenuOpen(false)} role="menuitem">
-                      <Plus size={14} /> Submit AI Tool
+                    <Link to="/my-tools" onClick={() => setUserMenuOpen(false)} role="menuitem">
+                      <List size={14} /> My Tool
                     </Link>
                     <button type="button" className="is-logout" onClick={() => { setUserMenuOpen(false); handleLogout(); }} role="menuitem">
                       <LogOut size={14} /> Logout
@@ -324,6 +325,7 @@ export default function Header() {
                       <small>{session.email}</small>
                     </div>
                   </div>
+                  <Link to="/my-tools" className="btn btn-secondary btn-sm"><List size={15} />My Tool</Link>
                   <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout</button>
                 </>
               ) : (

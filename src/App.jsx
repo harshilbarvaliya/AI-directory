@@ -78,6 +78,7 @@ const SearchResultsPage = lazyWithRetry(() => import('./pages/SearchResultsPage'
 const SubmitPage = lazyWithRetry(() => import('./pages/SubmitPage'));
 const SubmitFormPage = lazyWithRetry(() => import('./pages/SubmitFormPage'));
 const SubmitSuccessPage = lazyWithRetry(() => import('./pages/SubmitSuccessPage'));
+const MyToolsPage = lazyWithRetry(() => import('./pages/MyToolsPage'));
 const PromotePage = lazyWithRetry(() => import('./pages/PromotePage'));
 const FounderPricingPage = lazyWithRetry(() => import('./pages/FounderPricingPage'));
 const RankingMethodologyPage = lazyWithRetry(() => import('./pages/RankingMethodologyPage'));
@@ -170,6 +171,7 @@ export default function App() {
         <Route path="/submit" element={<SubmitPage />} />
         <Route path="/submit/new" element={<SubmitFormPage />} />
         <Route path="/submit/success" element={<SubmitSuccessPage />} />
+        <Route path="/my-tools" element={<MyToolsPage />} />
         <Route path="/promote" element={<PromotePage />} />
         <Route path="/pricing" element={<FounderPricingPage />} />
 

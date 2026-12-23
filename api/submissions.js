@@ -9,7 +9,21 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const user = await getSessionUser(req);
-      if (!user || user.role !== 'admin') {
+      if (!user) {
+        return sendJson(res, 401, { error: 'Login required.' });
+      }
+      if (String(req.query?.mine || '') === '1') {
+        const rows = await sql`
+          SELECT id, tool_name, website_url, logo_url, primary_category, pricing_model, starting_price,
+                 short_desc, selected_plan, status, created_at
+          FROM submissions
+          WHERE LOWER(founder_email) = LOWER(${user.email})
+          ORDER BY created_at DESC
+          LIMIT 100
+        `;
+        return sendJson(res, 200, { submissions: rows });
+      }
+      if (user.role !== 'admin') {
         return sendJson(res, 403, { error: 'Admin access required.' });
       }
       const rows = await sql`
