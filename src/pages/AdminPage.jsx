@@ -722,7 +722,7 @@ export default function AdminPage() {
               {isNewTool
                 ? 'Add New Tool'
                 : isNewBlog
-                  ? 'Add New Blog'
+                  ? 'New Blog Post'
                   : isNewBlogCategory
                     ? 'Blog Categories'
                     : isNewAuthor
@@ -732,7 +732,7 @@ export default function AdminPage() {
                         : editingCategory
                           ? `Update Category · ${editingCategory.name}`
                           : editingBlog
-                            ? `Update Blog · ${editingBlog.title}`
+                            ? 'Edit Blog Post'
                             : editingBlogCategory
                               ? `Update Blog Category · ${editingBlogCategory.name}`
                               : editingAuthor
@@ -3286,11 +3286,11 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
     <form onSubmit={handleSubmit} className="admin-editor-wrap strapi-entry-wrap">
       <div className="strapi-entry-topbar">
         <div>
-          <Link to="/blogs" className="strapi-back-link">
-            <ArrowLeft size={14} /> Back
+          <Link to="/blogs" className="btn btn-secondary btn-sm" style={{ marginBottom: '0.5rem', display: 'inline-flex' }}>
+            <ArrowLeft size={14} /> Back to Blogs
           </Link>
-          <h2 className="strapi-entry-title">{isNew ? 'Create an entry' : (title || 'Edit blog')}</h2>
-          <small className="strapi-entry-api-id">API ID: blog · /blog/{slug || blog.slug || 'slug'}</small>
+          <h2 className="strapi-entry-title">{isNew ? 'Create New Blog Post' : (title || 'Edit blog')}</h2>
+          <small className="strapi-entry-api-id">/blog/{slug || blog.slug || 'slug'}</small>
         </div>
         <div className="admin-editor-actions">
           {!isNew && (
