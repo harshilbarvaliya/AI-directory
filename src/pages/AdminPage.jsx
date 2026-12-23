@@ -80,6 +80,8 @@ export default function AdminPage() {
   );
   const [actionNotice, setActionNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', 'light');
@@ -556,6 +558,46 @@ export default function AdminPage() {
     }
   };
 
+  const requestDeleteSubmission = (id, toolName) => new Promise((resolve) => {
+    setDeleteConfirm({
+      title: 'Delete Submission?',
+      itemName: toolName || `Submission #${id}`,
+      message: 'This will permanently delete the submission and any linked tool listing from the directory.',
+      onConfirm: async () => {
+        const ok = await deleteSubmission(id, toolName);
+        resolve(Boolean(ok));
+      },
+      onCancel: () => resolve(false)
+    });
+  });
+
+  const requestDeleteBlogPost = (blog) => {
+    setDeleteConfirm({
+      title: 'Delete Blog Post?',
+      itemName: blog.title || blog.slug,
+      message: 'This blog post will be removed from the live blog library.',
+      onConfirm: () => deleteBlogPost(blog)
+    });
+  };
+
+  const requestDeleteBlogCategory = (cat) => {
+    setDeleteConfirm({
+      title: 'Delete Blog Category?',
+      itemName: cat.name,
+      message: 'This category will be removed from the blog filter and editor dropdown.',
+      onConfirm: () => deleteBlogCategory(cat)
+    });
+  };
+
+  const requestDeleteAuthor = (author) => {
+    setDeleteConfirm({
+      title: 'Delete Author?',
+      itemName: author.name,
+      message: 'This author profile will be permanently deleted.',
+      onConfirm: () => deleteAuthor(author)
+    });
+  };
+
   const notifyAction = (label) => setActionNotice(`${label} can be managed directly in Neon SQL or via /api/admin.`);
 
   if (loading) {
@@ -865,26 +907,26 @@ export default function AdminPage() {
                 blogs={allBlogs}
                 blogCategoriesList={blogCategoriesList}
                 onTogglePublished={toggleBlogPublished}
-                onDelete={deleteBlogPost}
+                onDelete={requestDeleteBlogPost}
               />
             )}
 
             {active === 'BlogCategory' && (
               <BlogCategoriesTableView
                 categories={blogCategoriesList}
-                onDelete={deleteBlogCategory}
+                onDelete={requestDeleteBlogCategory}
               />
             )}
 
             {active === 'AddAuthor' && (
               <AuthorsTableView
                 authors={allAuthors}
-                onDelete={deleteAuthor}
+                onDelete={requestDeleteAuthor}
               />
             )}
 
             {active === 'Submissions' && (
-              <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} onDelete={deleteSubmission} />
+              <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} onDelete={requestDeleteSubmission} />
             )}
 
             {active === 'Messages' && <MessagesAdmin rows={messages} />}
@@ -893,6 +935,58 @@ export default function AdminPage() {
           </>
         )}
       </div>
+
+      {deleteConfirm && (
+        <div
+          className="admin-confirm-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-confirm-title"
+          onClick={() => {
+            if (deleting) return;
+            deleteConfirm.onCancel?.();
+            setDeleteConfirm(null);
+          }}
+        >
+          <div className="admin-confirm-modal" onClick={e => e.stopPropagation()}>
+            <div className="admin-confirm-icon">
+              <Trash2 size={22} />
+            </div>
+            <h3 id="admin-confirm-title">{deleteConfirm.title}</h3>
+            <p className="admin-confirm-target">&ldquo;{deleteConfirm.itemName}&rdquo;</p>
+            <p className="admin-confirm-desc">{deleteConfirm.message}</p>
+            <div className="admin-confirm-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                disabled={deleting}
+                onClick={() => {
+                  deleteConfirm.onCancel?.();
+                  setDeleteConfirm(null);
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm admin-btn-danger"
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  try {
+                    await deleteConfirm.onConfirm?.();
+                  } finally {
+                    setDeleting(false);
+                    setDeleteConfirm(null);
+                  }
+                }}
+              >
+                {deleting ? 'Deleting...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
