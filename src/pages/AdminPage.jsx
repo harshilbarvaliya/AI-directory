@@ -3074,6 +3074,7 @@ function BlogsTableView({ blogs, blogCategoriesList = [], onTogglePublished, onD
       <div className="admin-card-head">
         <div>
           <h2>Blogs</h2>
+          <p>{filtered.length === blogs.length ? `${blogs.length} ${blogs.length === 1 ? 'entry' : 'entries'} found` : `${filtered.length} of ${blogs.length} entries`}</p>
         </div>
         <Link to="/blogs/new" className="btn btn-primary btn-sm">
           <Plus size={14} /> Add New Blog
