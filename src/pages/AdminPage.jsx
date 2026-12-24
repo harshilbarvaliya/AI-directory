@@ -2801,6 +2801,7 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
   const [history, setHistory] = useState([]);
   const [redoStack, setRedoStack] = useState([]);
   const [linkDraft, setLinkDraft] = useState(null);
+  const [imageDraft, setImageDraft] = useState(null);
   const textareaRef = useRef(null);
   const richRef = useRef(null);
   const richSyncingRef = useRef(false);
@@ -2976,6 +2977,10 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
   };
 
   const handleInsertImage = (file) => {
+    saveRichSelection();
+    const el = textareaRef.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
     compressWebpUpload(file, {
       label: 'Inline Image',
       maxWidth: 960,
@@ -2983,15 +2988,47 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
       onError: setImgError,
       onSuccess: (dataUrl, metaInfo) => {
         setImgError('');
-        if (onInlineImagesChange) {
-          const mediaId = `img-${Date.now().toString(36)}`;
-          onInlineImagesChange(prev => ({ ...(prev || {}), [mediaId]: dataUrl }));
-          insertAtCursor(`\n\n![${metaInfo.fileName}](media://${mediaId})\n\n`);
-        } else {
-          insertAtCursor(`\n\n![${metaInfo.fileName}](${dataUrl})\n\n`);
-        }
+        const defaultAlt = String(metaInfo.fileName || '')
+          .replace(/\.webp$/i, '')
+          .replace(/[-_]+/g, ' ')
+          .trim();
+        setImageDraft({
+          dataUrl,
+          fileName: metaInfo.fileName,
+          alt: defaultAlt,
+          start,
+          end
+        });
       }
     });
+  };
+
+  const confirmInsertImage = () => {
+    if (!imageDraft) return;
+    const cleanAlt = (imageDraft.alt || imageDraft.fileName || 'image').trim();
+    let snippet;
+    if (onInlineImagesChange) {
+      const mediaId = `img-${Date.now().toString(36)}`;
+      onInlineImagesChange(prev => ({ ...(prev || {}), [mediaId]: imageDraft.dataUrl }));
+      snippet = `\n\n![${cleanAlt}](media://${mediaId})\n\n`;
+    } else {
+      snippet = `\n\n![${cleanAlt}](${imageDraft.dataUrl})\n\n`;
+    }
+    if (!expanded && mode === 'rich' && richRef.current) {
+      insertAtCursor(snippet);
+    } else {
+      const { start, end } = imageDraft;
+      const next = value.slice(0, start) + snippet + value.slice(end);
+      commitValue(next);
+      requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.focus();
+        const pos = start + snippet.length;
+        el.setSelectionRange(pos, pos);
+      });
+    }
+    setImageDraft(null);
   };
 
   return (
@@ -3097,6 +3134,33 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
             Insert
           </button>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => setLinkDraft(null)}>
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {imageDraft && (
+        <div className="admin-rte-linkbar">
+          <img
+            src={imageDraft.dataUrl}
+            alt={imageDraft.alt || 'Preview'}
+            style={{ width: '44px', height: '32px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
+          />
+          <input
+            type="text"
+            value={imageDraft.alt}
+            onChange={e => setImageDraft(d => ({ ...d, alt: e.target.value }))}
+            onKeyDown={e => {
+              if (e.key === 'Enter') { e.preventDefault(); confirmInsertImage(); }
+              if (e.key === 'Escape') setImageDraft(null);
+            }}
+            placeholder="Enter image Alt text (for SEO & accessibility)..."
+            autoFocus
+          />
+          <button type="button" className="btn btn-primary btn-sm" onClick={confirmInsertImage}>
+            Insert Image
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setImageDraft(null)}>
             Cancel
           </button>
         </div>
