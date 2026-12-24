@@ -19,14 +19,17 @@ export default function PricingCard({ plan }) {
         height: '100%'
       }}
     >
-      {plan.badge && (
-        <div style={{ position: 'absolute', top: '1rem', right: '1rem' }}>
+      <div style={{ minHeight: '28px', marginBottom: '0.65rem', display: 'flex', alignItems: 'center' }}>
+        {plan.badge && (
           <span
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
               fontSize: '0.71875rem',
               fontWeight: '700',
-              padding: '0.25rem 0.65rem',
+              padding: '0.25rem 0.7rem',
               borderRadius: '9999px',
+              whiteSpace: 'nowrap',
               background: plan.popular ? 'linear-gradient(135deg, #6366f1, #8b5cf6)' : 'var(--bg-elevated)',
               color: plan.popular ? '#ffffff' : 'var(--text-primary)',
               border: plan.popular ? 'none' : '1px solid var(--border-subtle)',
@@ -35,23 +38,23 @@ export default function PricingCard({ plan }) {
           >
             {plan.badge}
           </span>
-        </div>
-      )}
+        )}
+      </div>
 
-      <h3 style={{ fontSize: '1.25rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
+      <h3 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--text-primary)', margin: '0 0 0.5rem', lineHeight: '1.3' }}>
         {plan.name}
       </h3>
 
-      <p style={{ fontSize: '0.84375rem', color: 'var(--text-secondary)', minHeight: '42px', marginBottom: '1.25rem', lineHeight: '1.5' }}>
+      <p style={{ fontSize: '0.84375rem', color: 'var(--text-secondary)', minHeight: '62px', marginBottom: '1.15rem', lineHeight: '1.5' }}>
         {plan.description}
       </p>
 
       {/* Price */}
-      <div style={{ marginBottom: '1.5rem', display: 'flex', alignItems: 'baseline', gap: '0.375rem' }}>
-        <span style={{ fontSize: '2.25rem', fontWeight: '800', fontFamily: 'Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+      <div style={{ minHeight: '58px', marginBottom: '1.35rem', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.25rem 0.45rem' }}>
+        <span style={{ fontSize: '2.2rem', fontWeight: '800', fontFamily: 'Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.05 }}>
           {plan.price}
         </span>
-        <span style={{ fontSize: '0.84375rem', color: 'var(--text-muted)' }}>
+        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
           {plan.period}
         </span>
       </div>
