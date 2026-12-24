@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="774" viewBox="0 0 1200 774">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#141821"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1f2b"/>
+      <stop offset="100%" stop-color="#151923"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="774" fill="url(#bg)"/>
+  <!-- Left sidebar -->
+  <rect x="0" y="0" width="230" height="774" fill="#0f1219"/>
+  <line x1="230" y1="0" x2="230" y2="774" stroke="#232938" stroke-width="1"/>
+  <!-- Brand -->
+  <circle cx="44" cy="44" r="16" fill="#ffffff"/>
+  <path d="M37 51 L51 37 M38 38 L44 44 M44 44 L50 50" stroke="#0b0d12" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="72" y="50" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700">Grok</text>
+  <!-- Sidebar items -->
+  <rect x="18" y="88" width="194" height="38" rx="10" fill="#1e2433"/>
+  <text x="34" y="112" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">+ New Chat</text>
+  <text x="26" y="156" fill="#64748b" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1">RECENT</text>
+  <rect x="18" y="170" width="194" height="32" rx="8" fill="#151923"/>
+  <text x="30" y="191" fill="#cbd5e1" font-family="Inter,Arial,sans-serif" font-size="12">Grok Build: SaaS Landing</text>
+  <text x="30" y="228" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">Real-time X market pulse</text>
+  <text x="30" y="260" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">AI code review workflow</text>
+  <text x="30" y="292" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">Cloud agent automation</text>
+  <!-- Top bar -->
+  <rect x="260" y="24" width="130" height="34" rx="17" fill="#1a1f2b" stroke="#2c3447"/>
+  <text x="284" y="46" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">Grok 3</text>
+  <circle cx="364" cy="41" r="4" fill="#22c55e"/>
+  <rect x="1038" y="24" width="130" height="34" rx="17" fill="#ffffff"/>
+  <text x="1073" y="46" fill="#0b0d12" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">Upgrade</text>
+  <!-- Center hero -->
+  <circle cx="715" cy="240" r="28" fill="#ffffff"/>
+  <path d="M703 252 L727 228 M704 229 L715 240 M715 240 L726 251" stroke="#0b0d12" stroke-width="3.6" stroke-linecap="round"/>
+  <text x="715" y="308" text-anchor="middle" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="30" font-weight="700">How can Grok help today?</text>
+  <text x="715" y="338" text-anchor="middle" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="15">Real-time search, Grok Build app hosting, AI images &amp; cloud agents</text>
+  <!-- Prompt box -->
+  <rect x="375" y="374" width="680" height="128" rx="20" fill="url(#card)" stroke="#2d364a" stroke-width="1.5"/>
+  <text x="404" y="414" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="16">Ask anything, or build an app with Grok Build...</text>
+  <!-- Action chips inside prompt -->
+  <rect x="402" y="448" width="112" height="34" rx="10" fill="#232a3b" stroke="#334155"/>
+  <text x="424" y="470" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">Grok Build</text>
+  <rect x="524" y="448" width="116" height="34" rx="10" fill="#232a3b" stroke="#334155"/>
+  <text x="545" y="470" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">DeepSearch</text>
+  <rect x="650" y="448" width="128" height="34" rx="10" fill="#232a3b" stroke="#334155"/>
+  <text x="670" y="470" fill="#e2e8f0" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600">Create Image</text>
+  <circle cx="1018" cy="465" r="18" fill="#ffffff"/>
+  <path d="M1018 473 L1018 457 M1012 463 L1018 457 L1024 463" stroke="#0b0d12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Feature cards -->
+  <rect x="375" y="534" width="214" height="104" rx="14" fill="#131722" stroke="#232938"/>
+  <text x="395" y="566" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Grok Build</text>
+  <text x="395" y="590" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">Code, review &amp; host</text>
+  <text x="395" y="610" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">apps in one place</text>
+
+  <rect x="608" y="534" width="214" height="104" rx="14" fill="#131722" stroke="#232938"/>
+  <text x="628" y="566" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Images &amp; Video</text>
+  <text x="628" y="590" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">Generate visuals and</text>
+  <text x="628" y="610" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">short clips on demand</text>
+
+  <rect x="841" y="534" width="214" height="104" rx="14" fill="#131722" stroke="#232938"/>
+  <text x="861" y="566" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Cloud Agents</text>
+  <text x="861" y="590" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">Automate tasks with</text>
+  <text x="861" y="610" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="12">real-time X context</text>
+</svg>

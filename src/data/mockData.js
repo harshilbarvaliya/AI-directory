@@ -1028,7 +1028,7 @@ export const tools = [
     relatedCategory: "automation-ai-agents",
     industrySlug: "software-saas",
     logo: "https://www.google.com/s2/favicons?domain=grok.com&sz=128",
-    screenshot: "",
+    screenshot: "/assets/tools/grok-preview.svg",
     rating: 4.7,
     reviewsCount: 520,
     pricingType: "Freemium",
