@@ -225,7 +225,7 @@ export default function HomePage() {
         <div className="hero-particle hero-particle-two" />
         <div className="hero-particle hero-particle-three" />
         <div className="container home-hero-inner">
-          <h1><span className="hero-title-main">The <span>AI Tools Directory</span></span><span className="hero-accent-line">to Find &amp; Compare the Best AI Tools</span></h1>
+          <h1><span className="hero-title-main">The <span>Online AI Tools Directory</span></span><span className="hero-accent-line">to Find &amp; Compare the Best AI Tools</span></h1>
           <p>Explore our curated AI tools list and free AI tools directory for writing, coding, marketing, design and research. Compare features, pricing and limitations in one place.</p>
           <SearchBar className="home-hero-search" placeholder="Search AI tools by name, task or category..." showChips={false} />
         </div>
