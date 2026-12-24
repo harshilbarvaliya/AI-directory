@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   ChevronRight,
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import Badge from '../components/common/Badge';
 import NotFoundPage from './NotFoundPage';
-import { tools } from '../data/mockData';
+import { categories, tools } from '../data/mockData';
 import { getMergedToolsList, loadCatalogOverrides } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
@@ -80,8 +81,9 @@ export default function ToolDetailPage() {
   const screenshotUrl = tool.screenshot || `https://image.thum.io/get/width/1200/crop/800/noanimate/${tool.websiteUrl}`;
   const liveCandidates = mergedTools.filter(t => t.published !== false && t.id !== tool.id);
   const explicitPromoted = liveCandidates.filter(t => t.sponsored);
-  const promotedTools = (explicitPromoted.length > 0 ? explicitPromoted : liveCandidates.filter(t => t.featured)).slice(0, 5);
+  const promotedTools = (explicitPromoted.length > 0 ? explicitPromoted : liveCandidates.filter(t => t.featured)).slice(0, 6);
   const hasExplicitPromoted = explicitPromoted.length > 0;
+  const sidebarCategories = categories.filter(c => c.status !== 'HIDDEN').slice(0, 8);
 
   return (
     <div className="tool-profile-page">
@@ -328,60 +330,104 @@ export default function ToolDetailPage() {
                   {hasExplicitPromoted ? 'Promoted AI tools' : 'Featured AI tools'}
                 </span>
                 <h3 style={{ margin: '0.45rem 0 0.85rem', fontSize: '1.02rem', color: 'var(--tool-ink)' }}>
-                  Recommended tools
+                  {hasExplicitPromoted ? 'Promoted AI Tools' : 'Featured AI Tools'}
                 </h3>
-                <div style={{ display: 'grid', gap: '0.7rem', marginBottom: '1rem' }}>
-                  {promotedTools.map(item => (
-                    <Link
-                      key={item.id}
-                      to={`/tool/${item.slug}`}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.65rem',
-                        padding: '0.6rem 0.7rem',
-                        borderRadius: '10px',
-                        border: '1px solid var(--tool-border)',
-                        background: 'var(--bg-subtle, rgba(79, 70, 229, 0.03))',
-                        textDecoration: 'none',
-                        color: 'var(--tool-ink)'
-                      }}
-                    >
-                      <img
-                        src={item.logo}
-                        alt=""
-                        width="32"
-                        height="32"
-                        loading="lazy"
-                        style={{ borderRadius: '8px', objectFit: 'contain', flexShrink: 0, background: '#fff' }}
-                      />
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
-                          <strong style={{ fontSize: '0.82rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {item.name}
-                          </strong>
-                          <span style={{
-                            fontSize: '0.62rem',
-                            fontWeight: 700,
-                            padding: '0.12rem 0.42rem',
-                            borderRadius: '999px',
-                            background: 'rgba(79, 70, 229, 0.12)',
-                            color: '#4f46e5',
-                            flexShrink: 0
-                          }}>
-                            {hasExplicitPromoted ? 'Promoted' : 'Featured'}
-                          </span>
+                <div style={{ display: 'grid', gap: '0.85rem', marginBottom: '1rem' }}>
+                  {promotedTools.map(item => {
+                    const previewSrc = item.screenshot || (item.websiteUrl ? `https://image.thum.io/get/width/600/crop/360/noanimate/${item.websiteUrl}` : '');
+                    return (
+                      <Link
+                        key={item.id}
+                        to={`/tool/${item.slug}`}
+                        style={{
+                          display: 'block',
+                          borderRadius: '12px',
+                          overflow: 'hidden',
+                          border: '1px solid var(--tool-border)',
+                          background: 'var(--bg-subtle, rgba(79, 70, 229, 0.03))',
+                          textDecoration: 'none',
+                          color: 'var(--tool-ink)'
+                        }}
+                      >
+                        {previewSrc && (
+                          <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: 'rgba(15, 23, 42, 0.06)' }}>
+                            <img
+                              src={previewSrc}
+                              alt={`${item.name} preview`}
+                              loading="lazy"
+                              decoding="async"
+                              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                            />
+                          </div>
+                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.7rem' }}>
+                          <img
+                            src={item.logo}
+                            alt=""
+                            width="30"
+                            height="30"
+                            loading="lazy"
+                            style={{ borderRadius: '8px', objectFit: 'contain', flexShrink: 0, background: '#fff' }}
+                          />
+                          <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
+                              <strong style={{ fontSize: '0.82rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {item.name}
+                              </strong>
+                              <span style={{
+                                fontSize: '0.6rem',
+                                fontWeight: 700,
+                                padding: '0.12rem 0.42rem',
+                                borderRadius: '999px',
+                                background: 'rgba(79, 70, 229, 0.12)',
+                                color: '#4f46e5',
+                                flexShrink: 0
+                              }}>
+                                {hasExplicitPromoted ? 'Promoted' : 'Featured'}
+                              </span>
+                            </div>
+                            <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--tool-faint)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {item.category}
+                            </span>
+                          </div>
                         </div>
-                        <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--tool-faint)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {item.category}
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
+                      </Link>
+                    );
+                  })}
                 </div>
                 <Link to="/promote">Promote your AI tool <ArrowRight size={15} /></Link>
               </section>
             )}
+
+            <section className="tool-profile-side-card tool-profile-categories-card">
+              <span className="tool-profile-section-label">Browse directory</span>
+              <h3 style={{ margin: '0.45rem 0 0.75rem', fontSize: '1.02rem', color: 'var(--tool-ink)' }}>
+                AI Tools Category
+              </h3>
+              <ul style={{ margin: '0 0 1rem', padding: '0.6rem 0', display: 'grid', gap: '0.5rem' }}>
+                {sidebarCategories.map(cat => (
+                  <li key={cat.id} style={{ justifyContent: 'space-between' }}>
+                    <Link
+                      to={`/categories/${cat.slug}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        color: 'var(--tool-ink)',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        textDecoration: 'none'
+                      }}
+                    >
+                      <span>{cat.name}</span>
+                      <ArrowUpRight size={14} style={{ color: 'var(--tool-faint)', flexShrink: 0 }} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <Link to="/categories">View all categories <ArrowRight size={15} /></Link>
+            </section>
           </aside>
         </div>
 
