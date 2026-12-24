@@ -210,14 +210,6 @@ export default function CompareHubPage() {
     }
   };
 
-  const applyPreset = (slugA, slugB) => {
-    const updated = [slugA, slugB];
-    setSelectedSlugs(updated);
-    setShowComparison(true);
-    setSearchParams({ tools: updated.join(',') }, { replace: true });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <div className="page-wrapper container">
       <div className="page-hero">
