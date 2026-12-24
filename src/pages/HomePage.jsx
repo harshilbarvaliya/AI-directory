@@ -200,8 +200,8 @@ export default function HomePage() {
         <div className="hero-particle hero-particle-two" />
         <div className="hero-particle hero-particle-three" />
         <div className="container home-hero-inner">
-          <h1><span className="hero-title-main">Find and Compare <span>AI Tools</span></span><span className="hero-accent-line">for Work and Business</span></h1>
-          <p>Discover AI software for writing, coding, marketing, design and research. Compare features, pricing, free plans and practical limitations before you choose.</p>
+          <h1><span className="hero-title-main">The <span>AI Tools Directory</span></span><span className="hero-accent-line">to Find &amp; Compare the Best AI Tools</span></h1>
+          <p>Explore our curated AI tools list and free AI tools directory for writing, coding, marketing, design and research. Compare features, pricing and limitations in one place.</p>
           <SearchBar className="home-hero-search" placeholder="Search AI tools by name, task or category..." showChips={false} />
         </div>
       </section>
@@ -232,9 +232,9 @@ export default function HomePage() {
       <section className="section directory-section directory-section-alt home-category-explorer-section">
         <div className="container">
           <div className="home-category-explorer-head">
-            <span>Browse AI software by category</span>
-            <h2>Explore AI tools for <span>every workflow</span></h2>
-            <p>Compare software for coding, writing, research, design, video and everyday business productivity.</p>
+            <span>Curated AI Tools Directory List</span>
+            <h2>Browse the <span>AI tools list</span> by category</h2>
+            <p>Navigate our structured AI tool directory across coding, writing, research, design, video and everyday business workflows.</p>
           </div>
           <div className="home-category-carousel-wrap">
             <button
@@ -287,9 +287,9 @@ export default function HomePage() {
         <div className="container">
           <div className="popular-tools-head">
             <div>
-              <span>Popular with professionals</span>
-              <h2>Popular AI tools for work</h2>
-              <p>Explore widely used AI software for professional work, creative projects and growing businesses.</p>
+              <span>Top picks on our AI tools website</span>
+              <h2>Best AI tools for work and business</h2>
+              <p>Discover widely used platforms in our Online AI Tools Directory for professional work, creative projects and growing businesses.</p>
             </div>
             <Link to="/categories">View all <ArrowRight size={17} /></Link>
           </div>
@@ -355,7 +355,7 @@ export default function HomePage() {
 
       <section className="section directory-section home-pricing-browse-section" id="pricing">
         <div className="container">
-          <SectionHeader label="Plans and pricing" title="Find AI tools for your budget" description="Compare free, freemium, paid and trial options before choosing a software plan." to="/free-ai-tools" action="View free tools" />
+          <SectionHeader label="Free AI Tools Directory & Plans" title="Browse free and paid AI tools by budget" description="Compare free, freemium, paid and trial options before choosing a software plan." to="/free-ai-tools" action="View free tools" />
           <div className="home-pricing-browse-grid">
             {pricingOptions.map(option => {
               const Icon = option.icon;
@@ -479,8 +479,8 @@ export default function HomePage() {
           </div>
           <div className="home-about-copy">
             <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
-            <p>Online AI Tools Directory is an independent discovery and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
-            <p>Listings are grouped by task, category, role and pricing model. Product details may come from official sources or founder submissions; hands-on editorial conclusions are published separately and only when supported by direct testing.</p>
+            <p>Online AI Tools Directory is an independent AI tools website and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
+            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model — including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
             <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
             <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>
           </div>
@@ -548,7 +548,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="directory-faq-list">
-            <details open><summary>What is an AI tools directory?</summary><p>An AI tools directory groups software by task, category, pricing and use case so you can discover and compare relevant products in one place.</p></details>
+            <details open><summary>What is an AI tools directory?</summary><p>An AI tools directory (or AI tool directory) is an organized AI tools website that groups the best AI tools into a searchable AI tools directory list by task, category, pricing and use case.</p></details>
             <details><summary>How should I compare AI tools?</summary><p>Compare the features you need, total subscription cost, free-plan limits, privacy terms, support and fit with your existing workflow.</p></details>
             <details><summary>Does payment improve organic ranking?</summary><p>No. Sponsored placements are clearly marked and kept separate from organic listings and editorial conclusions.</p></details>
             <details><summary>Can I find free AI tools?</summary><p>Yes. Use the pricing filters or Free Tools page to compare products with free or freemium access.</p></details>

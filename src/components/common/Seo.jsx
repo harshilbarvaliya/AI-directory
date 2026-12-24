@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 
 const staticSeo = {
-  '/': ['Find and Compare AI Tools for Work | Online AI Tools Directory', 'Compare AI software for coding, writing, marketing, design, research and business. Explore features, pricing, free plans and practical limitations.'],
+  '/': ['Online AI Tools Directory — Best AI Tools & Free AI Tools Directory List', 'Explore Online AI Tools Directory — your trusted AI tools website and curated AI tools list to find and compare the best AI tools, free plans, pricing and workflows.'],
   '/categories': ['AI Tool Categories for Work and Creative Tasks | Online AI Tools Directory', 'Explore AI software categories including coding, writing, design, video, research, marketing, customer support and music.'],
   '/industries': ['AI Tools by Industry | Online AI Tools Directory', 'Explore practical AI software stacks organized by sector, compliance needs, and everyday team workflows.'],
   '/compare-ai-tools': ['Compare AI Tools: Features, Pricing and Best Use Cases', 'Compare AI tools side by side across features, pricing, strengths, limitations and ideal use cases before choosing a product.'],
