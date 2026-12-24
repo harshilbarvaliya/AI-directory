@@ -47,6 +47,16 @@ export async function loadCatalogOverrides() {
   return cachedPromise;
 }
 
+function resolveToolScreenshot(rawScreenshot, websiteUrl) {
+  const cleaned = typeof rawScreenshot === 'string' ? rawScreenshot.trim() : '';
+  if (cleaned) return cleaned;
+  const site = typeof websiteUrl === 'string' ? websiteUrl.trim() : '';
+  if (site && /^https?:\/\//i.test(site)) {
+    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(site)}?w=800`;
+  }
+  return '';
+}
+
 export function clearCatalogOverridesCache() {
   cachedData = null;
   cachedPromise = null;
@@ -62,9 +72,11 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
     ? ['Free', 'Freemium', 'Free Trial'].includes(ex.pricing)
     : tool.freeTrial;
 
+  const resolvedWebsiteUrl = ex.websiteUrl || tool.websiteUrl;
   return {
     ...tool,
     ...ex,
+    screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl),
     name: o?.name || tool.name,
     tagline: o?.tagline || tool.tagline,
     shortDescription: o?.short_description || tool.shortDescription,
@@ -120,6 +132,7 @@ export function getMergedToolsList(toolMap, flagMap) {
         notIdealFor: ex.notIdealFor || '',
         websiteUrl: ex.websiteUrl || '',
         ...ex,
+        screenshot: resolveToolScreenshot(ex.screenshot, ex.websiteUrl),
         name: o.name || o.tool_id,
         tagline: o.tagline || '',
         shortDescription: o.short_description || '',

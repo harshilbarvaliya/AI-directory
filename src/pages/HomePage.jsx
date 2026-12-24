@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, BadgeCheck, BadgePercent, BriefcaseBusiness, Camera,
@@ -29,7 +29,20 @@ export default function HomePage() {
     const step = Math.max(260, el.clientWidth * 0.8);
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
-  const popularTools = tools.slice(0, 8);
+  const [popularOffset, setPopularOffset] = useState(() => Math.floor(Math.random() * 100));
+  const [isPopularHovered, setIsPopularHovered] = useState(false);
+
+  useEffect(() => {
+    if (tools.length <= 8 || isPopularHovered) return undefined;
+    const timer = window.setInterval(() => {
+      setPopularOffset(prev => (prev + 4) % tools.length);
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [tools.length, isPopularHovered]);
+
+  const popularTools = tools.length <= 8
+    ? tools
+    : Array.from({ length: 8 }, (_, idx) => tools[(popularOffset + idx) % tools.length]);
   const latestTools = tools.filter(tool => tool.new).slice(0, 4);
   const marqueeTools = tools.filter(tool => !['jasper', 'canva-magic-studio'].includes(tool.id));
   const populatedCategories = categories
@@ -298,7 +311,11 @@ export default function HomePage() {
             </div>
             <Link to="/categories">View all <ArrowRight size={17} /></Link>
           </div>
-          <div className="popular-tools-grid">
+          <div
+            className="popular-tools-grid"
+            onMouseEnter={() => setIsPopularHovered(true)}
+            onMouseLeave={() => setIsPopularHovered(false)}
+          >
             {popularTools.map(tool => {
               const domain = tool.websiteUrl ? tool.websiteUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : '';
               return (
