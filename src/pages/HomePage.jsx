@@ -290,7 +290,7 @@ export default function HomePage() {
                         </Link>
                       )) : <div><strong>No published tools yet</strong><span>This category is ready for future listings.</span></div>}
                     </div>
-                    <Link className="home-category-panel-action" to={`/categories/${category.slug}`}>View category <ArrowRight size={14} /></Link>
+                    <Link className="home-category-panel-action" to={`/categories/${category.slug}`} aria-label={`View ${category.name} category`}>View category <ArrowRight size={14} aria-hidden="true" /></Link>
                   </article>
                 );
               })}
