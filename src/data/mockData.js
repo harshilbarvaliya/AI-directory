@@ -741,30 +741,90 @@ export const tools = [
     id: "chatgpt",
     name: "ChatGPT",
     tagline: "OpenAI's everyday AI assistant for writing, analysis, coding, search, and creative work",
+    shortDescription: "ChatGPT is OpenAI's all-in-one AI assistant for writing, web research, Codex coding automation, image creation, and team workspaces.",
+    fullDescription: "ChatGPT brings conversational reasoning, web search, image generation, voice chat, and coding automation into a single workspace. In our hands-on review (verified 24 Dec 2026), it stands out as the broadest everyday assistant—handling everything from quick drafts on the Go tier to agentic multi-step file workflows and Codex coding on Plus and Business.\n\n## Verified Pricing & Plans (Dec 2026)\n- **Go (₹399/mo, incl. GST):** Expanded message limits, image creation, memory, and voice chats (ad-supported).\n- **Plus (₹1,999/mo, incl. GST):** Ad-free access to advanced models, Dots proactive assistant, higher-quality image creation, agentic actions across apps/files, Codex coding automation, larger projects, and 20 GB storage.\n- **Business (₹2,250/mo Standard · ₹11,250/mo Premium seat):** ChatGPT Space, SAML/SSO/MFA, Google Workspace/Slack/GitHub/Microsoft 365 connectors, no training on business data by default, and Skydive computer control on Premium.",
     slug: "chatgpt",
-    category: "Productivity & Research",
+    category: "Productivity, Research & Search",
     categorySlug: "productivity-search",
+    relatedCategory: "chatbots-ai-assistants",
+    industrySlug: "software-saas",
     logo: "https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128",
     screenshot: "/assets/tools/chatgpt-preview.jpg",
     rating: 4.9,
     reviewsCount: 1280,
     pricingType: "Freemium",
-    startingPrice: "Free",
+    startingPrice: "Free (Go ₹399/mo · Plus ₹1,999/mo)",
     freeTrial: true,
     verified: true,
     sponsored: false,
     trending: true,
     new: false,
     featured: true,
-    tasks: ["Automate Deep Web Research", "Write Long-Form SEO Articles", "Generate Full-Stack Code & UI"],
+    accessTags: ["Mobile App", "Browser Extension", "API"],
+    tasks: [
+      "Automate Deep Web Research",
+      "Write Long-Form SEO Articles",
+      "Generate Full-Stack Code & UI"
+    ],
     features: [
       "Conversational help for writing, planning, coding, and learning",
-      "Analyze uploaded files and images",
-      "Search the web with cited sources",
-      "Voice conversations and image generation"
+      "Codex coding automation and agentic actions across files",
+      "Search the web with cited sources and high-quality image generation",
+      "ChatGPT Space, 20 GB project storage, and enterprise connectors"
     ],
-    bestFor: "People and teams who want one flexible assistant for everyday knowledge work",
-    notIdealFor: "Workflows that require a self-hosted or offline model",
+    keyFeatures: [
+      {
+        title: "Codex & Agentic File Workflows",
+        description: "Automate coding tasks, run multi-step actions across uploaded files, and organize work inside larger projects with 20 GB storage."
+      },
+      {
+        title: "Dots Proactive Assistant & Memory",
+        description: "Keep context across sessions with expanded memory and proactive workflow suggestions on Plus and Business."
+      },
+      {
+        title: "Image Creation & Voice Conversations",
+        description: "Generate high-quality images and hold natural voice chats across web, desktop, and mobile apps."
+      },
+      {
+        title: "Business Workspaces & Connectors",
+        description: "Connect Google Workspace, Slack, GitHub, and Microsoft 365 with SAML SSO, MFA, and zero default training on business data."
+      }
+    ],
+    pros: [
+      "Most versatile all-in-one toolkit covering writing, coding (Codex), images, and voice",
+      "Affordable Go tier (₹399/mo) for casual users and feature-rich Plus (₹1,999/mo) ad-free",
+      "Strong team security with SSO, MFA, and no model training on Business data",
+      "Direct integrations with Google Workspace, Slack, GitHub, and Microsoft 365"
+    ],
+    cons: [
+      "The ₹399/mo Go plan is ad-supported",
+      "Skydive computer control and no-limit usage require the ₹11,250/mo Business Premium seat",
+      "Can occasionally sound formulaic on long-form writing without clear style prompts"
+    ],
+    faqs: [
+      {
+        q: "How much does ChatGPT cost in India (Dec 2026)?",
+        a: "Alongside free access, ChatGPT lists Go at ₹399/month (ad-supported), Plus at ₹1,999/month (ad-free with Codex, Dots, and 20 GB storage), and Business from ₹2,250/month per Standard seat (all inclusive of GST)."
+      },
+      {
+        q: "Does the ChatGPT Go plan show ads?",
+        a: "Yes. OpenAI notes that the ₹399/month Go plan may include ads, whereas Plus (₹1,999/mo) and Business plans are completely ad-free."
+      },
+      {
+        q: "Does ChatGPT train on Business account data?",
+        a: "No. On ChatGPT Business, OpenAI excludes business workspace data from model training by default and includes SAML, SSO, and MFA."
+      }
+    ],
+    bestFor: "Individuals and teams wanting one flexible assistant for writing, Codex coding, image creation, and workplace connectors",
+    notIdealFor: "Teams requiring a completely offline or self-hosted open-weight model",
+    metaTitle: "ChatGPT Review (2026): Verified Pricing, Features, Pros & Cons | Online AI Tools Directory",
+    metaDescription: "Hands-on ChatGPT overview with verified Dec 2026 pricing (Go ₹399, Plus ₹1,999, Business ₹2,250), Codex, Dots, pros, cons, and alternatives.",
+    metaKeywords: "ChatGPT, ChatGPT Go pricing, ChatGPT Plus price, OpenAI ChatGPT review, Codex",
+    socialLinks: {
+      youtube: "https://www.youtube.com/@OpenAI",
+      twitter: "https://x.com/OpenAI",
+      linkedin: "https://www.linkedin.com/company/openai/"
+    },
     websiteUrl: "https://chatgpt.com"
   },
   {
@@ -772,7 +832,7 @@ export const tools = [
     name: "Claude",
     tagline: "Anthropic's thoughtful AI assistant for long-context writing, coding, and document analysis",
     shortDescription: "Claude is an AI assistant built by Anthropic for long-context reasoning, clean writing, complex coding, and deep document analysis across web, desktop, mobile, and API.",
-    fullDescription: "Claude is Anthropic's flagship AI assistant designed for high-accuracy writing, software engineering, research synthesis, and multi-document analysis. With a large context window, Artifacts workspace for live code and document previews, Projects for persistent team knowledge, and strong instruction-following, Claude helps writers, analysts, founders, and developers produce reliable work with less editing.\n\n## What Makes Claude Stand Out?\n- **Long-Context Accuracy:** Upload lengthy PDFs, contracts, codebases, or research papers and ask nuanced follow-up questions with minimal drift.\n- **Artifacts & Coding:** Generate interactive React components, SVG diagrams, HTML prototypes, and full-stack code side by side in real time.\n- **Natural Tone & Safety:** Produces clear, structured prose without repetitive filler, backed by Anthropic's Constitutional AI principles.",
+    fullDescription: "Claude is Anthropic's flagship AI assistant built for high-accuracy writing, software engineering, research synthesis, and multi-document analysis. Checked against Anthropic's live pricing on 24 Dec 2026, Claude pairs a clean, distraction-free workspace with Extended Thinking, built-in web search, Claude Design/Slides/Docs, and codebase-level tools like Claude Code.\n\n## Verified Pricing & Plans (Dec 2026)\n- **Free (₹0):** Chat on web, iOS, Android, and desktop; generate code and visualize data; connect Slack & Google Workspace; Extended Thinking; built-in web search; Claude Design, Slides, and Docs.\n- **Pro (₹2,399/mo, incl. GST · Save 17% yearly):** Everything in Free plus Claude Duet proactive agent, Claude Code directly in your codebase, Claude Data, higher usage limits, and access to more Claude models.\n- **Max & Ultra (From ₹11,999/mo, incl. GST):** Up to 10x Pro usage weekly, recommended for Claude Code and long-running tasks, early access, and priority traffic access.",
     slug: "claude",
     category: "Productivity, Research & Search",
     categorySlug: "productivity-search",
@@ -783,7 +843,7 @@ export const tools = [
     rating: 4.8,
     reviewsCount: 940,
     pricingType: "Freemium",
-    startingPrice: "Free ($20/mo Pro)",
+    startingPrice: "Free (Pro ₹2,399/mo · Max ₹11,999/mo)",
     freeTrial: true,
     verified: true,
     sponsored: false,
@@ -835,7 +895,7 @@ export const tools = [
     faqs: [
       {
         q: "Is Claude free to use?",
-        a: "Yes. Claude offers a Free plan on claude.ai with daily message limits. Paid plans like Claude Pro ($20/mo) and Team unlock higher usage, Projects, and priority access."
+        a: "Yes. Claude offers a ₹0 Free plan on web, iOS, Android, and desktop with web search, Extended Thinking, and Slack/Google Workspace connections. Paid plans start with Pro at ₹2,399/month and Max/Ultra from ₹11,999/month (incl. GST)."
       },
       {
         q: "What is Claude best used for?",
@@ -955,6 +1015,94 @@ export const tools = [
       linkedin: "https://www.linkedin.com/company/cursor-ai/"
     },
     websiteUrl: "https://cursor.com"
+  },
+  {
+    id: "grok",
+    name: "Grok",
+    tagline: "xAI's real-time AI assistant for chat, Grok Build, image/video creation, and cloud agents",
+    shortDescription: "Grok by xAI combines real-time X-connected chat, Grok Build agentic coding, AI image and video generation, and cloud automations across web and X.",
+    fullDescription: "Grok is xAI's conversational and builder platform tightly integrated with real-time X data and developer workflows. Verified against grok.com/pricing on 24 Dec 2026, Grok spans everything from a $0/month free tier to Premium ($30/mo), Super ($100/mo), and Ultra ($200/mo) with Grok Build, code & app hosting, AI code review, and cloud agents.\n\n## Verified Pricing & Plans (Dec 2026)\n- **Free ($0/mo):** Limited chat requests, limited Grok Build agent requests, plus X post, reply, and follow.\n- **Plus ($8/mo):** Shared AI usage pool, Grok Chat, Grok Build, Grok API access, and X Premium checkmark with fewer timeline ads.\n- **Premium ($30/mo · Most Popular):** 4x usage vs Plus, Grok Bot, latest Grok models, AI image & video creation, code & app hosting, AI code review, and cloud agents & automations.\n- **Super ($100/mo) & Ultra ($200/mo):** 15x to 50x usage limits, faster peak-time responses, early feature access, and ad-free X scrolling on Ultra.",
+    slug: "grok",
+    category: "Chatbots & AI Assistants",
+    categorySlug: "chatbots-assistants",
+    relatedCategory: "automation-ai-agents",
+    industrySlug: "software-saas",
+    logo: "https://www.google.com/s2/favicons?domain=grok.com&sz=128",
+    screenshot: "",
+    rating: 4.7,
+    reviewsCount: 520,
+    pricingType: "Freemium",
+    startingPrice: "Free ($8/mo Plus · $30/mo Premium)",
+    freeTrial: false,
+    verified: true,
+    sponsored: false,
+    trending: true,
+    new: true,
+    featured: true,
+    accessTags: ["Mobile App", "API"],
+    tasks: [
+      "Real-Time Web & X Research",
+      "Build & Host Apps with Grok Build",
+      "Generate AI Images & Videos"
+    ],
+    features: [
+      "Grok Chat with real-time information and latest Grok models",
+      "Grok Build, code & app hosting, and AI code review",
+      "AI image and video generation on Premium+",
+      "Cloud agents, automations, and Grok API access"
+    ],
+    keyFeatures: [
+      {
+        title: "Grok Build & App Hosting",
+        description: "Build apps with agentic coding, run automated AI code reviews, and host projects directly on Premium ($30/mo) and above."
+      },
+      {
+        title: "AI Image & Video Generation",
+        description: "Create visual assets and short AI videos directly inside Grok alongside text chat."
+      },
+      {
+        title: "Cloud Agents & Automations",
+        description: "Run automated workflows and Grok Bot tasks with 4x to 50x higher usage pools on Premium, Super, and Ultra."
+      },
+      {
+        title: "Bundled X Features",
+        description: "Paid tiers include X perks such as the Premium checkmark, fewer ads, creator analytics, and ad-free scrolling on Ultra."
+      }
+    ],
+    pros: [
+      "Clear tiered pricing from $0 Free and $8 Plus up to $200 Ultra",
+      "Combines chat, Grok Build app hosting, AI code review, and image/video generation",
+      "Direct API access included starting on the $8/month Plus tier",
+      "Real-time awareness of live X discussions and breaking topics"
+    ],
+    cons: [
+      "Cloud agents, app hosting, and AI video features require the $30/mo Premium plan or higher",
+      "Third-party models inside Grok Build are billed separately",
+      "Free tier AI usage is strictly limited"
+    ],
+    faqs: [
+      {
+        q: "How much does Grok cost (Dec 2026)?",
+        a: "Grok offers a $0/month Free plan, Plus at $8/month, Premium at $30/month (Most Popular), Super at $100/month, and Ultra at $200/month."
+      },
+      {
+        q: "What is included in Grok Premium ($30/mo)?",
+        a: "Premium includes 4x usage compared to Plus, Grok Bot, latest Grok models, AI image and video creation, code & app hosting, AI code review, and cloud agents."
+      },
+      {
+        q: "Does Grok include API access?",
+        a: "Yes. Grok API access is unlocked starting on the $8/month Plus plan, while third-party models in Grok Build are billed separately."
+      }
+    ],
+    bestFor: "Creators, developers, and X power users who want real-time AI chat, Grok Build app hosting, and media generation in one subscription",
+    notIdealFor: "Teams that need deep Microsoft 365 / Google Workspace document integrations rather than X-connected workflows",
+    metaTitle: "Grok Review (2026): Verified Pricing ($0–$200), Grok Build & Features | Online AI Tools Directory",
+    metaDescription: "Explore Grok by xAI — verified Dec 2026 pricing (Free, Plus $8, Premium $30, Super $100, Ultra $200), Grok Build, cloud agents, pros, and cons.",
+    metaKeywords: "Grok AI, Grok pricing, Grok Build, xAI Grok review, Grok Premium",
+    socialLinks: {
+      twitter: "https://x.com/grok"
+    },
+    websiteUrl: "https://grok.com"
   }
 ];
 
