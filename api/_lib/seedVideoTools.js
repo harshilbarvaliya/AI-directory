@@ -1,4 +1,5 @@
 const MIGRATION_ID = 'seed_video_tools_v1';
+const MIGRATION_V2_ID = 'seed_video_tools_v2_structured_fields';
 
 const VIDEO_TOOLS = [
   {
@@ -22,10 +23,10 @@ const VIDEO_TOOLS = [
     featured: true,
     subcategories: ['Text to Video', 'Image to Video', 'Video Editing'],
     keyFeatures: [
-      'Text-to-video and image-to-video generation',
-      'Camera motion and Motion Brush controls',
-      'Browser-based rotoscoping, inpainting, and background removal',
-      'Multi-track web timeline for assembling short AI clips',
+      { title: 'Text & Image to Video', description: 'Generate short motion clips from text prompts or animate static reference frames.' },
+      { title: 'Camera & Motion Brush', description: 'Direct camera pans, zooms, and localized movement inside specific parts of a scene.' },
+      { title: 'Browser Cleanup Tools', description: 'Handle rotoscoping, inpainting, and background removal without desktop plugins.' },
+      { title: 'Web Timeline Assembly', description: 'Combine generated shots, audio, and trims in a browser-based editor.' },
     ],
     pros: [
       'Combines generative video models with practical editing and cleanup utilities in one workspace',
@@ -46,8 +47,8 @@ const VIDEO_TOOLS = [
         a: 'Yes, Runway offers a free entry tier with limited credits alongside paid monthly plans. Check runwayml.com/pricing for current credit limits and watermark rules.',
       },
     ],
-    bestFor: ['Filmmakers and motion designers prototyping scenes', 'Creative agencies producing short social or concept clips'],
-    notIdealFor: ['Long-form narrative editing that needs heavy local NLE performance', 'Teams expecting zero-iteration one-click full movies'],
+    bestFor: 'Filmmakers, motion designers, and creative agencies prototyping scenes or generating short B-roll in the browser.',
+    notIdealFor: 'Long-form narrative editing that requires heavy local NLE performance or one-click full-length movies.',
   },
   {
     toolId: 'kling-ai',
@@ -70,10 +71,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Text to Video', 'Image to Video', 'Lip Sync'],
     keyFeatures: [
-      'Text-to-video and image-to-video generation',
-      'Start and end frame conditioning for controlled transitions',
-      'Built-in character lip sync from audio clips',
-      'Camera movement presets and aspect-ratio controls',
+      { title: 'Text & Image to Video', description: 'Generate fluid video shots from text descriptions or uploaded reference images.' },
+      { title: 'Start & End Keyframes', description: 'Anchor beginning and ending frames to guide transitions and subject consistency.' },
+      { title: 'Character Lip Sync', description: 'Match character mouth movements to uploaded dialogue or voiceover tracks.' },
+      { title: 'Camera & Aspect Controls', description: 'Pick camera motion presets and social or widescreen aspect ratios.' },
     ],
     pros: [
       'Handles human motion and fabric or object physics more naturally than many older generators',
@@ -94,8 +95,8 @@ const VIDEO_TOOLS = [
         a: 'Yes, it includes lip-sync tools to match character mouth movements to uploaded voice or dialogue audio.',
       },
     ],
-    bestFor: ['Visual storytellers testing character motion and lip sync', 'Social creators turning still illustrations or photos into short clips'],
-    notIdealFor: ['Teams needing strict enterprise compliance documentation upfront', 'Full timeline video editing with multi-track audio'],
+    bestFor: 'Visual storytellers and social creators animating illustrations, product photos, or short character lip-sync clips.',
+    notIdealFor: 'Teams needing multi-track desktop NLE editing or strict enterprise compliance documentation upfront.',
   },
   {
     toolId: 'luma-dream-machine',
@@ -118,10 +119,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Text to Video', 'Image to Video', 'Video Generation'],
     keyFeatures: [
-      'Text-to-video and image-to-video generation',
-      'First-frame and last-frame keyframe interpolation',
-      'Natural-language camera motion prompts',
-      'Fast preview generation for visual brainstorming',
+      { title: 'Text & Image Generation', description: 'Turn short prompts or still concept art into smooth, cinematic video clips.' },
+      { title: 'Keyframe Bridging', description: 'Upload both start and end frames to interpolate cleanly between two compositions.' },
+      { title: 'Natural Camera Prompts', description: 'Control pans, orbits, and dolly shots directly from plain-language directions.' },
+      { title: 'Rapid Visual Iteration', description: 'Generate fast previews for moodboards, ad hooks, and pitch decks.' },
     ],
     pros: [
       'Smooth camera pans and natural lighting transitions on landscape and product shots',
@@ -142,8 +143,8 @@ const VIDEO_TOOLS = [
         a: 'Current plans, credit allowances, and commercial rights are listed at lumalabs.ai/pricing.',
       },
     ],
-    bestFor: ['Designers animating moodboards and concept frames', 'Marketers creating short atmospheric B-roll'],
-    notIdealFor: ['Talking-head presenter videos with long scripts', 'Precision frame-by-frame compositing'],
+    bestFor: 'Designers animating moodboards and concept frames, and marketers creating short atmospheric B-roll.',
+    notIdealFor: 'Talking-head presenter videos with long scripts or precision frame-by-frame compositing.',
   },
   {
     toolId: 'heygen',
@@ -166,10 +167,10 @@ const VIDEO_TOOLS = [
     featured: true,
     subcategories: ['AI Avatars', 'Video Translation', 'Marketing Videos'],
     keyFeatures: [
-      'Stock and custom AI presenter avatars',
-      'One-click video translation with voice and lip-sync matching',
-      'Script-to-video editor with slide and screen overlays',
-      'API and batch personalization workflows for outreach',
+      { title: 'Stock & Custom Avatars', description: 'Create spokesperson videos from studio avatars or a custom digital twin.' },
+      { title: 'AI Video Translation', description: 'Dub existing videos into new languages with matched voice tone and lip sync.' },
+      { title: 'Script-to-Video Studio', description: 'Combine presenters, slides, and screen overlays in a browser editor.' },
+      { title: 'Personalized Outreach', description: 'Automate custom intro clips and campaign variations via templates and API.' },
     ],
     pros: [
       'Very strong lip-sync realism for talking-head product explainers and localized clips',
@@ -190,8 +191,8 @@ const VIDEO_TOOLS = [
         a: 'HeyGen provides a limited free tier so you can test avatars and rendering before upgrading on heygen.com/pricing.',
       },
     ],
-    bestFor: ['Growth and marketing teams localizing product videos', 'Founders and sales teams recording repeatable explainer updates'],
-    notIdealFor: ['Cinematic storytelling or complex multi-angle filmmaking', 'Teams wanting raw frame-level NLE timeline control'],
+    bestFor: 'Growth, marketing, and sales teams localizing product videos or recording repeatable explainer updates.',
+    notIdealFor: 'Cinematic storytelling, multi-angle filmmaking, or editors needing raw frame-level NLE timeline control.',
   },
   {
     toolId: 'synthesia',
@@ -214,10 +215,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['AI Avatars', 'Training Videos', 'Text to Video'],
     keyFeatures: [
-      'Studio-style AI avatars with natural gestures and voiceovers',
-      'Slide-based script editor with brand kits and screen overlays',
-      'Multi-language dubbing and closed captions for global teams',
-      'Team collaboration, comments, and SCORM-friendly training exports',
+      { title: 'Studio AI Presenters', description: 'Deliver training scripts with consistent lighting, gestures, and multilingual voices.' },
+      { title: 'Slide & Brand Editor', description: 'Build lessons from scripts, screen recordings, and reusable company brand kits.' },
+      { title: '100+ Language Localization', description: 'Translate training modules and closed captions for global workforces.' },
+      { title: 'LMS & Team Workflows', description: 'Collect reviewer comments and export courses ready for corporate LMS platforms.' },
     ],
     pros: [
       'Makes updating outdated onboarding or compliance videos fast and inexpensive',
@@ -238,8 +239,8 @@ const VIDEO_TOOLS = [
         a: 'Yes. You simply edit the script text on that slide and re-render the video.',
       },
     ],
-    bestFor: ['Corporate training, HR onboarding, and SaaS help centers', 'Global teams publishing documentation in multiple languages'],
-    notIdealFor: ['Short-form TikTok/Reels creators', 'Narrative film or character animation projects'],
+    bestFor: 'Corporate L&D, HR onboarding, and global SaaS teams maintaining multilingual training libraries.',
+    notIdealFor: 'Short-form TikTok or Reels creators and narrative character animation projects.',
   },
   {
     toolId: 'descript',
@@ -262,10 +263,10 @@ const VIDEO_TOOLS = [
     featured: true,
     subcategories: ['Video Editing', 'Transcript Editing', 'Subtitles & Captions'],
     keyFeatures: [
-      'Document-style transcript editing synced to video and audio',
-      'One-click filler word and silence removal',
-      'Studio Sound AI voice isolation and room-echo cleanup',
-      'Automatic burned-in subtitles, screen recording, and Overdub voice fixes',
+      { title: 'Transcript-Based Editing', description: 'Cut video and audio by deleting or rearranging words directly in the transcript.' },
+      { title: 'Filler & Silence Removal', description: 'Strip out "ums", pauses, and retakes across an entire recording in one click.' },
+      { title: 'Studio Sound AI', description: 'Isolate voices and remove room echo or background mic noise automatically.' },
+      { title: 'Captions & Screen Capture', description: 'Record tutorials and export burned-in subtitles for social clips.' },
     ],
     pros: [
       'Cuts rough-cut editing time dramatically for talking-head, interview, and podcast recordings',
@@ -286,8 +287,8 @@ const VIDEO_TOOLS = [
         a: 'Yes, there is a free plan with limited monthly transcription hours. Full export and AI limits are listed at descript.com/pricing.',
       },
     ],
-    bestFor: ['Podcasters, YouTubers, and course creators editing spoken-word video', 'Teams turning webinars and interviews into captioned clips'],
-    notIdealFor: ['High-end cinema colorists and 3D VFX compositors', 'Offline-only editing workflows'],
+    bestFor: 'Podcasters, YouTubers, and course creators editing spoken-word interviews, tutorials, and webinars.',
+    notIdealFor: 'High-end cinema colorists, 3D VFX compositors, or strictly offline editing workflows.',
   },
   {
     toolId: 'capcut',
@@ -310,10 +311,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Video Editing', 'Short-Form Video', 'Subtitles & Captions'],
     keyFeatures: [
-      'Cross-platform editing on web, Windows/Mac, iOS, and Android',
-      'Accurate auto-captions with customizable kinetic text styles',
-      'AI background removal, retouching, and noise reduction',
-      'Ready-made templates and audio beat markers for vertical video',
+      { title: 'Web, Desktop & Mobile', description: 'Edit social and widescreen timelines across browser, Windows, Mac, iOS, and Android.' },
+      { title: 'Styled Auto-Captions', description: 'Transcribe speech and apply animated subtitle styles in seconds.' },
+      { title: 'AI Cutout & Cleanup', description: 'Remove backgrounds without a green screen and clean up noisy voice tracks.' },
+      { title: 'Short-Form Templates', description: 'Speed up Reels and Shorts with beat markers, transitions, and effects.' },
     ],
     pros: [
       'Very fast learning curve for creators moving from phone editing to desktop',
@@ -334,8 +335,8 @@ const VIDEO_TOOLS = [
         a: 'Yes, its Auto Captions tool transcribes spoken audio and styles timed captions on your timeline.',
       },
     ],
-    bestFor: ['TikTok, Reels, and YouTube Shorts creators', 'Social media managers needing fast branded captions and cuts'],
-    notIdealFor: ['Broadcast or cinema post-production pipelines', 'Teams needing strict open-source or offline enterprise compliance'],
+    bestFor: 'TikTok, Reels, and YouTube Shorts creators and social media managers needing fast branded captions and cuts.',
+    notIdealFor: 'Broadcast or cinema post-production pipelines or teams needing strict offline enterprise compliance.',
   },
   {
     toolId: 'opusclip',
@@ -358,10 +359,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Video Repurposing', 'Short-Form Video', 'Subtitles & Captions'],
     keyFeatures: [
-      'AI clip curation that finds standalone highlights in long videos',
-      'Active-speaker auto-reframing for 9:16 vertical feeds',
-      'Animated word-by-word captions and brand templates',
-      'Direct scheduling and XML/timeline export options on higher tiers',
+      { title: 'AI Highlight Curation', description: 'Scan long recordings to surface standalone hooks and topic segments.' },
+      { title: 'Active-Speaker Reframing', description: 'Track speakers automatically into vertical 9:16 framing for mobile feeds.' },
+      { title: 'Dynamic Brand Captions', description: 'Add word-by-word animated subtitles using saved brand fonts and colors.' },
+      { title: 'Timeline & Social Export', description: 'Tweak trims in the web editor, schedule posts, or export XML timelines.' },
     ],
     pros: [
       'Turns long podcasts, streams, and webinars into ready-to-review Shorts in minutes',
@@ -382,8 +383,8 @@ const VIDEO_TOOLS = [
         a: 'Yes, OpusClip includes an editor to tweak transcript text, caption styling, and framing before exporting.',
       },
     ],
-    bestFor: ['Podcasters and creators scaling short-form distribution', 'B2B marketing teams repurposing webinars and founder interviews'],
-    notIdealFor: ['Music videos or silent B-roll montages without speech', 'Custom frame-by-frame motion design'],
+    bestFor: 'Podcasters, creators, and B2B marketing teams repurposing long interviews and webinars into vertical Shorts.',
+    notIdealFor: 'Music videos, silent B-roll montages without speech, or custom frame-by-frame motion design.',
   },
   {
     toolId: 'invideo-ai',
@@ -406,10 +407,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Marketing Videos', 'Text to Video', 'Short-Form Video'],
     keyFeatures: [
-      'Prompt-to-video script, voiceover, and scene assembly',
-      'Natural-language edit commands to adjust tone, pacing, or clips',
-      'Integrated stock media library and AI voice cloning',
-      'Support for both widescreen explainers and vertical social formats',
+      { title: 'Prompt-to-Video Drafts', description: 'Generate a script, AI voiceover, and assembled scene sequence from a topic brief.' },
+      { title: 'Text-Command Revisions', description: 'Edit pacing, intro tone, or individual clips by typing plain-English instructions.' },
+      { title: 'Stock & Voice Integration', description: 'Pair licensed stock footage with AI voices or cloned narration.' },
+      { title: 'Multi-Format Exports', description: 'Produce widescreen explainers or vertical social promos from one workflow.' },
     ],
     pros: [
       'Produces a complete narrated first draft in minutes from a short brief',
@@ -430,8 +431,8 @@ const VIDEO_TOOLS = [
         a: 'It offers a free tier to test generation, while watermark-free exports and higher AI minute quotas require a paid plan at invideo.io/pricing.',
       },
     ],
-    bestFor: ['Small businesses and marketers testing ad and explainer concepts', 'Faceless educational or social video channels'],
-    notIdealFor: ['Custom brand films requiring original cinematography', 'Editors who prefer full manual keyframe control'],
+    bestFor: 'Small businesses, marketers, and faceless educational channels producing scripted ad or explainer drafts fast.',
+    notIdealFor: 'Custom brand films requiring original cinematography or editors who want full manual keyframe control.',
   },
   {
     toolId: 'vyond',
@@ -454,10 +455,10 @@ const VIDEO_TOOLS = [
     featured: false,
     subcategories: ['Animation', 'Explainer Videos', 'Training Videos'],
     keyFeatures: [
-      'AI prompt-and-document-to-storyboard generator (Vyond Go)',
-      'Customizable 2D characters, expressions, props, and camera pans',
-      'Automatic character lip sync from uploaded audio or TTS',
-      'Brand templates, team sharing, and LMS-ready exports',
+      { title: 'Vyond Go Storyboarding', description: 'Turn prompts or uploaded documents into editable character scripts and scenes.' },
+      { title: '2D Character Studio', description: 'Customize outfits, expressions, props, and camera paths across long courses.' },
+      { title: 'Automatic Lip Sync', description: 'Sync character dialogue to uploaded voiceovers or built-in text-to-speech.' },
+      { title: 'Enterprise Brand Kits', description: 'Share approved templates across teams and export LMS-ready training videos.' },
     ],
     pros: [
       'Keeps characters, outfits, and visual style 100% consistent across long courses',
@@ -478,8 +479,8 @@ const VIDEO_TOOLS = [
         a: 'Yes. Drafts created with Vyond Go open inside Vyond Studio where every character, prop, and line of dialogue is editable.',
       },
     ],
-    bestFor: ['L&D, HR, and compliance teams building animated training modules', 'B2B marketers creating clear product explainer stories'],
-    notIdealFor: ['Photorealistic AI video generation', 'Creators looking for a free forever watermark-free editor'],
+    bestFor: 'L&D, HR, compliance teams, and B2B marketers building consistent 2D animated training and explainer videos.',
+    notIdealFor: 'Photorealistic AI video generation or creators looking for a free forever watermark-free editor.',
   },
 ];
 
@@ -492,91 +493,123 @@ export async function seedVideoTools(sql) {
   `;
 
   const existing = await sql`
-    SELECT id FROM app_migrations WHERE id = ${MIGRATION_ID} LIMIT 1
+    SELECT id FROM app_migrations WHERE id IN (${MIGRATION_ID}, ${MIGRATION_V2_ID})
   `;
-  if (existing.length > 0) {
-    return;
-  }
+  const applied = new Set(existing.map((r) => r.id));
 
-  for (const tool of VIDEO_TOOLS) {
-    const extraJson = {
-      slug: tool.toolId,
-      category: 'Video, Voice & Animation',
-      categorySlug: 'video-voice',
-      relatedCategory: tool.relatedCategory,
-      industrySlug: tool.industrySlug,
-      logo: `https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`,
-      screenshot: '',
-      websiteUrl: tool.websiteUrl,
-      pricingUrl: tool.pricingUrl,
-      pricing: tool.pricing,
-      startingPrice: tool.startingPrice,
-      rating: 4.8,
-      reviewsCount: 120,
-      features: tool.subcategories,
-      keyFeatures: tool.keyFeatures,
-      pros: tool.pros,
-      cons: tool.cons,
-      faqs: tool.faqs,
-      tasks: tool.subcategories,
-      bestFor: tool.bestFor,
-      notIdealFor: tool.notIdealFor,
-      metaKeywords: [tool.name, 'Video & Animation', ...tool.subcategories].join(', '),
-      accessTags: [],
-      socialLinks: {},
-      addedBy: 'admin',
-    };
+  if (!applied.has(MIGRATION_ID)) {
+    for (const tool of VIDEO_TOOLS) {
+      const extraJson = {
+        slug: tool.toolId,
+        category: 'Video, Voice & Animation',
+        categorySlug: 'video-voice',
+        relatedCategory: tool.relatedCategory,
+        industrySlug: tool.industrySlug,
+        logo: `https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`,
+        screenshot: '',
+        websiteUrl: tool.websiteUrl,
+        pricingUrl: tool.pricingUrl,
+        pricing: tool.pricing,
+        startingPrice: tool.startingPrice,
+        rating: 4.8,
+        reviewsCount: 120,
+        features: tool.subcategories,
+        keyFeatures: tool.keyFeatures,
+        pros: tool.pros,
+        cons: tool.cons,
+        faqs: tool.faqs,
+        tasks: tool.subcategories,
+        bestFor: tool.bestFor,
+        notIdealFor: tool.notIdealFor,
+        metaKeywords: [tool.name, 'Video & Animation', ...tool.subcategories].join(', '),
+        accessTags: [],
+        socialLinks: {},
+        addedBy: 'admin',
+      };
+
+      await sql`
+        INSERT INTO tool_overrides (
+          tool_id,
+          name,
+          tagline,
+          short_description,
+          full_description,
+          meta_title,
+          meta_description,
+          extra_json,
+          updated_at
+        )
+        VALUES (
+          ${tool.toolId},
+          ${tool.name},
+          ${tool.tagline},
+          ${tool.shortDescription},
+          ${tool.fullDescription},
+          ${tool.metaTitle},
+          ${tool.metaDescription},
+          ${JSON.stringify(extraJson)}::jsonb,
+          NOW()
+        )
+        ON CONFLICT (tool_id) DO NOTHING
+      `;
+
+      await sql`
+        INSERT INTO tool_flags (
+          tool_id,
+          published,
+          verified,
+          sponsored,
+          featured,
+          updated_at
+        )
+        VALUES (
+          ${tool.toolId},
+          TRUE,
+          TRUE,
+          FALSE,
+          ${tool.featured},
+          NOW()
+        )
+        ON CONFLICT (tool_id) DO NOTHING
+      `;
+    }
 
     await sql`
-      INSERT INTO tool_overrides (
-        tool_id,
-        name,
-        tagline,
-        short_description,
-        full_description,
-        meta_title,
-        meta_description,
-        extra_json,
-        updated_at
-      )
-      VALUES (
-        ${tool.toolId},
-        ${tool.name},
-        ${tool.tagline},
-        ${tool.shortDescription},
-        ${tool.fullDescription},
-        ${tool.metaTitle},
-        ${tool.metaDescription},
-        ${JSON.stringify(extraJson)}::jsonb,
-        NOW()
-      )
-      ON CONFLICT (tool_id) DO NOTHING
-    `;
-
-    await sql`
-      INSERT INTO tool_flags (
-        tool_id,
-        published,
-        verified,
-        sponsored,
-        featured,
-        updated_at
-      )
-      VALUES (
-        ${tool.toolId},
-        TRUE,
-        TRUE,
-        FALSE,
-        ${tool.featured},
-        NOW()
-      )
-      ON CONFLICT (tool_id) DO NOTHING
+      INSERT INTO app_migrations (id)
+      VALUES (${MIGRATION_ID})
+      ON CONFLICT (id) DO NOTHING
     `;
   }
 
-  await sql`
-    INSERT INTO app_migrations (id)
-    VALUES (${MIGRATION_ID})
-    ON CONFLICT (id) DO NOTHING
-  `;
+  if (!applied.has(MIGRATION_V2_ID)) {
+    for (const tool of VIDEO_TOOLS) {
+      await sql`
+        UPDATE tool_overrides
+        SET extra_json = jsonb_set(
+          jsonb_set(
+            jsonb_set(
+              extra_json,
+              '{keyFeatures}',
+              ${JSON.stringify(tool.keyFeatures)}::jsonb,
+              true
+            ),
+            '{bestFor}',
+            ${JSON.stringify(tool.bestFor)}::jsonb,
+            true
+          ),
+          '{notIdealFor}',
+          ${JSON.stringify(tool.notIdealFor)}::jsonb,
+          true
+        ),
+        updated_at = NOW()
+        WHERE tool_id = ${tool.toolId}
+      `;
+    }
+
+    await sql`
+      INSERT INTO app_migrations (id)
+      VALUES (${MIGRATION_V2_ID})
+      ON CONFLICT (id) DO NOTHING
+    `;
+  }
 }

@@ -201,12 +201,12 @@ export default function ToolDetailPage() {
               <h2>What you can do with {tool.name}</h2>
               <div className="tool-profile-feature-grid">
                 {(Array.isArray(tool.keyFeatures) && tool.keyFeatures.length > 0
-                  ? tool.keyFeatures
+                  ? tool.keyFeatures.map(f => typeof f === 'string' ? { title: f, description: '' } : f)
                   : featureList.map(f => ({ title: f, description: '' }))
                 ).map((feature, index) => (
-                  <article key={`${feature.title}-${index}`}>
-                    <h3>{feature.title}</h3>
-                    {feature.description && <p>{feature.description}</p>}
+                  <article key={`${feature?.title || index}-${index}`}>
+                    <h3>{feature?.title || ''}</h3>
+                    {feature?.description && <p>{feature.description}</p>}
                   </article>
                 ))}
               </div>
@@ -218,11 +218,11 @@ export default function ToolDetailPage() {
               <div className="tool-profile-fit-grid">
                 <article className="is-positive">
                   <div><Check size={19} /><strong>Best suited to</strong></div>
-                  <p>{tool.bestFor}</p>
+                  <p>{Array.isArray(tool.bestFor) ? tool.bestFor.join('. ') : tool.bestFor}</p>
                 </article>
                 <article className="is-caution">
                   <div><X size={19} /><strong>May not suit</strong></div>
-                  <p>{tool.notIdealFor}</p>
+                  <p>{Array.isArray(tool.notIdealFor) ? tool.notIdealFor.join('. ') : tool.notIdealFor}</p>
                 </article>
               </div>
             </section>
