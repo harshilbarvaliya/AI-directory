@@ -3500,7 +3500,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
                 <div className="admin-field">
                   <label>Short Description *</label>
-                  <textarea rows={2} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." />
+                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." />
                 </div>
               </div>
             </div>
@@ -3666,7 +3666,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                   <label>SEO description</label>
                   <span>{metaDescription.length}/160</span>
                 </div>
-                <textarea rows={3} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} placeholder="SEO description..." />
+                <textarea rows={4} value={metaDescription} onChange={e => setMetaDescription(e.target.value)} placeholder="SEO description..." />
               </div>
 
               <div className="admin-field" style={{ marginTop: '0.85rem' }}>

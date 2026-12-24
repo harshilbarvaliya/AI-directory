@@ -19897,7 +19897,8 @@ main .page-hero-title {
 
 /* Blog Studio Premium Modular Layout */
 .blog-studio-wrap {
-  max-width: 1320px;
+  max-width: none;
+  width: 100%;
 }
 
 .blog-studio-topbar {
