@@ -78,9 +78,10 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
     : tool.freeTrial;
 
   const resolvedWebsiteUrl = ex.websiteUrl || tool.websiteUrl;
-  const sanitizedLogoMeta = ex.logoMeta
-    ? { ...ex.logoMeta, alt: sanitizeImageAlt(ex.logoMeta.alt) }
-    : tool.logoMeta;
+  const isRemovedBase64Logo = typeof ex.logo === 'string' && ex.logo.startsWith('data:image/webp;base64,UklGRgIZAABX');
+  const sanitizedLogoMeta = isRemovedBase64Logo
+    ? tool.logoMeta
+    : (ex.logoMeta ? { ...ex.logoMeta, alt: sanitizeImageAlt(ex.logoMeta.alt) } : tool.logoMeta);
   const sanitizedScreenshotMeta = ex.screenshotMeta
     ? { ...ex.screenshotMeta, alt: sanitizeImageAlt(ex.screenshotMeta.alt) }
     : tool.screenshotMeta;
@@ -88,6 +89,7 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
   return {
     ...tool,
     ...ex,
+    logo: isRemovedBase64Logo ? tool.logo : (ex.logo || tool.logo),
     logoMeta: sanitizedLogoMeta,
     screenshotMeta: sanitizedScreenshotMeta,
     screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl),

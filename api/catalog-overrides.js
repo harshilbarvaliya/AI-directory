@@ -43,10 +43,17 @@ export default async function handler(req, res) {
         : value
     );
 
+    const REMOVED_BASE64_PREFIX = 'data:image/webp;base64,UklGRgIZAABX';
+
     const toolOverrides = rawToolOverrides.map((row) => {
       if (!row?.extra_json) return row;
       const extra = { ...row.extra_json };
-      if (extra.logo) extra.logo = toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
+      if (typeof extra.logo === 'string' && extra.logo.startsWith(REMOVED_BASE64_PREFIX)) {
+        delete extra.logo;
+        delete extra.logoMeta;
+      } else if (extra.logo) {
+        extra.logo = toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
+      }
       if (extra.screenshot) extra.screenshot = toShortImageUrl(extra.screenshot, 'tool', row.tool_id, 'screenshot');
       if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };
       if (extra.screenshotMeta?.alt) extra.screenshotMeta = { ...extra.screenshotMeta, alt: sanitizeAlt(extra.screenshotMeta.alt) };
