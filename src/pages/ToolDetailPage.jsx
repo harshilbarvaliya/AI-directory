@@ -78,6 +78,10 @@ export default function ToolDetailPage() {
   const featureList = tool.features?.length ? tool.features : ['Core product information is being reviewed.'];
   const priceSummary = pricingCopy[tool.pricingType] || `${tool.pricingType} access is currently listed.`;
   const screenshotUrl = tool.screenshot || `https://image.thum.io/get/width/1200/crop/800/noanimate/${tool.websiteUrl}`;
+  const liveCandidates = liveTools.filter(t => t.published !== false && t.id !== tool.id);
+  const explicitPromoted = liveCandidates.filter(t => t.sponsored);
+  const promotedTools = (explicitPromoted.length > 0 ? explicitPromoted : liveCandidates.filter(t => t.featured)).slice(0, 5);
+  const hasExplicitPromoted = explicitPromoted.length > 0;
 
   return (
     <div className="tool-profile-page">
@@ -317,6 +321,67 @@ export default function ToolDetailPage() {
               <p>Claim the profile to request corrections and supply approved product media.</p>
               <Link to="/claim">Claim this listing <ArrowRight size={15} /></Link>
             </section>
+
+            {promotedTools.length > 0 && (
+              <section className="tool-profile-side-card tool-profile-promoted-card">
+                <span className="tool-profile-section-label">
+                  {hasExplicitPromoted ? 'Promoted AI tools' : 'Featured AI tools'}
+                </span>
+                <h3 style={{ margin: '0.45rem 0 0.85rem', fontSize: '1.02rem', color: 'var(--tool-ink)' }}>
+                  Recommended tools
+                </h3>
+                <div style={{ display: 'grid', gap: '0.7rem', marginBottom: '1rem' }}>
+                  {promotedTools.map(item => (
+                    <Link
+                      key={item.id}
+                      to={`/tool/${item.slug}`}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.65rem',
+                        padding: '0.6rem 0.7rem',
+                        borderRadius: '10px',
+                        border: '1px solid var(--tool-border)',
+                        background: 'var(--bg-subtle, rgba(79, 70, 229, 0.03))',
+                        textDecoration: 'none',
+                        color: 'var(--tool-ink)'
+                      }}
+                    >
+                      <img
+                        src={item.logo}
+                        alt=""
+                        width="32"
+                        height="32"
+                        loading="lazy"
+                        style={{ borderRadius: '8px', objectFit: 'contain', flexShrink: 0, background: '#fff' }}
+                      />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
+                          <strong style={{ fontSize: '0.82rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {item.name}
+                          </strong>
+                          <span style={{
+                            fontSize: '0.62rem',
+                            fontWeight: 700,
+                            padding: '0.12rem 0.42rem',
+                            borderRadius: '999px',
+                            background: 'rgba(79, 70, 229, 0.12)',
+                            color: '#4f46e5',
+                            flexShrink: 0
+                          }}>
+                            {hasExplicitPromoted ? 'Promoted' : 'Featured'}
+                          </span>
+                        </div>
+                        <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--tool-faint)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {item.category}
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+                <Link to="/promote">Promote your AI tool <ArrowRight size={15} /></Link>
+              </section>
+            )}
           </aside>
         </div>
 

@@ -6,7 +6,7 @@ import {
   ShieldCheck, BadgeDollarSign, ChevronRight, ChevronDown, Mail, LogOut, MoreHorizontal, ArrowLeft,
   Bold, Italic, Underline, Strikethrough, Link2, List, ListOrdered, Quote, Code, Eye, Trash2,
   Download, Copy, Crop, X, Plus, FileText, Image as ImageIcon, Maximize2, Minimize2, UserRound,
-  Table, Minus, Undo2, Redo2
+  Table, Minus, Undo2, Redo2, Sparkles
 } from 'lucide-react';
 import { tools, categories, founderPricingPlans } from '../data/mockData';
 import { blogCategories } from '../data/blogData';
@@ -1081,8 +1081,10 @@ function ToolsTableView({
       const pricing = ex.pricing || t.pricingType || t.pricing || 'Freemium';
       const catSlug = ex.categorySlug || t.categorySlug;
       const isLive = Boolean(states[t.id]?.published ?? t.published ?? true);
+      const isPromoted = Boolean(states[t.id]?.sponsored ?? t.sponsored ?? false);
       if (statusFilter === 'LIVE' && !isLive) return false;
       if (statusFilter === 'OFFLINE' && isLive) return false;
+      if (statusFilter === 'PROMOTED' && !isPromoted) return false;
       if (categoryFilter !== 'All' && catSlug !== categoryFilter) return false;
       if (pricingFilter !== 'All' && pricing !== pricingFilter) return false;
       return `${name} ${t.category} ${ex.addedBy || ''}`.toLowerCase().includes(query.toLowerCase());
@@ -1125,6 +1127,7 @@ function ToolsTableView({
           <option value="All">All Status</option>
           <option value="LIVE">LIVE</option>
           <option value="OFFLINE">OFFLINE</option>
+          <option value="PROMOTED">PROMOTED</option>
         </select>
         <select value={categoryFilter} onChange={e => { setCategoryFilter(e.target.value); setPage(1); }} aria-label="Filter by category">
           <option value="All">All Categories</option>
@@ -1147,6 +1150,7 @@ function ToolsTableView({
               <th>Tool Name</th>
               <th>Category</th>
               <th>LIVE OR OFFLINE</th>
+              <th>Promoted</th>
               <th>Payment Source</th>
               <th>Add By</th>
               <th>Created Date</th>
@@ -1157,7 +1161,7 @@ function ToolsTableView({
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                <td colSpan={10} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
                   {emptyMessage}
                 </td>
               </tr>
@@ -1166,7 +1170,8 @@ function ToolsTableView({
               const ex = ov?.extra_json || {};
               const displayName = ov?.name || tool.name;
               const isLive = Boolean(states[tool.id]?.published);
-              const paymentSource = ex.paymentSource || (states[tool.id]?.sponsored ? 'Sponsored' : 'Manual');
+              const isPromoted = Boolean(states[tool.id]?.sponsored);
+              const paymentSource = ex.paymentSource || (isPromoted ? 'Sponsored' : 'Manual');
               const matchedSub = submissions.find(
                 s => (s.tool_name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === tool.id
               );
@@ -1185,6 +1190,17 @@ function ToolsTableView({
                       {isLive ? 'LIVE' : 'OFFLINE'}
                     </button>
                   </td>
+                  <td>
+                    <button
+                      type="button"
+                      className={`admin-status-text ${isPromoted ? 'is-live' : ''}`}
+                      style={isPromoted ? { background: 'rgba(99, 102, 241, 0.14)', color: '#4f46e5', borderColor: 'rgba(99, 102, 241, 0.35)' } : { opacity: 0.7 }}
+                      onClick={() => toggle(tool.id, 'sponsored')}
+                      title={isPromoted ? 'Click to remove promotion' : 'Click to promote this tool'}
+                    >
+                      {isPromoted ? 'PROMOTED' : 'Promote'}
+                    </button>
+                  </td>
                   <td><span className="admin-payment-text">{paymentSource}</span></td>
                   <td>{addedBy}</td>
                   <td>{createdDate}</td>
@@ -1201,6 +1217,9 @@ function ToolsTableView({
                           </Link>
                           <button type="button" onClick={() => { setOpenMenuId(null); toggle(tool.id, 'published'); }}>
                             <CheckCircle2 size={13} /> {isLive ? 'Set Offline' : 'Set Live'}
+                          </button>
+                          <button type="button" onClick={() => { setOpenMenuId(null); toggle(tool.id, 'sponsored'); }}>
+                            <Sparkles size={13} /> {isPromoted ? 'Remove Promotion' : 'Promote Tool'}
                           </button>
                           <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
                             <ExternalLink size={13} /> View Live Page
