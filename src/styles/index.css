@@ -5669,7 +5669,7 @@ footer [style*="linear-gradient"] {
 /* Shared page-level ambience keeps bubbles and pointer effects behind cards. */
 .route-loader {
   display: flex;
-  min-height: 55vh;
+  min-height: 100vh;
   align-items: center;
   justify-content: center;
   gap: .75rem;

@@ -60,7 +60,7 @@ class RouteErrorBoundary extends Component {
 
 // Every page is split into its own production chunk so the first visit only
 // downloads the route the visitor actually opens.
-const HomePage = lazyWithRetry(() => import('./pages/HomePage'));
+import HomePage from './pages/HomePage';
 const CategoriesPage = lazyWithRetry(() => import('./pages/CategoriesPage'));
 const CategoryDetailPage = lazyWithRetry(() => import('./pages/CategoryDetailPage'));
 const ToolDetailPage = lazyWithRetry(() => import('./pages/ToolDetailPage'));
