@@ -19930,8 +19930,8 @@ main .page-hero-title {
 
 .blog-studio-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 1rem;
   align-items: start;
 }
 
