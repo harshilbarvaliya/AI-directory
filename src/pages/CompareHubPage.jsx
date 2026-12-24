@@ -622,6 +622,8 @@ export default function CompareHubPage() {
             <p>Compare AI video editors, avatar platforms, and audio tools by rendering speed, captions, and commercial licensing.</p>
             <b>Explore creator tools <ArrowRight size={15} /></b>
           </Link>
+        </div>
+        <div className="home-guide-grid" style={{ marginTop: '1rem' }}>
           <Link to="/categories/coding-developer" className="home-guide-card">
             <div className="home-guide-card-top"><i><BriefcaseBusiness size={22} /></i><small>04</small></div>
             <span>Business &amp; Dev</span>
@@ -653,24 +655,27 @@ export default function CompareHubPage() {
           Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
         </p>
         <div className="home-guide-grid" style={{ marginTop: '1.25rem' }}>
-          <div className="home-guide-card">
+          <Link to="/ai-finder" className="home-guide-card">
             <div className="home-guide-card-top"><i><SlidersHorizontal size={22} /></i><small>01</small></div>
             <span>Feature Check</span>
             <h3>Compare AI tools by features on real tasks</h3>
             <p>Run the same prompt, codebase, or video brief through 2 or 3 shortlisted platforms in our AI tools comparison chart to test real output quality and speed.</p>
-          </div>
-          <div className="home-guide-card">
+            <b>Match by workflow <ArrowRight size={15} /></b>
+          </Link>
+          <Link to="/free-ai-tools" className="home-guide-card">
             <div className="home-guide-card-top"><i><CircleDollarSign size={22} /></i><small>02</small></div>
             <span>Pricing Check</span>
             <h3>Run an AI tools pricing comparison</h3>
             <p>Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
-          </div>
-          <div className="home-guide-card">
+            <b>Compare free &amp; paid <ArrowRight size={15} /></b>
+          </Link>
+          <Link to="/ai-tool-alternatives" className="home-guide-card">
             <div className="home-guide-card-top"><i><ShieldCheck size={22} /></i><small>03</small></div>
             <span>Verdict &amp; Fit</span>
             <h3>Review pros, cons &amp; alternatives</h3>
             <p>Check verified AI tools reviews and comparison notes, data-privacy guarantees, and dedicated AI tools alternatives before committing your team.</p>
-          </div>
+            <b>Browse alternatives <ArrowRight size={15} /></b>
+          </Link>
         </div>
       </section>
 
