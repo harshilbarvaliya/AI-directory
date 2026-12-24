@@ -43,6 +43,32 @@ export default async function handler(req, res) {
         : value
     );
 
+    const LOCAL_LOGO_BY_DOMAIN = {
+      'chatgpt.com': '/assets/logos/chatgpt.png',
+      'claude.ai': '/assets/logos/claude.png',
+      'cursor.com': '/assets/logos/cursor.png',
+      'grok.com': '/assets/logos/grok.png',
+      'vyond.com': '/assets/logos/vyond.png',
+      'invideo.io': '/assets/logos/invideo.png',
+      'opus.pro': '/assets/logos/opus.png',
+      'capcut.com': '/assets/logos/capcut.png',
+      'descript.com': '/assets/logos/descript.png',
+      'synthesia.io': '/assets/logos/synthesia.png',
+      'heygen.com': '/assets/logos/heygen.png',
+      'lumalabs.ai': '/assets/logos/lumalabs.png',
+      'klingai.com': '/assets/logos/klingai.png',
+      'runwayml.com': '/assets/logos/runwayml.png'
+    };
+
+    const resolveLocalLogo = (logoUrl) => {
+      if (typeof logoUrl !== 'string') return logoUrl;
+      const match = /^https:\/\/www\.google\.com\/s2\/favicons\?domain=([^&]+)/i.exec(logoUrl);
+      if (match && LOCAL_LOGO_BY_DOMAIN[match[1].toLowerCase()]) {
+        return LOCAL_LOGO_BY_DOMAIN[match[1].toLowerCase()];
+      }
+      return logoUrl;
+    };
+
     const REMOVED_BASE64_PREFIX = 'data:image/webp;base64,UklGRgIZAABX';
 
     const toolOverrides = rawToolOverrides.map((row) => {
@@ -52,7 +78,8 @@ export default async function handler(req, res) {
         delete extra.logo;
         delete extra.logoMeta;
       } else if (extra.logo) {
-        extra.logo = toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
+        const localized = resolveLocalLogo(extra.logo);
+        extra.logo = localized !== extra.logo ? localized : toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
       }
       if (extra.screenshot) extra.screenshot = toShortImageUrl(extra.screenshot, 'tool', row.tool_id, 'screenshot');
       if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };

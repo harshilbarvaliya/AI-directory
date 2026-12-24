@@ -666,7 +666,7 @@ export async function seedVideoTools(sql) {
         categorySlug: 'video-voice',
         relatedCategory: tool.relatedCategory,
         industrySlug: tool.industrySlug,
-        logo: `https://www.google.com/s2/favicons?domain=${tool.domain}&sz=128`,
+        logo: `/assets/logos/${tool.domain.split('.')[0]}.png`,
         screenshot: '',
         websiteUrl: tool.websiteUrl,
         pricingUrl: tool.pricingUrl,

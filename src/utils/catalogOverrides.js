@@ -62,6 +62,32 @@ export function clearCatalogOverridesCache() {
   cachedPromise = null;
 }
 
+const LOCAL_LOGO_BY_DOMAIN = {
+  'chatgpt.com': '/assets/logos/chatgpt.png',
+  'claude.ai': '/assets/logos/claude.png',
+  'cursor.com': '/assets/logos/cursor.png',
+  'grok.com': '/assets/logos/grok.png',
+  'vyond.com': '/assets/logos/vyond.png',
+  'invideo.io': '/assets/logos/invideo.png',
+  'opus.pro': '/assets/logos/opus.png',
+  'capcut.com': '/assets/logos/capcut.png',
+  'descript.com': '/assets/logos/descript.png',
+  'synthesia.io': '/assets/logos/synthesia.png',
+  'heygen.com': '/assets/logos/heygen.png',
+  'lumalabs.ai': '/assets/logos/lumalabs.png',
+  'klingai.com': '/assets/logos/klingai.png',
+  'runwayml.com': '/assets/logos/runwayml.png'
+};
+
+function resolveLocalLogoUrl(rawLogo) {
+  if (typeof rawLogo !== 'string') return rawLogo;
+  const match = /^https:\/\/www\.google\.com\/s2\/favicons\?domain=([^&]+)/i.exec(rawLogo);
+  if (match && LOCAL_LOGO_BY_DOMAIN[match[1].toLowerCase()]) {
+    return LOCAL_LOGO_BY_DOMAIN[match[1].toLowerCase()];
+  }
+  return rawLogo;
+}
+
 function sanitizeImageAlt(value) {
   if (typeof value !== 'string') return '';
   return value.replace(/\s+(?:website\s+preview|preview|logo)$/i, '').trim();
@@ -89,7 +115,7 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
   return {
     ...tool,
     ...ex,
-    logo: isRemovedBase64Logo ? tool.logo : (ex.logo || tool.logo),
+    logo: resolveLocalLogoUrl(isRemovedBase64Logo ? tool.logo : (ex.logo || tool.logo)),
     logoMeta: sanitizedLogoMeta,
     screenshotMeta: sanitizedScreenshotMeta,
     screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl),
