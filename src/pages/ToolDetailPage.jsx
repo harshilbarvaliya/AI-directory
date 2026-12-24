@@ -78,7 +78,7 @@ export default function ToolDetailPage() {
   const featureList = tool.features?.length ? tool.features : ['Core product information is being reviewed.'];
   const priceSummary = pricingCopy[tool.pricingType] || `${tool.pricingType} access is currently listed.`;
   const screenshotUrl = tool.screenshot || `https://image.thum.io/get/width/1200/crop/800/noanimate/${tool.websiteUrl}`;
-  const liveCandidates = liveTools.filter(t => t.published !== false && t.id !== tool.id);
+  const liveCandidates = mergedTools.filter(t => t.published !== false && t.id !== tool.id);
   const explicitPromoted = liveCandidates.filter(t => t.sponsored);
   const promotedTools = (explicitPromoted.length > 0 ? explicitPromoted : liveCandidates.filter(t => t.featured)).slice(0, 5);
   const hasExplicitPromoted = explicitPromoted.length > 0;

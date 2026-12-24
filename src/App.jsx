@@ -1,5 +1,5 @@
 import React, { Component, lazy, Suspense } from 'react';
-import { Navigate, Routes, Route, Link } from 'react-router-dom';
+import { Navigate, Routes, Route, Link, useLocation } from 'react-router-dom';
 import Layout from './components/layout/Layout';
 import { isAdminHost } from './utils/adminHost';
 
@@ -109,10 +109,11 @@ function RouteLoader() {
 }
 
 export default function App() {
+  const location = useLocation();
   if (isAdminHost()) {
     return (
       <Layout>
-        <RouteErrorBoundary>
+        <RouteErrorBoundary key={location.pathname}>
           <Suspense fallback={<RouteLoader />}>
             <Routes>
               <Route path="/" element={<AdminPage />} />
@@ -127,7 +128,7 @@ export default function App() {
 
   return (
     <Layout>
-      <RouteErrorBoundary>
+      <RouteErrorBoundary key={location.pathname}>
       <Suspense fallback={<RouteLoader />}>
       <Routes>
         {/* Core & Discovery */}
