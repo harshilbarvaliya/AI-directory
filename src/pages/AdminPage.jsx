@@ -1342,16 +1342,16 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
   const [screenshot, setScreenshot] = useState(ex.screenshot || tool.screenshot || '');
   const [logoMeta, setLogoMeta] = useState(ex.logoMeta || {
     fileName: `${tool.slug || 'tool'}-logo.webp`,
-    alt: isNew ? '' : `${tool.name} logo`,
-    caption: isNew ? '' : `${tool.name} logo`,
+    alt: isNew ? '' : tool.name,
+    caption: isNew ? '' : tool.name,
     sizeText: '—',
     dimensions: '—',
     date: new Date().toLocaleDateString('en-US')
   });
   const [screenshotMeta, setScreenshotMeta] = useState(ex.screenshotMeta || {
     fileName: `${tool.slug || 'tool'}-preview.webp`,
-    alt: isNew ? '' : `${tool.name} website preview`,
-    caption: isNew ? '' : `${tool.name} website preview`,
+    alt: isNew ? '' : `${tool.name} - ${tool.category || 'AI tool'}`,
+    caption: isNew ? '' : tool.name,
     sizeText: '—',
     dimensions: '—',
     date: new Date().toLocaleDateString('en-US')

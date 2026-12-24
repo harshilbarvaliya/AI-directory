@@ -62,6 +62,11 @@ export function clearCatalogOverridesCache() {
   cachedPromise = null;
 }
 
+function sanitizeImageAlt(value) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\s+(?:website\s+preview|preview|logo)$/i, '').trim();
+}
+
 export function mergeToolOverride(tool, toolMap, flagMap) {
   if (!tool) return tool;
   const o = toolMap?.[tool.id];
@@ -73,9 +78,18 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
     : tool.freeTrial;
 
   const resolvedWebsiteUrl = ex.websiteUrl || tool.websiteUrl;
+  const sanitizedLogoMeta = ex.logoMeta
+    ? { ...ex.logoMeta, alt: sanitizeImageAlt(ex.logoMeta.alt) }
+    : tool.logoMeta;
+  const sanitizedScreenshotMeta = ex.screenshotMeta
+    ? { ...ex.screenshotMeta, alt: sanitizeImageAlt(ex.screenshotMeta.alt) }
+    : tool.screenshotMeta;
+
   return {
     ...tool,
     ...ex,
+    logoMeta: sanitizedLogoMeta,
+    screenshotMeta: sanitizedScreenshotMeta,
     screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl),
     name: o?.name || tool.name,
     tagline: o?.tagline || tool.tagline,

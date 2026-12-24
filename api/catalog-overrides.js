@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 
   const queryCatalog = (sql) => Promise.all([
     sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
@@ -37,11 +37,19 @@ export default async function handler(req, res) {
         : value
     );
 
+    const sanitizeAlt = (value) => (
+      typeof value === 'string'
+        ? value.replace(/\s+(?:website\s+preview|preview|logo)$/i, '').trim()
+        : value
+    );
+
     const toolOverrides = rawToolOverrides.map((row) => {
       if (!row?.extra_json) return row;
       const extra = { ...row.extra_json };
       if (extra.logo) extra.logo = toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
       if (extra.screenshot) extra.screenshot = toShortImageUrl(extra.screenshot, 'tool', row.tool_id, 'screenshot');
+      if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };
+      if (extra.screenshotMeta?.alt) extra.screenshotMeta = { ...extra.screenshotMeta, alt: sanitizeAlt(extra.screenshotMeta.alt) };
       return { ...row, extra_json: extra };
     });
 
