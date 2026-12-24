@@ -4,13 +4,22 @@ import {
   ArrowLeftRight,
   ArrowRight,
   BadgeCheck,
+  BriefcaseBusiness,
   Check,
   ChevronDown,
+  CircleDollarSign,
   ExternalLink,
+  Gift,
   GitCompare,
+  Layers3,
   Plus,
   Search,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   Star,
+  Video,
+  WandSparkles,
   X
 } from 'lucide-react';
 import { comparisons } from '../data/mockData';
@@ -586,56 +595,80 @@ export default function CompareHubPage() {
       </section>
 
       {/* Compare by Category & Use Case */}
-      <section className="content-section">
+      <section className="content-section directory-home" style={{ background: 'transparent' }}>
         <h2>AI Software Comparison by Category &amp; Workflow</h2>
         <p className="content-section-intro">
           Whether you are running an AI tools comparison for businesses, content creators, or daily productivity, jump straight into curated categories, free plans, or our guided AI tool finder.
         </p>
-        <div className="simple-grid">
-          <Link to="/free-ai-tools" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <div className="home-guide-grid" style={{ marginTop: '1.25rem' }}>
+          <Link to="/free-ai-tools" className="home-guide-card">
+            <div className="home-guide-card-top"><i><Gift size={22} /></i><small>01</small></div>
+            <span>Free Plans</span>
             <h3>Free AI Tools Comparison</h3>
             <p>Compare free and freemium AI platforms by usage caps, export limits, and upgrade paths before paying for a subscription.</p>
+            <b>Compare free tools <ArrowRight size={15} /></b>
           </Link>
-          <Link to="/categories/productivity-search" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/productivity-search" className="home-guide-card">
+            <div className="home-guide-card-top"><i><Sparkles size={22} /></i><small>02</small></div>
+            <span>Productivity</span>
             <h3>Compare AI Tools for Productivity</h3>
             <p>Evaluate AI assistants, research tools, and workspace copilots for teams, founders, and everyday knowledge work.</p>
+            <b>Explore productivity <ArrowRight size={15} /></b>
           </Link>
-          <Link to="/categories/video-voice" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/video-voice" className="home-guide-card">
+            <div className="home-guide-card-top"><i><Video size={22} /></i><small>03</small></div>
+            <span>Creators</span>
             <h3>Comparison for Content Creators</h3>
             <p>Compare AI video editors, avatar platforms, and audio tools by rendering speed, captions, and commercial licensing.</p>
+            <b>Explore creator tools <ArrowRight size={15} /></b>
           </Link>
-          <Link to="/categories/coding-developer" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/coding-developer" className="home-guide-card">
+            <div className="home-guide-card-top"><i><BriefcaseBusiness size={22} /></i><small>04</small></div>
+            <span>Business &amp; Dev</span>
             <h3>AI Tools Comparison for Businesses</h3>
             <p>Review developer platforms, team security controls, seat pricing, and API options for growing software and ops teams.</p>
+            <b>Explore business tools <ArrowRight size={15} /></b>
           </Link>
-          <Link to="/ai-finder" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/ai-finder" className="home-guide-card">
+            <div className="home-guide-card-top"><i><WandSparkles size={22} /></i><small>05</small></div>
+            <span>Guided Match</span>
             <h3>Guided AI Tool Finder</h3>
             <p>Not sure which AI tool is best for your needs? Answer two quick questions on role and budget to get a tailored shortlist.</p>
+            <b>Launch AI Finder <ArrowRight size={15} /></b>
           </Link>
-          <Link to="/categories" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <h3>Browse All Categories &amp; Alternatives</h3>
+          <Link to="/categories" className="home-guide-card">
+            <div className="home-guide-card-top"><i><Layers3 size={22} /></i><small>06</small></div>
+            <span>All Categories</span>
+            <h3>Browse Categories &amp; Alternatives</h3>
             <p>Explore our complete AI tools comparison list by category to discover top-rated alternatives and niche platforms.</p>
+            <b>View all categories <ArrowRight size={15} /></b>
           </Link>
         </div>
       </section>
 
       {/* How to Compare Guide */}
-      <section className="content-section">
+      <section className="content-section directory-home" style={{ background: 'transparent' }}>
         <h2>How to compare AI tools by features and pricing</h2>
         <p className="content-section-intro">
           Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
         </p>
-        <div className="simple-grid">
-          <div className="simple-panel">
-            <h3>1. Compare AI tools by features on real tasks</h3>
+        <div className="home-guide-grid" style={{ marginTop: '1.25rem' }}>
+          <div className="home-guide-card">
+            <div className="home-guide-card-top"><i><SlidersHorizontal size={22} /></i><small>01</small></div>
+            <span>Feature Check</span>
+            <h3>Compare AI tools by features on real tasks</h3>
             <p>Run the same prompt, codebase, or video brief through 2 or 3 shortlisted platforms in our AI tools comparison chart to test real output quality and speed.</p>
           </div>
-          <div className="simple-panel">
-            <h3>2. Run an AI tools pricing comparison</h3>
+          <div className="home-guide-card">
+            <div className="home-guide-card-top"><i><CircleDollarSign size={22} /></i><small>02</small></div>
+            <span>Pricing Check</span>
+            <h3>Run an AI tools pricing comparison</h3>
             <p>Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
           </div>
-          <div className="simple-panel">
-            <h3>3. Review pros, cons &amp; alternatives</h3>
+          <div className="home-guide-card">
+            <div className="home-guide-card-top"><i><ShieldCheck size={22} /></i><small>03</small></div>
+            <span>Verdict &amp; Fit</span>
+            <h3>Review pros, cons &amp; alternatives</h3>
             <p>Check verified AI tools reviews and comparison notes, data-privacy guarantees, and dedicated AI tools alternatives before committing your team.</p>
           </div>
         </div>
