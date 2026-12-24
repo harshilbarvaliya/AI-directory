@@ -9355,29 +9355,29 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .directory-faq-list summary::after {
-  content: '+';
+  content: '';
   position: absolute;
   top: 50%;
   right: 1.35rem;
-  display: grid;
-  place-items: center;
   width: 30px;
   height: 30px;
   border: 1px solid var(--home-border-strong);
   border-radius: 50%;
   color: var(--home-muted);
-  font-size: 1.2rem;
-  font-weight: 400;
-  line-height: 1;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor);
+  background-position: center, center;
+  background-size: 12px 1.75px, 1.75px 12px;
+  background-repeat: no-repeat;
   transform: translateY(-50%);
-  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease, background-size .18s ease;
 }
 
 .directory-home .directory-faq-list details[open] summary::after {
-  content: '\2212';
+  content: '';
   color: var(--home-accent);
   border-color: color-mix(in srgb, var(--home-accent) 45%, var(--home-border));
-  background: var(--home-accent-soft);
+  background-color: var(--home-accent-soft);
+  background-size: 12px 1.75px, 0 0;
 }
 
 .directory-home .directory-faq-list details p {
@@ -12299,23 +12299,40 @@ footer [style*="linear-gradient"] {
 }
 
 .tool-profile-faq-list summary span {
-  display: grid;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
-  place-items: center;
   width: 28px;
   height: 28px;
   border: 1px solid var(--tool-border);
   border-radius: 50%;
   background: #fff;
   color: var(--tool-accent);
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1;
   transition: border-color .18s ease, background-color .18s ease, color .18s ease;
 }
 
+.tool-profile-faq-list summary span::before,
+.tool-profile-faq-list summary span::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: currentColor;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  transition: transform .18s ease, opacity .18s ease;
+}
+
 .tool-profile-faq-list summary span::before {
-  content: '+';
+  width: 11px;
+  height: 1.75px;
+}
+
+.tool-profile-faq-list summary span::after {
+  width: 1.75px;
+  height: 11px;
 }
 
 .tool-profile-faq-list details[open] summary span {
@@ -12325,7 +12342,12 @@ footer [style*="linear-gradient"] {
 }
 
 .tool-profile-faq-list details[open] summary span::before {
-  content: '\2212';
+  content: '';
+}
+
+.tool-profile-faq-list details[open] summary span::after {
+  opacity: 0;
+  transform: translate(-50%, -50%) scaleY(0);
 }
 
 .tool-profile-faq-list details p {
