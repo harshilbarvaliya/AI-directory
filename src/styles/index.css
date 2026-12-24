@@ -22312,6 +22312,30 @@ main .page-hero-title {
   }
 }
 
+.popular-tool-card.is-skeleton {
+  min-height: 270px;
+  background: var(--home-surface, #fff);
+  border: 1px solid var(--home-border, #d2d9e2);
+  border-radius: 18px;
+  opacity: 0.6;
+}
+
+.directory-latest-row.is-skeleton {
+  min-height: 158px;
+  background: var(--home-surface, #fff);
+  border: 1px solid var(--home-border, #d2d9e2);
+  border-radius: 16px;
+  opacity: 0.6;
+}
+
+.home-blog-card.is-skeleton {
+  min-height: 360px;
+  background: var(--home-surface, #fff);
+  border: 1px solid var(--home-border, #d2d9e2);
+  border-radius: 18px;
+  opacity: 0.6;
+}
+
 .compare-workflow-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }

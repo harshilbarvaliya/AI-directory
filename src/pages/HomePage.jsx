@@ -15,8 +15,8 @@ import { tasks, comparisons } from '../data/mockData';
 import { useBlogData, useCatalogData } from '../utils/catalogOverrides';
 
 export default function HomePage() {
-  const { tools, categories } = useCatalogData();
-  const { articles: blogArticles } = useBlogData();
+  const { tools, categories, loading: catalogLoading } = useCatalogData();
+  const { articles: blogArticles, loading: blogsLoading } = useBlogData();
   const latestBlogs = blogArticles.slice(0, 3);
   const heroRef = useRef(null);
   const heroPointerFrame = useRef(null);
@@ -378,6 +378,9 @@ export default function HomePage() {
               </Link>
               );
             })}
+            {catalogLoading && popularTools.length < 8 && Array.from({ length: 8 - popularTools.length }, (_, idx) => (
+              <div className="popular-tool-card is-skeleton" aria-hidden="true" key={`pop-skel-${idx}`} />
+            ))}
           </div>
         </div>
       </section>
@@ -403,6 +406,9 @@ export default function HomePage() {
                 </Link>
               );
             })}
+            {catalogLoading && popularTools.length < 8 && Array.from({ length: 8 - popularTools.length }, (_, idx) => (
+              <div className="popular-tool-card is-skeleton" aria-hidden="true" key={`pop-skel-${idx}`} />
+            ))}
           </div>
         </div>
       </section>
@@ -491,6 +497,9 @@ export default function HomePage() {
                 <ArrowRight size={16} />
               </Link>
             ))}
+            {catalogLoading && latestTools.length < 6 && Array.from({ length: 6 - latestTools.length }, (_, idx) => (
+              <div className="directory-latest-row is-skeleton" aria-hidden="true" key={`latest-skel-${idx}`} />
+            ))}
           </div>
         </div>
       </section>
@@ -528,11 +537,14 @@ export default function HomePage() {
                 <b>View comparison <ArrowRight size={14} /></b>
               </Link>
             ))}
+            {catalogLoading && latestTools.length < 6 && Array.from({ length: 6 - latestTools.length }, (_, idx) => (
+              <div className="directory-latest-row is-skeleton" aria-hidden="true" key={`latest-skel-${idx}`} />
+            ))}
           </div>
         </div>
       </section>
 
-      {latestBlogs.length > 0 && (
+      {(blogsLoading || latestBlogs.length > 0) && (
         <section className="section directory-section home-blog-section">
           <div className="container">
             <SectionHeader
@@ -543,7 +555,7 @@ export default function HomePage() {
               action="View all posts"
             />
             <div className="blog-related-grid">
-              {latestBlogs.map(article => (
+              {latestBlogs.length > 0 ? latestBlogs.map(article => (
                 <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
                   <BlogVisual article={article} />
                   <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
@@ -553,6 +565,8 @@ export default function HomePage() {
                   )}
                   <b>Read article <ArrowRight size={14} /></b>
                 </Link>
+              )) : Array.from({ length: 3 }, (_, idx) => (
+                <div className="blog-related-card home-blog-card is-skeleton" aria-hidden="true" key={`blog-skel-${idx}`} />
               ))}
             </div>
           </div>

@@ -160,11 +160,15 @@ export function getMergedToolsList(toolMap, flagMap) {
 
 export function useCatalogData() {
   const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {} });
+  const [loading, setLoading] = useState(() => !cachedData);
 
   useEffect(() => {
     let cancelled = false;
     loadCatalogOverrides().then((data) => {
-      if (!cancelled) setOverrides(data);
+      if (!cancelled) {
+        setOverrides(data);
+        setLoading(false);
+      }
     });
     return () => { cancelled = true; };
   }, []);
@@ -181,7 +185,7 @@ export function useCatalogData() {
     [overrides]
   );
 
-  return { tools, categories, overrides };
+  return { tools, categories, overrides, loading };
 }
 
 function mapBlogRecord(record, fallback = {}, authorMap = {}) {
