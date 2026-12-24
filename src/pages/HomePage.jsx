@@ -373,7 +373,7 @@ export default function HomePage() {
                       event.currentTarget.src = createToolFallback(tool.name);
                     }}
                   />
-                  <div><h3>{tool.name}{tool.verified && <BadgeCheck size={15} aria-label="Verified" />}</h3><span>{tool.category}</span></div>
+                  <div><h3>{tool.name}{tool.verified && <BadgeCheck size={15} aria-hidden="true" />}</h3><span>{tool.category}</span></div>
                 </div>
               </Link>
               );
@@ -406,9 +406,6 @@ export default function HomePage() {
                 </Link>
               );
             })}
-            {catalogLoading && popularTools.length < 8 && Array.from({ length: 8 - popularTools.length }, (_, idx) => (
-              <div className="popular-tool-card is-skeleton" aria-hidden="true" key={`pop-skel-${idx}`} />
-            ))}
           </div>
         </div>
       </section>
@@ -447,7 +444,7 @@ export default function HomePage() {
             <p>Choose your role and budget to get a focused shortlist of tools for your day-to-day work and business goals.</p>
             <Button to="/ai-finder" variant="primary" size="lg" icon={Sparkles} iconPosition="left">Find tools for me</Button>
           </div>
-          <div className="home-finder-preview" aria-label="AI Finder preview">
+          <div className="home-finder-preview" role="region" aria-label="AI Finder preview">
             <div><span>1</span><p><strong>Select your role</strong><small>Developer, marketer, creator, founder or researcher</small></p></div>
             <div><span>2</span><p><strong>Choose your budget</strong><small>Free, freemium, trial or paid software</small></p></div>
             <div><span>3</span><p><strong>Compare your matches</strong><small>Review tools aligned with your workflow</small></p></div>
@@ -536,9 +533,6 @@ export default function HomePage() {
                 <p>{item.summary}</p>
                 <b>View comparison <ArrowRight size={14} /></b>
               </Link>
-            ))}
-            {catalogLoading && latestTools.length < 6 && Array.from({ length: 6 - latestTools.length }, (_, idx) => (
-              <div className="directory-latest-row is-skeleton" aria-hidden="true" key={`latest-skel-${idx}`} />
             ))}
           </div>
         </div>
