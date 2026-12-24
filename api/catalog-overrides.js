@@ -29,13 +29,7 @@ export default async function handler(req, res) {
       await ensureSchema(sql);
       rows = await queryCatalog(sql);
     }
-    const [rawToolOverrides, categoryOverrides, toolFlags, rawBlogPosts, rawAuthors, blogCategories, pricingPlans] = rows;
-
-    const toShortImageUrl = (value, type, id, field) => (
-      typeof value === 'string' && value.startsWith('data:image/')
-        ? `/api/tool-image?type=${type}&id=${encodeURIComponent(id)}&field=${field}`
-        : value
-    );
+    const [rawToolOverrides, categoryOverrides, toolFlags, blogPosts, authors, blogCategories, pricingPlans] = rows;
 
     const sanitizeAlt = (value) => (
       typeof value === 'string'
@@ -78,28 +72,12 @@ export default async function handler(req, res) {
         delete extra.logo;
         delete extra.logoMeta;
       } else if (extra.logo) {
-        const localized = resolveLocalLogo(extra.logo);
-        extra.logo = localized !== extra.logo ? localized : toShortImageUrl(extra.logo, 'tool', row.tool_id, 'logo');
+        extra.logo = resolveLocalLogo(extra.logo);
       }
-      if (extra.screenshot) extra.screenshot = toShortImageUrl(extra.screenshot, 'tool', row.tool_id, 'screenshot');
       if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };
       if (extra.screenshotMeta?.alt) extra.screenshotMeta = { ...extra.screenshotMeta, alt: sanitizeAlt(extra.screenshotMeta.alt) };
       return { ...row, extra_json: extra };
     });
-
-    const blogPosts = rawBlogPosts.map((row) => {
-      if (!row?.extra_json) return row;
-      const extra = { ...row.extra_json };
-      if (extra.coverImage) extra.coverImage = toShortImageUrl(extra.coverImage, 'blog', row.blog_id, 'coverImage');
-      if (extra.image) extra.image = toShortImageUrl(extra.image, 'blog', row.blog_id, 'image');
-      return { ...row, extra_json: extra };
-    });
-
-    const authors = rawAuthors.map((row) => (
-      row?.avatar
-        ? { ...row, avatar: toShortImageUrl(row.avatar, 'author', row.author_id, 'avatar') }
-        : row
-    ));
 
     return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags, blogPosts, authors, blogCategories, pricingPlans });
   } catch {
