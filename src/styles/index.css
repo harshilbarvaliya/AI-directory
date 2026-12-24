@@ -22120,6 +22120,53 @@ main .page-hero-title {
     max-width: 100% !important;
   }
 
+  .directory-submit-inner {
+    padding: 2.25rem 1.25rem !important;
+  }
+
+  .directory-submit-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .directory-submit-copy p {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  .directory-submit-button {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+  }
+
+  .directory-submit-corner {
+    width: 140px !important;
+    height: 140px !important;
+    opacity: 0.45 !important;
+  }
+
+  .directory-home .home-finder-panel {
+    gap: 1.75rem !important;
+    padding: 2rem 1.25rem !important;
+  }
+
+  .directory-home .home-finder-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .directory-home .home-finder-copy .btn,
+  .directory-home .home-finder-copy a {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    justify-content: center !important;
+  }
+
   .search-input-wrapper {
     width: 100%;
     max-width: 100%;
