@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { isAdminHost } from '../../utils/adminHost';
 
 const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 
@@ -134,13 +135,7 @@ export default function Seo() {
       seo ||= ['Online AI Tools Directory', 'Discover and compare AI tools by task, category, features and pricing.'];
       const [title, description] = seo;
       const canonicalUrl = `${SITE}${pathname === '/' ? '/' : pathname}`;
-      const isFilterOrSearch = pathname === '/search' || pathname.startsWith('/search/') || Boolean(search && search.trim().length > 1);
-      const isAllowedBlog = pathname.replace(/\/+$/, '') === '/blog/ai-checker-pro-vs-humanizechecker';
-      const robotsContent = isFilterOrSearch
-        ? 'noindex, nofollow'
-        : isAllowedBlog
-          ? 'index, follow'
-          : 'noindex, nofollow';
+      const robotsContent = isAdminHost() ? 'noindex, nofollow' : 'index, follow';
       document.title = title;
       setMeta('meta[name="description"]', 'name', 'description').content = description;
       if (metaKeywords) {
