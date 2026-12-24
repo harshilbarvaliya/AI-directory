@@ -1,6 +1,6 @@
 import React from 'react';
 import { DollarSign, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import PricingCard from '../components/cards/PricingCard';
+import { PricingGrid } from '../components/cards/PricingCard';
 import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function FounderPricingPage() {
@@ -18,11 +18,7 @@ export default function FounderPricingPage() {
         </p>
       </div>
 
-      <div className="grid-pricing" style={{ marginBottom: '4rem' }}>
-        {plans.map(plan => (
-          <PricingCard key={plan.id} plan={plan} />
-        ))}
-      </div>
+      <PricingGrid plans={plans} style={{ marginBottom: '4rem' }} />
 
       {/* Comparison Rules */}
       <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px', border: '1px solid var(--border-subtle)' }}>

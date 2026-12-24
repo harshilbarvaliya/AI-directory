@@ -1,7 +1,7 @@
 import React from 'react';
 import { Rocket, Zap, CheckCircle2, ArrowRight } from 'lucide-react';
 import Button from '../components/common/Button';
-import PricingCard from '../components/cards/PricingCard';
+import { PricingGrid } from '../components/cards/PricingCard';
 import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function PromotePage() {
@@ -19,11 +19,7 @@ export default function PromotePage() {
         </p>
       </div>
 
-      <div className="grid-pricing">
-        {plans.map(plan => (
-          <PricingCard key={plan.id} plan={plan} />
-        ))}
-      </div>
+      <PricingGrid plans={plans} />
     </div>
   );
 }
