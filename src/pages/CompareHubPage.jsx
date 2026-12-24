@@ -577,11 +577,14 @@ export default function CompareHubPage() {
       )}
 
       {/* Popular Comparisons */}
-      <section className="content-section directory-home" style={{ background: 'transparent' }}>
-        <h2>Popular Comparisons</h2>
-        <p className="content-section-intro">
-          Click any popular matchup below to view its full side-by-side breakdown, pricing, and use-case verdict.
-        </p>
+      <section className="directory-home" style={{ background: 'transparent', marginTop: '3.5rem' }}>
+        <div className="directory-section-head" style={{ marginBottom: '1.5rem' }}>
+          <span className="directory-eyebrow">Popular matchups</span>
+          <h2 style={{ margin: '0.35rem 0 0.45rem', fontSize: 'clamp(1.45rem, 2.6vw, 2rem)', letterSpacing: '-0.03em' }}>Popular Comparisons</h2>
+          <p className="content-section-intro" style={{ margin: 0 }}>
+            Click any popular matchup below to view its full side-by-side breakdown, pricing, and use-case verdict.
+          </p>
+        </div>
         <div className="directory-comparison-grid">
           {comparisons.map(item => (
             <Link to={`/compare/${item.slug}`} className="directory-comparison-card" key={item.id}>
@@ -595,11 +598,14 @@ export default function CompareHubPage() {
       </section>
 
       {/* Compare by Category & Use Case */}
-      <section className="content-section directory-home" style={{ background: 'transparent' }}>
-        <h2>AI Software Comparison by Category &amp; Workflow</h2>
-        <p className="content-section-intro">
-          Whether you are running an AI tools comparison for businesses, content creators, or daily productivity, jump straight into curated categories, free plans, or our guided AI tool finder.
-        </p>
+      <section className="directory-home" style={{ background: 'transparent', marginTop: '3.75rem' }}>
+        <div className="directory-section-head" style={{ marginBottom: '1.5rem' }}>
+          <span className="directory-eyebrow">Browse by workflow</span>
+          <h2 style={{ margin: '0.35rem 0 0.45rem', fontSize: 'clamp(1.45rem, 2.6vw, 2rem)', letterSpacing: '-0.03em' }}>AI Software Comparison by Category &amp; Workflow</h2>
+          <p className="content-section-intro" style={{ margin: 0 }}>
+            Whether you are running an AI tools comparison for businesses, content creators, or daily productivity, jump straight into curated categories, free plans, or our guided AI tool finder.
+          </p>
+        </div>
         <div className="home-guide-grid" style={{ marginTop: '1.25rem' }}>
           <Link to="/free-ai-tools" className="home-guide-card">
             <div className="home-guide-card-top"><i><Gift size={22} /></i><small>01</small></div>
@@ -649,11 +655,14 @@ export default function CompareHubPage() {
       </section>
 
       {/* How to Compare Guide */}
-      <section className="content-section directory-home" style={{ background: 'transparent' }}>
-        <h2>How to compare AI tools by features and pricing</h2>
-        <p className="content-section-intro">
-          Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
-        </p>
+      <section className="directory-home" style={{ background: 'transparent', marginTop: '3.75rem' }}>
+        <div className="directory-section-head" style={{ marginBottom: '1.5rem' }}>
+          <span className="directory-eyebrow">Buying framework</span>
+          <h2 style={{ margin: '0.35rem 0 0.45rem', fontSize: 'clamp(1.45rem, 2.6vw, 2rem)', letterSpacing: '-0.03em' }}>How to compare AI tools by features and pricing</h2>
+          <p className="content-section-intro" style={{ margin: 0 }}>
+            Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
+          </p>
+        </div>
         <div className="home-guide-grid" style={{ marginTop: '1.25rem' }}>
           <Link to="/ai-finder" className="home-guide-card">
             <div className="home-guide-card-top"><i><SlidersHorizontal size={22} /></i><small>01</small></div>
@@ -680,11 +689,14 @@ export default function CompareHubPage() {
       </section>
 
       {/* Comparison FAQs */}
-      <section className="content-section directory-home" style={{ background: 'transparent' }}>
-        <h2>AI Tools Comparison FAQs</h2>
-        <p className="content-section-intro">
-          Quick answers on how to compare multiple AI tools, evaluate pricing models, and pick the right platform.
-        </p>
+      <section className="directory-home" style={{ background: 'transparent', marginTop: '3.75rem', marginBottom: '2rem' }}>
+        <div className="directory-section-head" style={{ marginBottom: '1.5rem' }}>
+          <span className="directory-eyebrow">Common questions</span>
+          <h2 style={{ margin: '0.35rem 0 0.45rem', fontSize: 'clamp(1.45rem, 2.6vw, 2rem)', letterSpacing: '-0.03em' }}>AI Tools Comparison FAQs</h2>
+          <p className="content-section-intro" style={{ margin: 0 }}>
+            Quick answers on how to compare multiple AI tools, evaluate pricing models, and pick the right platform.
+          </p>
+        </div>
         <div className="directory-faq-list" style={{ marginTop: '1.25rem' }}>
           <details open>
             <summary>How do I compare multiple AI tools side by side?</summary>
