@@ -411,6 +411,83 @@ export default function StructuredData() {
               }))
             }
           );
+          if (pathname === '/compare-ai-tools') {
+            graph.push(
+              {
+                '@type': 'HowTo',
+                name: 'How to compare AI tools by features and pricing',
+                description: 'Use this practical 3-step framework to compare different AI tools online, weigh pros and cons, and choose the best AI software for your workflow.',
+                step: [
+                  {
+                    '@type': 'HowToStep',
+                    position: 1,
+                    name: 'Compare AI tools by features on real tasks',
+                    text: 'Run the same prompt, codebase, or video brief through 2 or 3 shortlisted platforms in our AI tools comparison chart to test real output quality and speed.',
+                    url: absolute('/compare-ai-tools')
+                  },
+                  {
+                    '@type': 'HowToStep',
+                    position: 2,
+                    name: 'Run an AI tools pricing comparison',
+                    text: 'Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.',
+                    url: absolute('/free-ai-tools')
+                  },
+                  {
+                    '@type': 'HowToStep',
+                    position: 3,
+                    name: 'Review pros, cons & alternatives',
+                    text: 'Check verified AI tools reviews and comparison notes, data-privacy guarantees, and dedicated AI tools alternatives before committing your team.',
+                    url: absolute('/ai-tool-alternatives')
+                  }
+                ]
+              },
+              {
+                '@type': 'FAQPage',
+                mainEntity: [
+                  {
+                    '@type': 'Question',
+                    name: 'How do I compare multiple AI tools side by side?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'Pick any 2 or 3 products in the interactive selector above to generate a live AI tools comparison chart covering pricing model, starting price, directory rating, key features, strengths, and limitations.'
+                    }
+                  },
+                  {
+                    '@type': 'Question',
+                    name: 'How to choose the best AI tool for my needs?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'Start with your primary workflow—writing, coding, research, or video—then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.'
+                    }
+                  },
+                  {
+                    '@type': 'Question',
+                    name: 'Can I compare free and paid AI tools?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'Yes. Every tool picker slot shows whether a product is Free, Freemium, Free Trial, or Paid so you can compare free AI tools alongside paid business plans.'
+                    }
+                  },
+                  {
+                    '@type': 'Question',
+                    name: 'What makes this a reliable place to compare AI software?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'We keep paid promotion separate from organic comparison tables and editorial verdicts, and link directly to each provider\'s official website so you can verify live plan limits.'
+                    }
+                  },
+                  {
+                    '@type': 'Question',
+                    name: 'Can I see dedicated AI tools alternatives and reviews?',
+                    acceptedAnswer: {
+                      '@type': 'Answer',
+                      text: 'Yes. Click any tool in the comparison table to open its full profile with pros, cons, FAQs, and similar alternatives in the same category.'
+                    }
+                  }
+                ]
+              }
+            );
+          }
         } else if (pathname.startsWith('/tool/')) {
           const slug = pathname.split('/')[2];
           const tool = mergedTools.find(entry => entry.slug === slug);
