@@ -173,7 +173,7 @@ export default function Header() {
       type="button"
       className={`premium-nav-button${active ? ' is-active' : ''}${openMenu === name ? ' is-open' : ''}`}
       aria-expanded={openMenu === name}
-      aria-controls={`${name}-menu`}
+      aria-controls={openMenu === name ? `${name}-menu` : undefined}
       onClick={(e) => handleButtonClick(name, e)}
     >
       {label}

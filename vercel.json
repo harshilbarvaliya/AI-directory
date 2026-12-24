@@ -11,6 +11,14 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
+    },
+    {
+      "source": "/\\.well-known/ard\\.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
     }
   ],
   "rewrites": [
@@ -32,6 +40,6 @@
     { "source": "/api/admin/blogs", "destination": "/api/admin/tools?resource=blogs" },
     { "source": "/api/admin/blog-categories", "destination": "/api/admin/tools?resource=blog-categories" },
     { "source": "/api/admin/plans", "destination": "/api/admin/tools?resource=plans" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|\\.well-known/).*)", "destination": "/index.html" }
   ]
 }

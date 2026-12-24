@@ -1,0 +1,25 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:onlineaitoolsdirectory.com:catalog:ai-tools",
+      "displayName": "Online AI Tools Directory Catalog",
+      "type": "application/json",
+      "url": "https://onlineaitoolsdirectory.com/api/catalog-overrides",
+      "representativeQueries": [
+        "Compare AI tools by features and pricing",
+        "Find free and freemium AI tools by category",
+        "Browse Video & Animation AI tools"
+      ]
+    },
+    {
+      "identifier": "urn:air:onlineaitoolsdirectory.com:docs:llms-index",
+      "displayName": "Online AI Tools Directory LLMs Index",
+      "type": "text/plain",
+      "url": "https://onlineaitoolsdirectory.com/llms.txt",
+      "representativeQueries": [
+        "List available categories and directory routes",
+        "Summarize Online AI Tools Directory pages"
+      ]
+    }
+  ]
+}

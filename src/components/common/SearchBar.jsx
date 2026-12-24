@@ -168,8 +168,10 @@ export default function SearchBar({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             autoFocus={autoFocus}
+            role="combobox"
             aria-autocomplete="list"
             aria-expanded={showDropdown}
+            aria-controls={showDropdown ? 'search-suggestions-listbox' : undefined}
             style={{
               flex: 1,
               minWidth: 0,
@@ -235,7 +237,7 @@ export default function SearchBar({
         </div>
 
         {showDropdown && (
-          <div className="search-suggestions-dropdown" role="listbox">
+          <div id="search-suggestions-listbox" className="search-suggestions-dropdown" role="listbox">
             {suggestions.tools.length === 0 && suggestions.categories.length === 0 ? (
               <div className="search-suggestion-empty">
                 No instant matches for "{query.trim()}". Press Enter to search directory
