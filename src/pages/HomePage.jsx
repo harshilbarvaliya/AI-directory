@@ -43,7 +43,14 @@ export default function HomePage() {
   const popularTools = tools.length <= 8
     ? tools
     : Array.from({ length: 8 }, (_, idx) => tools[(popularOffset + idx) % tools.length]);
-  const latestTools = tools.filter(tool => tool.new).slice(0, 4);
+  const latestTools = [...tools]
+    .filter(tool => tool.new || tool.updatedAt)
+    .sort((a, b) => {
+      const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      return tb - ta;
+    })
+    .slice(0, 6);
   const marqueeTools = tools.filter(tool => !['jasper', 'canva-magic-studio'].includes(tool.id));
   const populatedCategories = categories
     .filter(category => category.status !== 'HIDDEN')

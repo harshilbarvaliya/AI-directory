@@ -83,6 +83,7 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
     fullDescription: o?.full_description || tool.fullDescription,
     metaTitle: o?.meta_title || '',
     metaDescription: o?.meta_description || '',
+    updatedAt: o?.updated_at || o?.updatedAt || '',
     pricingType,
     freeTrial,
     published: f ? Boolean(f.published) : true,
@@ -139,6 +140,7 @@ export function getMergedToolsList(toolMap, flagMap) {
         fullDescription: o.full_description || '',
         metaTitle: o.meta_title || '',
         metaDescription: o.meta_description || '',
+        updatedAt: o.updated_at || o.updatedAt || '',
         pricingType,
         freeTrial: ['Free', 'Freemium', 'Free Trial'].includes(pricingType),
         published: f ? Boolean(f.published) : true,
@@ -146,6 +148,11 @@ export function getMergedToolsList(toolMap, flagMap) {
         sponsored: f ? Boolean(f.sponsored) : false,
         featured: f ? Boolean(f.featured) : false
       };
+    })
+    .sort((a, b) => {
+      const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      return tb - ta;
     });
 
   return [...mergedBase, ...customEntries];

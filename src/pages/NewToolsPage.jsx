@@ -5,7 +5,13 @@ import { useCatalogData } from '../utils/catalogOverrides';
 
 export default function NewToolsPage() {
   const { tools } = useCatalogData();
-  const newTools = tools.filter(t => t.new || t.trending);
+  const newTools = [...tools]
+    .filter(t => t.new || t.trending || t.updatedAt)
+    .sort((a, b) => {
+      const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      return tb - ta;
+    });
 
   return (
     <div className="page-wrapper container">

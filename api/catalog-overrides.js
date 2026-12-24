@@ -10,7 +10,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
 
   const queryCatalog = (sql) => Promise.all([
-    sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json FROM tool_overrides`,
+    sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
     sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`,
     sql`SELECT tool_id, published, verified, sponsored, featured FROM tool_flags`,
     sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts`,
