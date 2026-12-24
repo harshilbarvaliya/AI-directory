@@ -19685,11 +19685,16 @@ main .page-hero-title {
   object-fit: contain;
 }
 
-[data-theme="dark"] .premium-brand-logo {
-  height: 40px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.94);
+.premium-brand-logo.is-dark {
+  display: none;
+}
+
+[data-theme="dark"] .premium-brand-logo.is-light {
+  display: none;
+}
+
+[data-theme="dark"] .premium-brand-logo.is-dark {
+  display: block;
 }
 
 .classic-footer-logo {

@@ -22,7 +22,7 @@ const ORGANIZATION_NODE = {
   url: absolute('/'),
   logo: {
     '@type': 'ImageObject',
-    url: absolute('/assets/brand-icon.jpg')
+    url: absolute('/assets/brand-icon.png')
   },
   description: 'An independent directory for professionals and businesses discovering and comparing AI software.'
 };
@@ -159,7 +159,7 @@ export default function StructuredData() {
               ? rawImg
               : rawImg.startsWith('/')
                 ? absolute(rawImg)
-                : absolute('/assets/brand-icon.jpg');
+                : absolute('/assets/brand-icon.png');
             const rawAvatar = article.authorAvatar || '';
             const schemaAvatar = /^https?:\/\//i.test(rawAvatar)
               ? rawAvatar
