@@ -122,10 +122,9 @@ export default async function handler(req, res) {
   const sitemapType = String(req.query?.sitemap || '').trim().toLowerCase();
 
   try {
-    const sql = getSql();
-    await ensureSchema(sql);
-
     if (!sitemapType) {
+      const sql = getSql();
+      await ensureSchema(sql);
       await sql`SELECT 1`;
       return sendJson(res, 200, { ok: true, database: 'neon-postgresql' });
     }
@@ -199,6 +198,7 @@ export default async function handler(req, res) {
       return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`);
     }
 
+    const sql = getSql();
     const { mergedTools, mergedCategories, mergedBlogs } = await getMergedSitemapData(sql);
 
     if (sitemapType === 'category') {
