@@ -142,6 +142,9 @@ export default function Seo() {
         setMeta('meta[name="keywords"]', 'name', 'keywords').content = metaKeywords;
       }
       setMeta('meta[name="robots"]', 'name', 'robots').content = robotsContent;
+      setMeta('meta[name="geo.region"]', 'name', 'geo.region').content = 'IN-GJ';
+      setMeta('meta[property="og:locale"]', 'property', 'og:locale').content = 'en_US';
+      setMeta('meta[property="og:site_name"]', 'property', 'og:site_name').content = 'Online AI Tools Directory';
       setMeta('meta[property="og:title"]', 'property', 'og:title').content = title;
       setMeta('meta[property="og:description"]', 'property', 'og:description').content = description;
       setMeta('meta[property="og:type"]', 'property', 'og:type').content = ogType;
