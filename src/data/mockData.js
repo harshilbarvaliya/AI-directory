@@ -866,30 +866,94 @@ export const tools = [
     id: "cursor",
     name: "Cursor",
     tagline: "AI-first code editor built for multi-file refactoring, codebase chat, and fast shipping",
+    shortDescription: "Cursor is an AI-native code editor built on VS Code that indexes your entire repository for multi-file editing, predictive Tab autocomplete, and agentic debugging.",
+    fullDescription: "Cursor is an AI-first code editor designed to help software engineers write, refactor, and ship production code faster. Built on top of VS Code, it imports your existing extensions, themes, and keybindings in one click while adding deep codebase indexing, multi-file Agent/Composer edits, and predictive Tab completions.\n\n## Why Developers Choose Cursor\n- **Codebase-Aware Intelligence:** Ask questions or request changes across your entire repository instead of copying and pasting snippets into a browser chat.\n- **Multi-File Edits & Diffs:** Plan features, update multiple files simultaneously, and review clean inline diffs before accepting.\n- **Model Flexibility:** Switch seamlessly between frontier coding models from Anthropic, OpenAI, and Google depending on the task.",
     slug: "cursor",
-    category: "Coding & Development",
+    category: "Coding & Developer Tools",
     categorySlug: "coding-dev",
+    relatedCategory: "automation-ai-agents",
+    industrySlug: "software-saas",
     logo: "https://www.google.com/s2/favicons?domain=cursor.com&sz=128",
     screenshot: "/assets/tools/cursor-preview.svg",
     rating: 4.9,
     reviewsCount: 780,
     pricingType: "Freemium",
-    startingPrice: "Free",
+    startingPrice: "Free ($20/mo Pro)",
     freeTrial: true,
     verified: true,
     sponsored: false,
     trending: true,
     new: true,
     featured: true,
-    tasks: ["Generate Full-Stack Code & UI"],
+    accessTags: ["Browser Extension", "API"],
+    tasks: [
+      "Generate Full-Stack Code & UI",
+      "Multi-File Refactoring & Bug Fixing",
+      "Automated Codebase Q&A & Docs"
+    ],
     features: [
       "Whole-repository indexing and context-aware answers",
       "Multi-file Composer edits with diff previews",
       "Predictive Tab autocomplete across files",
       "Switch between leading frontier coding models"
     ],
-    bestFor: "Software engineers and product builders shipping full-stack applications",
-    notIdealFor: "Teams strictly locked into non-VS Code desktop IDEs",
+    keyFeatures: [
+      {
+        title: "Agent & Multi-File Composer",
+        description: "Describe a feature or bug fix in plain English and let Cursor edit multiple files, run terminal commands, and iterate on errors."
+      },
+      {
+        title: "Predictive Cursor Tab",
+        description: "Smart autocomplete that predicts your next edit and cursor jump across lines and imports, not just single-line completions."
+      },
+      {
+        title: "Full Repository Indexing & @Mentions",
+        description: "Reference specific files, folders, docs, or git diffs with @ symbols for grounded, accurate code generation."
+      },
+      {
+        title: "VS Code Compatible & Privacy Mode",
+        description: "Keep all your VS Code extensions and settings while enabling Privacy Mode so code is never stored or trained on."
+      }
+    ],
+    pros: [
+      "Fastest multi-file editing and refactoring workflow for modern codebases",
+      "Seamless migration from VS Code with full extension compatibility",
+      "Choose from multiple frontier AI models inside one editor",
+      "Privacy Mode option for teams with strict code security requirements"
+    ],
+    cons: [
+      "Fast premium model requests can run out quickly during heavy agent sessions",
+      "Requires desktop IDE installation (no standalone browser-only editor)",
+      "Large refactors still need careful developer diff review"
+    ],
+    faqs: [
+      {
+        q: "Is Cursor free to use?",
+        a: "Yes. Cursor includes a Hobby free tier with a 2-week Pro trial and limited completions. Cursor Pro ($20/mo) and Business ($40/user/mo) unlock higher usage and team controls."
+      },
+      {
+        q: "Can I use my VS Code extensions in Cursor?",
+        a: "Yes. Cursor is built on VS Code and lets you import your existing extensions, themes, and keyboard shortcuts automatically on setup."
+      },
+      {
+        q: "Which AI models does Cursor support?",
+        a: "Cursor supports multiple frontier coding models including Anthropic Claude, OpenAI GPT models, and Gemini, allowing you to switch models per task."
+      },
+      {
+        q: "Is Cursor safe for proprietary company code?",
+        a: "Cursor offers a Privacy Mode where none of your code is stored on servers or used for model training, alongside SOC 2 certification on Business plans."
+      }
+    ],
+    bestFor: "Software engineers, full-stack developers, and startup teams shipping production codebases",
+    notIdealFor: "Teams strictly locked into JetBrains, Xcode, or non-VS Code desktop IDEs",
+    metaTitle: "Cursor AI Review (2026): Features, Pricing, Pros & Cons | Online AI Tools Directory",
+    metaDescription: "Explore Cursor AI code editor — features, free & Pro pricing, multi-file Agent edits, Tab autocomplete, pros, cons, and alternatives.",
+    metaKeywords: "Cursor AI, Cursor IDE, Cursor Pro pricing, AI code editor, Cursor vs Copilot",
+    socialLinks: {
+      youtube: "https://www.youtube.com/@cursor_ai",
+      twitter: "https://x.com/cursor_ai",
+      linkedin: "https://www.linkedin.com/company/cursor-ai/"
+    },
     websiteUrl: "https://cursor.com"
   }
 ];
