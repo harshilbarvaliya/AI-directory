@@ -126,7 +126,7 @@ export default function BlogPage() {
           <div className="blog-library-note">
             <span><BookOpen size={18} /></span>
             <div>
-              <strong>Built for useful decisions—not content volume.</strong>
+              <strong>Built for useful decisions, not content volume.</strong>
               <p>We prioritise practical comparisons, transparent assumptions and workflows readers can test for themselves.</p>
             </div>
           </div>

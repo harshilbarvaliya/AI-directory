@@ -132,7 +132,7 @@ export default function AiFinderPage() {
         </h2>
         {isFallbackMatch && (
           <p role="status" style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '0.4rem' }}>
-            No exact match was found for that budget in this role—showing the closest role-matched tools available.
+            No exact match was found for that budget in this role, so we are showing the closest role-matched tools available.
           </p>
         )}
       </div>

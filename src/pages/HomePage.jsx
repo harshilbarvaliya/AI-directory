@@ -509,7 +509,7 @@ export default function HomePage() {
           <div className="home-about-copy">
             <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
             <p>Online AI Tools Directory is an independent AI tools website and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
-            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model — including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
+            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model, including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
             <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
             <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>
           </div>

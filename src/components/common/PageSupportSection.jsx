@@ -35,7 +35,7 @@ const sectionGroups = {
   },
   editorial: {
     eyebrow: 'Fresh directory intelligence',
-    title: 'Keep up with useful AI products—not launch noise',
+    title: 'Keep up with useful AI products, not launch noise',
     description: 'Review recent launches, current offers and our independent evaluation standards in one place.',
     links: [
       { title: 'New AI launches', description: 'See recently added and updated products.', to: '/ai-launches', icon: Rocket },
@@ -56,7 +56,7 @@ const sectionGroups = {
   trust: {
     eyebrow: 'Trust and transparency',
     title: 'See how Online AI Tools Directory stays useful and independent',
-    description: 'Our ranking, review and sponsorship policies explain what influences a listing—and what never does.',
+    description: 'Our ranking, review and sponsorship policies explain what influences a listing and what never does.',
     links: [
       { title: 'Ranking methodology', description: 'Understand how organic directory order is determined.', to: '/ranking-methodology', icon: ListChecks },
       { title: 'Review methodology', description: 'Learn how products and workflows are assessed.', to: '/review-methodology', icon: BadgeCheck },

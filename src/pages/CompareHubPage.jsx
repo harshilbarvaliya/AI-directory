@@ -219,7 +219,7 @@ export default function CompareHubPage() {
         </div>
         <h1 className="page-hero-title">Compare AI Tools Side by Side</h1>
         <p className="page-hero-desc">
-          Use our interactive AI comparison tool to compare AI software by features, pricing, pros and cons, and real-world workflows—side by side across free and paid AI tools.
+          Use our interactive AI comparison tool to compare AI software by features, pricing, pros and cons, and real-world workflows side by side across free and paid AI tools.
         </p>
       </div>
 
@@ -671,7 +671,7 @@ export default function CompareHubPage() {
               <span className="compare-framework-step">Step 02</span>
             </div>
             <h3>Run an AI tools pricing comparison</h3>
-            <p>Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
+            <p>Compare free and paid AI tools beyond headline monthly rates. Check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
           </div>
           <div className="simple-panel compare-framework-card">
             <div className="compare-framework-head">
@@ -697,7 +697,7 @@ export default function CompareHubPage() {
           </details>
           <details>
             <summary>How to choose the best AI tool for my needs?</summary>
-            <p>Start with your primary workflow—writing, coding, research, or video—then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.</p>
+            <p>Start with your primary workflow (writing, coding, research, or video), then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.</p>
           </details>
           <details>
             <summary>Can I compare free and paid AI tools?</summary>

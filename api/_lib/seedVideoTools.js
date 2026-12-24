@@ -11,7 +11,7 @@ const VIDEO_TOOLS = [
       'Runway combines generative text-to-video and image-to-video models with browser-based masking, motion brush, and cleanup tools for filmmakers and creative teams.',
     fullDescription:
       'Runway is built for creators, editors, and production studios that want generative video clips alongside practical post-production controls. Instead of treating AI video as a one-click novelty, it pairs text-to-video and image-to-video generation with camera movement controls, motion brushes, background removal, and timeline editing inside the browser.\n\nIn day-to-day production, teams typically use Runway to prototype visual concepts, extend B-roll, turn static product stills into subtle motion shots, or clean up footage without exporting between multiple desktop apps. Output quality still depends heavily on clear framing prompts and reference images, and longer sequences usually require generating short shots and assembling them in an editor.',
-    metaTitle: 'Runway Review, Features & Pricing — Online AI Tools Directory',
+    metaTitle: 'Runway Review, Features & Pricing | Online AI Tools Directory',
     metaDescription:
       'Explore Runway for text-to-video, image-to-video, and AI video editing. Review key capabilities, practical trade-offs, and official pricing details.',
     websiteUrl: 'https://runwayml.com',
@@ -75,7 +75,7 @@ const VIDEO_TOOLS = [
       'Kling AI generates realistic text-to-video and image-to-video clips with strong subject consistency, physics-aware movement, and built-in lip sync.',
     fullDescription:
       'Kling AI focuses on generating smooth, physically plausible motion from text prompts and reference images. Creators often reach for it when a shot requires natural human movement, expressive facial motion, or lip-syncing dialogue onto a generated character without jarring frame-to-frame distortion.\n\nIts workflow centers on choosing aspect ratios, motion intensity, and start/end keyframes so the clip stays anchored to your composition. Because queue times and credit rules vary across free and paid tiers inside the app, it is smart to test a few short reference shots first before relying on it for tight client deadlines.',
-    metaTitle: 'Kling AI Review, Features & Workflows — Online AI Tools Directory',
+    metaTitle: 'Kling AI Review, Features & Workflows | Online AI Tools Directory',
     metaDescription:
       'Learn how Kling AI handles text-to-video, image-to-video, and AI lip sync. Compare strengths, limitations, and best-fit creative use cases.',
     websiteUrl: 'https://klingai.com',
@@ -139,7 +139,7 @@ const VIDEO_TOOLS = [
       'Luma Dream Machine turns text prompts and reference images into smooth, cinematic video clips with camera-angle presets and start/end keyframe interpolation.',
     fullDescription:
       'Luma Dream Machine is built around speed and visual coherence for short generative shots. You can feed it a plain text description, a single reference image, or both a first and last frame to bridge two compositions smoothly.\n\nCreators use it heavily for concept visualization, product mood reels, and social hooks where camera pans or dolly moves bring static artwork to life. Like any generative video model, it shines on 5-second visual beats rather than long continuous takes.',
-    metaTitle: 'Luma Dream Machine Review & Pricing — Online AI Tools Directory',
+    metaTitle: 'Luma Dream Machine Review & Pricing | Online AI Tools Directory',
     metaDescription:
       'Review Luma Dream Machine for text-to-video, image-to-video, and keyframe video generation. See strengths, trade-offs, and pricing link.',
     websiteUrl: 'https://lumalabs.ai',
@@ -203,7 +203,7 @@ const VIDEO_TOOLS = [
       'HeyGen turns written scripts into spokesperson videos using realistic AI avatars and translates existing videos into new languages with matched voice and lip sync.',
     fullDescription:
       'HeyGen is designed for marketing, sales, and enablement teams that need presenter-led videos without booking a studio every time a script changes. You can pick from stock presenters or create a custom digital twin, type a script, and render a clean talking-head video.\n\nWhere HeyGen stands out in practice is video translation: teams upload an existing product walkthrough or founder update and localize both voice and mouth movement into dozens of languages.',
-    metaTitle: 'HeyGen Review, AI Avatars & Pricing — Online AI Tools Directory',
+    metaTitle: 'HeyGen Review, AI Avatars & Pricing | Online AI Tools Directory',
     metaDescription:
       'See how HeyGen works for AI avatar videos, voice cloning, and multi-language video translation. Includes pros, cons, and pricing link.',
     websiteUrl: 'https://www.heygen.com',
@@ -267,7 +267,7 @@ const VIDEO_TOOLS = [
       'Synthesia helps L&D, HR, and product teams turn text scripts and slide decks into structured presenter-led training videos in over 100 languages.',
     fullDescription:
       'Synthesia is built primarily for internal communications, customer education, and corporate training rather than social entertainment. Instead of filming a subject-matter expert every time a policy or software UI updates, teams write slides and scripts inside Synthesia and update individual scenes in minutes.\n\nIt pairs a large library of studio-lit AI avatars with screen-recording blocks, brand kits, captions, and team review links.',
-    metaTitle: 'Synthesia Review, Training Videos & Pricing — Online AI Tools Directory',
+    metaTitle: 'Synthesia Review, Training Videos & Pricing | Online AI Tools Directory',
     metaDescription:
       'Explore Synthesia for AI avatars, corporate training videos, and multilingual documentation. Review pros, cons, and official pricing.',
     websiteUrl: 'https://www.synthesia.io',
@@ -331,7 +331,7 @@ const VIDEO_TOOLS = [
       'Descript transcribes your recordings automatically so you can cut video by deleting words, remove filler words in one click, and polish audio with Studio Sound.',
     fullDescription:
       'Descript flips traditional timeline editing on its head by letting you edit video and podcasts through an editable transcript. Delete a rambling sentence or "um" from the text, and the corresponding video and audio cuts happen automatically.\n\nBeyond text-based cutting, creators rely on Descript for Studio Sound noise removal, Eye Contact correction, automatic captions, and quick social clip exports. While heavy color grading or complex motion compositing still belong in dedicated NLEs, Descript dramatically speeds up rough cuts for podcasters, YouTubers, and educators.',
-    metaTitle: 'Descript Review, Transcript Editing & Pricing — Online AI Tools Directory',
+    metaTitle: 'Descript Review, Transcript Editing & Pricing | Online AI Tools Directory',
     metaDescription:
       'See how Descript turns video editing into document editing with transcript cuts, filler-word removal, and AI audio cleanup.',
     websiteUrl: 'https://www.descript.com',
@@ -395,7 +395,7 @@ const VIDEO_TOOLS = [
       'CapCut pairs an approachable mobile, desktop, and web video editor with fast auto-captions, background removal, templates, and AI-powered social effects.',
     fullDescription:
       'CapCut has become a go-to editor for short-form creators, social media managers, and small brands producing Reels, TikToks, and YouTube Shorts. It combines multi-track timeline editing with automated captions, smart cutouts, beat-syncing, and trending transition templates across web, desktop, and mobile.\n\nIts biggest strength is turnaround speed: you can drop raw phone footage in, generate styled subtitles in seconds, remove backgrounds without a green screen, and export vertical 9:16 cuts ready to post.',
-    metaTitle: 'CapCut Review, Auto-Captions & Pricing — Online AI Tools Directory',
+    metaTitle: 'CapCut Review, Auto-Captions & Pricing | Online AI Tools Directory',
     metaDescription:
       'Explore CapCut for short-form video editing, auto-captions, and AI effects on web, desktop, and mobile. Includes pros, cons, and pricing link.',
     websiteUrl: 'https://www.capcut.com',
@@ -459,7 +459,7 @@ const VIDEO_TOOLS = [
       'OpusClip analyzes long talking-head videos, identifies high-hook moments, reframes speakers into 9:16 vertical format, and adds dynamic captions automatically.',
     fullDescription:
       'OpusClip solves a specific, time-consuming bottleneck: turning one-hour podcasts, interviews, or webinars into a week of vertical short-form clips. Paste a YouTube link or upload a recording, and it scores candidate segments for hook strength, centers the active speaker with AI reframing, and renders animated subtitles.\n\nIn practice, creators still review and trim the suggested start and end points so punchlines land cleanly, but starting from 10 pre-cut captioned candidates beats scrubbing an hour-long timeline from scratch.',
-    metaTitle: 'OpusClip Review, Video Repurposing & Pricing — Online AI Tools Directory',
+    metaTitle: 'OpusClip Review, Video Repurposing & Pricing | Online AI Tools Directory',
     metaDescription:
       'Discover how OpusClip repurposes long videos into vertical Shorts and Reels with AI reframing and captions. See pros, cons, and pricing.',
     websiteUrl: 'https://www.opus.pro',
@@ -520,10 +520,10 @@ const VIDEO_TOOLS = [
     name: 'InVideo AI',
     tagline: 'Prompt-to-video scriptwriting, voiceover, and stock-backed marketing clips',
     shortDescription:
-      'InVideo AI generates full draft videos from a topic prompt—writing the script, adding voiceover, selecting stock or AI visuals, and assembling scenes you can edit with text commands.',
+      'InVideo AI generates full draft videos from a topic prompt by writing the script, adding voiceover, selecting stock or AI visuals, and assembling scenes you can edit with text commands.',
     fullDescription:
       'InVideo AI targets marketers, faceless YouTube channels, and small businesses that want to go from a brief topic idea to a narrated draft video quickly. Instead of building a timeline clip by clip, you describe the topic, target audience, and tone, and InVideo AI drafts the script, records an AI voiceover, pairs scenes with stock or generated media, and layers captions.\n\nIts prompt-based revision box lets you say things like "make the intro punchier" or "swap the second clip" before exporting.',
-    metaTitle: 'InVideo AI Review, Marketing Videos & Pricing — Online AI Tools Directory',
+    metaTitle: 'InVideo AI Review, Marketing Videos & Pricing | Online AI Tools Directory',
     metaDescription:
       'See how InVideo AI turns text prompts into scripted, voiced marketing and short-form videos. Review key features, pros, cons, and pricing.',
     websiteUrl: 'https://invideo.io',
@@ -587,7 +587,7 @@ const VIDEO_TOOLS = [
       'Vyond combines a drag-and-drop 2D animation studio with AI script-to-video generation so teams can build character-driven explainers and workplace training.',
     fullDescription:
       'Vyond is a long-standing favorite for L&D teams, HR departments, and SaaS marketers who want animated character stories without hiring an animation agency. Its AI tools (Vyond Go) can generate an initial storyboard, script, and character scenes from a prompt or document, which you can then customize in Vyond Studio.\n\nUnlike pure generative video models that struggle with consistent brand characters across 20 scenes, Vyond gives you reusable characters, props, lip-synced dialogue, and predictable motion paths.',
-    metaTitle: 'Vyond Review, AI Animation & Pricing — Online AI Tools Directory',
+    metaTitle: 'Vyond Review, AI Animation & Pricing | Online AI Tools Directory',
     metaDescription:
       'Explore Vyond for animated explainer videos, corporate training, and AI script-to-animation workflows. Review pros, cons, and pricing link.',
     websiteUrl: 'https://www.vyond.com',

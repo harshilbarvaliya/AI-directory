@@ -742,7 +742,7 @@ export const tools = [
     name: "ChatGPT",
     tagline: "OpenAI's everyday AI assistant for writing, analysis, coding, search, and creative work",
     shortDescription: "ChatGPT is OpenAI's all-in-one AI assistant for writing, web research, Codex coding automation, image creation, and team workspaces.",
-    fullDescription: "ChatGPT brings conversational reasoning, web search, image generation, voice chat, and coding automation into a single workspace. In our hands-on review (verified 24 Dec 2026), it stands out as the broadest everyday assistant—handling everything from quick drafts on the Go tier to agentic multi-step file workflows and Codex coding on Plus and Business.\n\n## Verified Pricing & Plans (Dec 2026)\n- **Go (₹399/mo, incl. GST):** Expanded message limits, image creation, memory, and voice chats (ad-supported).\n- **Plus (₹1,999/mo, incl. GST):** Ad-free access to advanced models, Dots proactive assistant, higher-quality image creation, agentic actions across apps/files, Codex coding automation, larger projects, and 20 GB storage.\n- **Business (₹2,250/mo Standard · ₹11,250/mo Premium seat):** ChatGPT Space, SAML/SSO/MFA, Google Workspace/Slack/GitHub/Microsoft 365 connectors, no training on business data by default, and Skydive computer control on Premium.",
+    fullDescription: "ChatGPT brings conversational reasoning, web search, image generation, voice chat, and coding automation into a single workspace. In our hands-on review (verified 24 Dec 2026), it stands out as the broadest everyday assistant, handling everything from quick drafts on the Go tier to agentic multi-step file workflows and Codex coding on Plus and Business.\n\n## Verified Pricing & Plans (Dec 2026)\n- **Go (₹399/mo, incl. GST):** Expanded message limits, image creation, memory, and voice chats (ad-supported).\n- **Plus (₹1,999/mo, incl. GST):** Ad-free access to advanced models, Dots proactive assistant, higher-quality image creation, agentic actions across apps/files, Codex coding automation, larger projects, and 20 GB storage.\n- **Business (₹2,250/mo Standard · ₹11,250/mo Premium seat):** ChatGPT Space, SAML/SSO/MFA, Google Workspace/Slack/GitHub/Microsoft 365 connectors, no training on business data by default, and Skydive computer control on Premium.",
     slug: "chatgpt",
     category: "Productivity, Research & Search",
     categorySlug: "productivity-search",
@@ -913,7 +913,7 @@ export const tools = [
     bestFor: "Writers, researchers, legal/ops teams, and developers working with long documents or complex codebases",
     notIdealFor: "Users needing built-in native image or video generation inside the same chat",
     metaTitle: "Claude Review (2026): Features, Pricing, Pros & Cons | Online AI Tools Directory",
-    metaDescription: "Explore Claude by Anthropic — features, free & Pro pricing, Artifacts, long-context PDF analysis, pros, cons, and best alternatives.",
+    metaDescription: "Explore Claude by Anthropic: features, free & Pro pricing, Artifacts, long-context PDF analysis, pros, cons, and best alternatives.",
     metaKeywords: "Claude AI, Anthropic Claude, Claude Pro pricing, Claude review, best AI writing and coding assistant",
     socialLinks: {
       youtube: "https://www.youtube.com/@anthropic-ai",
@@ -1007,7 +1007,7 @@ export const tools = [
     bestFor: "Software engineers, full-stack developers, and startup teams shipping production codebases",
     notIdealFor: "Teams strictly locked into JetBrains, Xcode, or non-VS Code desktop IDEs",
     metaTitle: "Cursor AI Review (2026): Features, Pricing, Pros & Cons | Online AI Tools Directory",
-    metaDescription: "Explore Cursor AI code editor — features, free & Pro pricing, multi-file Agent edits, Tab autocomplete, pros, cons, and alternatives.",
+    metaDescription: "Explore Cursor AI code editor: features, free & Pro pricing, multi-file Agent edits, Tab autocomplete, pros, cons, and alternatives.",
     metaKeywords: "Cursor AI, Cursor IDE, Cursor Pro pricing, AI code editor, Cursor vs Copilot",
     socialLinks: {
       youtube: "https://www.youtube.com/@cursor_ai",
@@ -1097,7 +1097,7 @@ export const tools = [
     bestFor: "Creators, developers, and X power users who want real-time AI chat, Grok Build app hosting, and media generation in one subscription",
     notIdealFor: "Teams that need deep Microsoft 365 / Google Workspace document integrations rather than X-connected workflows",
     metaTitle: "Grok Review (2026): Verified Pricing ($0–$200), Grok Build & Features | Online AI Tools Directory",
-    metaDescription: "Explore Grok by xAI — verified Dec 2026 pricing (Free, Plus $8, Premium $30, Super $100, Ultra $200), Grok Build, cloud agents, pros, and cons.",
+    metaDescription: "Explore Grok by xAI: verified Dec 2026 pricing (Free, Plus $8, Premium $30, Super $100, Ultra $200), Grok Build, cloud agents, pros, and cons.",
     metaKeywords: "Grok AI, Grok pricing, Grok Build, xAI Grok review, Grok Premium",
     socialLinks: {
       twitter: "https://x.com/grok"

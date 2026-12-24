@@ -261,7 +261,7 @@ export default function StructuredData() {
         currentName = pathname === '/submit/new' ? 'Submit Tool Form' : 'Submit AI Tool';
         graph.push({
           '@type': 'WebPage',
-          name: 'Submit an AI Tool — Online AI Tools Directory',
+          name: 'Submit an AI Tool | Online AI Tools Directory',
           url: absolute(pathname),
           description: 'Submit your AI software product for editorial review and listing in Online AI Tools Directory.',
           isPartOf: { '@id': WEBSITE_ID }
@@ -270,7 +270,7 @@ export default function StructuredData() {
         currentName = POLICY_TITLES[pathname];
         graph.push({
           '@type': 'WebPage',
-          name: `${POLICY_TITLES[pathname]} — Online AI Tools Directory`,
+          name: `${POLICY_TITLES[pathname]} | Online AI Tools Directory`,
           url: absolute(pathname),
           isPartOf: { '@id': WEBSITE_ID }
         });
@@ -346,7 +346,7 @@ export default function StructuredData() {
             {
               '@type': 'WebPage',
               '@id': `${absolute('/')}#webpage`,
-              name: 'Online AI Tools Directory — Compare the Best AI Tools',
+              name: 'Online AI Tools Directory | Compare the Best AI Tools',
               url: absolute('/'),
               isPartOf: { '@id': WEBSITE_ID },
               about: { '@id': ORG_ID },
@@ -429,7 +429,7 @@ export default function StructuredData() {
                     '@type': 'HowToStep',
                     position: 2,
                     name: 'Run an AI tools pricing comparison',
-                    text: 'Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.',
+                    text: 'Compare free and paid AI tools beyond headline monthly rates. Check credit caps, per-seat costs, watermark rules, and annual billing terms.',
                     url: absolute('/free-ai-tools')
                   },
                   {
@@ -457,7 +457,7 @@ export default function StructuredData() {
                     name: 'How to choose the best AI tool for my needs?',
                     acceptedAnswer: {
                       '@type': 'Answer',
-                      text: 'Start with your primary workflow—writing, coding, research, or video—then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.'
+                      text: 'Start with your primary workflow (writing, coding, research, or video), then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.'
                     }
                   },
                   {
@@ -501,7 +501,7 @@ export default function StructuredData() {
             graph.push(
               {
                 '@type': 'WebPage',
-                name: tool.metaTitle || `${tool.name} — Online AI Tools Directory`,
+                name: tool.metaTitle || `${tool.name} | Online AI Tools Directory`,
                 description: tool.metaDescription || tool.shortDescription || tool.tagline,
                 url: absolute(pathname),
                 isPartOf: { '@id': WEBSITE_ID },

@@ -29,7 +29,7 @@ const sections = [
     title: '3. Listing Completeness & Verification',
     paragraphs: [
       'Listings with verified ownership, accurate pricing tiers, clear limitations, and complete feature summaries rank more reliably than incomplete submissions.',
-      'Verification indicates that the tool’s official website, domain, and core details have been checked—not that it received paid endorsement.'
+      'Verification indicates that the tool’s official website, domain, and core details have been checked, not that it received paid endorsement.'
     ]
   },
   {

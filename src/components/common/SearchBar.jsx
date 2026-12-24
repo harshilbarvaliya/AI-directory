@@ -238,7 +238,7 @@ export default function SearchBar({
           <div className="search-suggestions-dropdown" role="listbox">
             {suggestions.tools.length === 0 && suggestions.categories.length === 0 ? (
               <div className="search-suggestion-empty">
-                No instant matches for "{query.trim()}" — press Enter to search directory
+                No instant matches for "{query.trim()}". Press Enter to search directory
               </div>
             ) : (
               <>
