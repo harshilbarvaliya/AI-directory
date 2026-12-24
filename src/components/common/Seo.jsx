@@ -7,7 +7,7 @@ const staticSeo = {
   '/': ['Online AI Tools Directory — Best AI Tools & Free AI Tools Directory List', 'Explore Online AI Tools Directory — your trusted AI tools website and curated AI tools list to find and compare the best AI tools, free plans, pricing and workflows.'],
   '/categories': ['AI Tools Directory List by Category | Online AI Tools Directory', 'Browse our complete AI tools directory list across coding, writing, design, video, research, marketing and customer support.'],
   '/industries': ['AI Tools Directory by Industry | Online AI Tools Directory', 'Explore the best AI tools organized by industry, compliance needs and everyday team workflows.'],
-  '/compare-ai-tools': ['Compare Best AI Tools: Features & Pricing | AI Tools Website', 'Compare the best AI tools side by side in our AI tool directory across features, pricing, strengths and limitations.'],
+  '/compare-ai-tools': ['Compare AI Tools Side by Side — Features, Pricing & Reviews | Online AI Tools Directory', 'Compare AI tools and AI software side by side by features, pricing, pros and cons, and alternatives across free and paid AI platforms.'],
   '/ai-tool-alternatives': ['Best AI Tool Alternatives: Free & Paid AI Tools List', 'Find practical alternatives in our AI tools list based on price, features, workflow fit and free-plan availability.'],
   '/ai-finder': ['AI Tool Finder | Online AI Tools Directory', 'Answer two questions about your role and budget to discover the best AI tools in our AI tools directory.'],
   '/free-ai-tools': ['Free AI Tools Directory & Open-Source Models | AI Tools List', 'Browse our Free AI Tools Directory for zero-cost AI tools across coding, content, research, design, audio, video and productivity.'],

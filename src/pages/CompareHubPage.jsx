@@ -214,11 +214,11 @@ export default function CompareHubPage() {
       <div className="page-hero">
         <div className="compare-kicker">
           <GitCompare size={14} />
-          Side-by-Side Tool Comparison
+          AI Tools Side-by-Side Comparison
         </div>
-        <h1 className="page-hero-title">Compare AI Tools</h1>
+        <h1 className="page-hero-title">Compare AI Tools Side by Side</h1>
         <p className="page-hero-desc">
-          Select any 2 or 3 tools from our Online AI Tools Directory to compare the best AI tools across pricing, features, ratings, strengths, and limitations side by side.
+          Use our interactive AI comparison tool to compare AI software by features, pricing, pros and cons, and real-world workflows—side by side across free and paid AI tools.
         </p>
       </div>
 
@@ -585,25 +585,89 @@ export default function CompareHubPage() {
         </div>
       </section>
 
+      {/* Compare by Category & Use Case */}
+      <section className="content-section">
+        <h2>AI Software Comparison by Category &amp; Workflow</h2>
+        <p className="content-section-intro">
+          Whether you are running an AI tools comparison for businesses, content creators, or daily productivity, jump straight into curated categories, free plans, or our guided AI tool finder.
+        </p>
+        <div className="simple-grid">
+          <Link to="/free-ai-tools" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>Free AI Tools Comparison</h3>
+            <p>Compare free and freemium AI platforms by usage caps, export limits, and upgrade paths before paying for a subscription.</p>
+          </Link>
+          <Link to="/categories/productivity-search" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>Compare AI Tools for Productivity</h3>
+            <p>Evaluate AI assistants, research tools, and workspace copilots for teams, founders, and everyday knowledge work.</p>
+          </Link>
+          <Link to="/categories/video-voice" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>Comparison for Content Creators</h3>
+            <p>Compare AI video editors, avatar platforms, and audio tools by rendering speed, captions, and commercial licensing.</p>
+          </Link>
+          <Link to="/categories/coding-developer" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>AI Tools Comparison for Businesses</h3>
+            <p>Review developer platforms, team security controls, seat pricing, and API options for growing software and ops teams.</p>
+          </Link>
+          <Link to="/ai-finder" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>Guided AI Tool Finder</h3>
+            <p>Not sure which AI tool is best for your needs? Answer two quick questions on role and budget to get a tailored shortlist.</p>
+          </Link>
+          <Link to="/categories" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <h3>Browse All Categories &amp; Alternatives</h3>
+            <p>Explore our complete AI tools comparison list by category to discover top-rated alternatives and niche platforms.</p>
+          </Link>
+        </div>
+      </section>
+
       {/* How to Compare Guide */}
       <section className="content-section">
-        <h2>How to choose between AI tools</h2>
+        <h2>How to compare AI tools by features and pricing</h2>
         <p className="content-section-intro">
-          Use this checklist to make a confident decision before committing to a paid plan or team rollout.
+          Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
         </p>
         <div className="simple-grid">
           <div className="simple-panel">
-            <h3>1. Test the exact same use case</h3>
-            <p>Run the same prompt, codebase, or content brief through both tools to compare real output quality, speed, and editing effort.</p>
+            <h3>1. Compare AI tools by features on real tasks</h3>
+            <p>Run the same prompt, codebase, or video brief through 2 or 3 shortlisted platforms in our AI tools comparison chart to test real output quality and speed.</p>
           </div>
           <div className="simple-panel">
-            <h3>2. Check usage limits &amp; pricing</h3>
-            <p>Look beyond the starting monthly price—check token caps, seat pricing, export limits, and whether free tiers cover your workflow.</p>
+            <h3>2. Run an AI tools pricing comparison</h3>
+            <p>Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
           </div>
           <div className="simple-panel">
-            <h3>3. Verify privacy &amp; team fit</h3>
-            <p>Confirm data-retention policies, commercial usage rights, integrations, and whether the tool matches your team’s technical level.</p>
+            <h3>3. Review pros, cons &amp; alternatives</h3>
+            <p>Check verified AI tools reviews and comparison notes, data-privacy guarantees, and dedicated AI tools alternatives before committing your team.</p>
           </div>
+        </div>
+      </section>
+
+      {/* Comparison FAQs */}
+      <section className="content-section directory-home" style={{ background: 'transparent' }}>
+        <h2>AI Tools Comparison FAQs</h2>
+        <p className="content-section-intro">
+          Quick answers on how to compare multiple AI tools, evaluate pricing models, and pick the right platform.
+        </p>
+        <div className="directory-faq-list" style={{ marginTop: '1.25rem' }}>
+          <details open>
+            <summary>How do I compare multiple AI tools side by side?</summary>
+            <p>Pick any 2 or 3 products in the interactive selector above to generate a live AI tools comparison chart covering pricing model, starting price, directory rating, key features, strengths, and limitations.</p>
+          </details>
+          <details>
+            <summary>How to choose the best AI tool for my needs?</summary>
+            <p>Start with your primary workflow—writing, coding, research, or video—then compare AI tools based on features and pricing. If you want a fast shortlist first, try our guided AI Tool Finder.</p>
+          </details>
+          <details>
+            <summary>Can I compare free and paid AI tools?</summary>
+            <p>Yes. Every tool picker slot shows whether a product is Free, Freemium, Free Trial, or Paid so you can compare free AI tools alongside paid business plans.</p>
+          </details>
+          <details>
+            <summary>What makes this a reliable place to compare AI software?</summary>
+            <p>We keep paid promotion separate from organic comparison tables and editorial verdicts, and link directly to each provider&apos;s official website so you can verify live plan limits.</p>
+          </details>
+          <details>
+            <summary>Can I see dedicated AI tools alternatives and reviews?</summary>
+            <p>Yes. Click any tool in the comparison table to open its full profile with pros, cons, FAQs, and similar alternatives in the same category.</p>
+          </details>
         </div>
       </section>
     </div>
