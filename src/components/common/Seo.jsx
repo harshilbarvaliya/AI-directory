@@ -152,6 +152,18 @@ export default function Seo() {
       let canonical = document.head.querySelector('link[rel="canonical"]');
       if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
       canonical.href = canonicalUrl;
+
+      const hreflangs = ['en-us', 'en-gb', 'en-au', 'x-default'];
+      for (const lang of hreflangs) {
+        let link = document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'alternate';
+          link.setAttribute('hreflang', lang);
+          document.head.appendChild(link);
+        }
+        link.href = canonicalUrl;
+      }
     }
 
     updateSeo();
