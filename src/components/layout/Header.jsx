@@ -283,7 +283,7 @@ export default function Header() {
           ) : (
             <Link to="/login" onMouseEnter={() => prefetchRoute('/login')} onFocus={() => prefetchRoute('/login')} className="premium-login-link"><User size={16} /><span>Login</span></Link>
           )}
-          <Link to="/submit" onMouseEnter={() => prefetchRoute('/submit')} onFocus={() => prefetchRoute('/submit')} className="premium-submit-link"><Plus size={16} /><span>Submit tool</span></Link>
+          <Link to="/submit" onMouseEnter={() => prefetchRoute('/submit')} onFocus={() => prefetchRoute('/submit')} className="premium-submit-link" aria-label="Submit tool"><Plus size={16} aria-hidden="true" /><span>Submit tool</span></Link>
           <button type="button" className="premium-mobile-toggle" onClick={() => setMobileMenuOpen(value => !value)} aria-expanded={mobileMenuOpen} aria-label="Toggle navigation menu">
             {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
