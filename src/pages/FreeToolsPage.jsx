@@ -8,8 +8,8 @@ const PLAN_CONFIG = {
   free: {
     badge: 'Zero Cost AI',
     color: '#0891b2',
-    title: 'Free AI Tools & Open-Source Models',
-    desc: 'Use core AI features completely free without a paid subscription.',
+    title: 'Free AI Tools Directory & Open-Source Models',
+    desc: 'Explore our free AI tools directory to use core AI features completely free without a paid subscription.',
     filter: (t) => t.pricingType === 'Free',
     to: '/free-ai-tools',
     label: 'Free'

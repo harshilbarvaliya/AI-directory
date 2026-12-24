@@ -218,7 +218,7 @@ export default function CompareHubPage() {
         </div>
         <h1 className="page-hero-title">Compare AI Tools</h1>
         <p className="page-hero-desc">
-          Select any 2 or 3 AI tools from our directory to compare pricing, features, ratings, strengths, and limitations side by side.
+          Select any 2 or 3 tools from our Online AI Tools Directory to compare the best AI tools across pricing, features, ratings, strengths, and limitations side by side.
         </p>
       </div>
 

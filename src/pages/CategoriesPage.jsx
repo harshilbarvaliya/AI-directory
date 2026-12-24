@@ -224,8 +224,8 @@ export default function CategoriesPage() {
     <div className="categories-directory-page">
       <section className="categories-minimal-hero">
         <div className="container">
-          <h1>Explore AI tool categories</h1>
-          <p>Browse {categories.length} focused AI software categories grouped by workflow and capability.</p>
+          <h1>AI Tools Directory List by Category</h1>
+          <p>Browse {categories.length} curated categories in our AI tools list, grouped by workflow and capability.</p>
           <label className="categories-minimal-search">
             <Search size={17} />
             <input

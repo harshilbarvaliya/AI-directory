@@ -11,7 +11,7 @@ export default function AboutPage() {
         </div>
         <h1 className="page-hero-title">About Online AI Tools Directory</h1>
         <p className="page-hero-desc">
-          Building the most trusted discovery, comparison, and decision engine for modern artificial intelligence software.
+          Your trusted AI tools website and curated AI tools directory list for discovering and comparing the best AI tools.
         </p>
       </div>
 
@@ -22,7 +22,7 @@ export default function AboutPage() {
             Why We Built Online AI Tools Directory
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem', lineHeight: '1.6' }}>
-            With thousands of generative AI apps and agentic tools launching every month, finding genuine software that delivers measurable value has become noisy and frustrating. Online AI Tools Directory cuts through marketing hype by testing tools against real benchmarks, clarifying pricing models, and establishing transparent editorial reviews.
+            With thousands of generative AI apps and agentic platforms launching every month, finding the best AI tools that deliver measurable value has become noisy and frustrating. Online AI Tools Directory is an independent AI tool directory and free AI tools directory that cuts through marketing hype by clarifying pricing models, organizing a structured AI tools list, and publishing transparent editorial reviews.
           </p>
         </div>
 
