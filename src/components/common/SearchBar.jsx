@@ -259,7 +259,7 @@ export default function SearchBar({
                   >
                     <span className="search-suggestion-thumb">
                       {tool.logo ? (
-                        <img src={tool.logo} alt={`${tool.name} logo`} width="28" height="28" />
+                        <img src={tool.logo} alt={tool.name} width="28" height="28" />
                       ) : (
                         <span>{(tool.name || 'A')[0]}</span>
                       )}

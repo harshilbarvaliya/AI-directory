@@ -65,7 +65,7 @@ export default function ToolAlternativesPage() {
           {visibleTools.map(tool => (
             <Link to={`/alternatives/${tool.slug}`} key={tool.id} className="alt-hub-card">
               <div className="alt-hub-card-top">
-                <img src={tool.logo} alt={`${tool.name} logo`} width="40" height="40" loading="lazy" decoding="async" />
+                <img src={tool.logo} alt={tool.name} width="40" height="40" loading="lazy" decoding="async" />
                 <div>
                   <h3>{tool.name}</h3>
                   <small>{tool.category}</small>

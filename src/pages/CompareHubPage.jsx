@@ -107,7 +107,7 @@ function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
                       setOpen(false);
                     }}
                   >
-                    <img src={item.logo} alt={`${item.name} logo`} />
+                    <img src={item.logo} alt={item.name} />
                     <span className="compare-picker-option-text">
                       <strong>{item.name}</strong>
                       <small>{item.category} • {item.pricingType}</small>
@@ -247,7 +247,7 @@ export default function CompareHubPage() {
 
                   {tool ? (
                     <div className="compare-slot-preview">
-                      <img src={tool.logo} alt={`${tool.name} logo`} />
+                      <img src={tool.logo} alt={tool.name} />
                       <div>
                         <strong>
                           {tool.name}
@@ -319,7 +319,7 @@ export default function CompareHubPage() {
                   {selectedTools.map(tool => (
                     <th key={tool.id}>
                       <div className="compare-th-tool">
-                        <img src={tool.logo} alt={`${tool.name} logo`} />
+                        <img src={tool.logo} alt={tool.name} />
                         <div>
                           <Link to={`/tool/${tool.slug}`} className="compare-th-name">
                             {tool.name}

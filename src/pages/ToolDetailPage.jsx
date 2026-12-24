@@ -105,7 +105,7 @@ export default function ToolDetailPage() {
               <div className="tool-profile-logo">
                 <img
                   src={tool.logo}
-                  alt={tool.logoMeta?.alt || `${tool.name} logo`}
+                  alt={tool.logoMeta?.alt || tool.name}
                   width="64"
                   height="64"
                   decoding="async"
@@ -164,7 +164,7 @@ export default function ToolDetailPage() {
                 <img
                   key={tool.id}
                   src={screenshotUrl}
-                  alt={tool.screenshotMeta?.alt || `${tool.name} website preview`}
+                  alt={tool.screenshotMeta?.alt || `${tool.name} - ${tool.category}`}
                   width="1200"
                   height="800"
                   loading="lazy"
@@ -353,7 +353,7 @@ export default function ToolDetailPage() {
                           <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', background: 'rgba(15, 23, 42, 0.06)' }}>
                             <img
                               src={previewSrc}
-                              alt={`${item.name} preview`}
+                              alt={`${item.name} - ${item.category}`}
                               loading="lazy"
                               decoding="async"
                               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
@@ -363,7 +363,7 @@ export default function ToolDetailPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.7rem' }}>
                           <img
                             src={item.logo}
-                            alt={`${item.name} logo`}
+                            alt={item.name}
                             width="30"
                             height="30"
                             loading="lazy"
@@ -445,7 +445,7 @@ export default function ToolDetailPage() {
                 <article className="tool-profile-related-card" key={relatedTool.id}>
                   <header className="tool-profile-related-card-top">
                     <div className="tool-profile-related-logo">
-                      <img src={relatedTool.logo} alt={`${relatedTool.name} logo`} width="44" height="44" loading="lazy" decoding="async" />
+                      <img src={relatedTool.logo} alt={relatedTool.name} width="44" height="44" loading="lazy" decoding="async" />
                     </div>
                     <div className="tool-profile-related-identity">
                       <h3><Link to={`/tool/${relatedTool.slug}`}>{relatedTool.name}</Link></h3>

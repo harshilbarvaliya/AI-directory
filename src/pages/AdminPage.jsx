@@ -1182,7 +1182,7 @@ function ToolsTableView({
               const displayCat = categories.find(c => c.slug === rawCat || c.id === rawCat)?.name || rawCat;
               return (
                 <tr key={tool.id}>
-                  <td><img src={ex.logo || tool.logo} alt={`${displayName} logo`} className="admin-table-logo" /></td>
+                  <td><img src={ex.logo || tool.logo} alt={displayName} className="admin-table-logo" /></td>
                   <td><Link to={`/tools/${tool.slug}/edit`} className="admin-table-link"><strong>{displayName}</strong></Link></td>
                   <td>{displayCat}</td>
                   <td>
@@ -1615,7 +1615,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
               <div className="admin-field">
                 <label>Tool Logo * (.webp)</label>
                 <button type="button" className="admin-gallery-preview admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('logo')}>
-                  {logo ? <img src={logo} alt={logoMeta.alt || `${name} logo`} /> : <span>Click to add .webp logo</span>}
+                  {logo ? <img src={logo} alt={logoMeta.alt || name} /> : <span>Click to add .webp logo</span>}
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
                   <small className="admin-media-caption" style={{ marginTop: 0 }}>{logoMeta.fileName} · Alt: {logoMeta.alt || '—'}</small>
@@ -1627,7 +1627,7 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
               <div className="admin-field">
                 <label>Tool Website Image (.webp)</label>
                 <button type="button" className="admin-gallery-preview is-wide admin-gallery-upload is-checkered" onClick={() => setMediaModalTarget('screenshot')}>
-                  {previewScreenshot ? <img src={previewScreenshot} alt={screenshotMeta.alt || `${name} preview`} /> : <span>Click to add .webp image</span>}
+                  {previewScreenshot ? <img src={previewScreenshot} alt={screenshotMeta.alt || name} /> : <span>Click to add .webp image</span>}
                 </button>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.25rem' }}>
                   <small className="admin-media-caption" style={{ marginTop: 0 }}>{screenshotMeta.fileName} · Alt: {screenshotMeta.alt || '—'}</small>
@@ -3162,7 +3162,7 @@ function RichMarkdownEditor({ value, onChange, inlineImages = {}, onInlineImages
         <div className="admin-rte-linkbar">
           <img
             src={imageDraft.dataUrl}
-            alt={imageDraft.alt || 'Preview'}
+            alt={imageDraft.alt || 'Blog media'}
             style={{ width: '44px', height: '32px', objectFit: 'cover', borderRadius: '6px', border: '1px solid #cbd5e1', flexShrink: 0 }}
           />
           <input

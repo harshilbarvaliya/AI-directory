@@ -365,7 +365,7 @@ export default function SubmitFormPage() {
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', padding: '0.45rem 0.75rem', borderRadius: '10px', border: '1px solid var(--border-medium)', background: 'var(--bg-card)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-                    <img src={formData.logoUrl} alt="Logo preview" style={{ width: '32px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
+                    <img src={formData.logoUrl} alt={formData.toolName || 'AI tool'} style={{ width: '32px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {formData.logoFileName || 'logo.webp'}
                     </span>
@@ -420,7 +420,7 @@ export default function SubmitFormPage() {
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.65rem', padding: '0.45rem 0.75rem', borderRadius: '10px', border: '1px solid var(--border-medium)', background: 'var(--bg-card)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-                    <img src={formData.screenshotUrl} alt="Website preview" style={{ width: '48px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
+                    <img src={formData.screenshotUrl} alt={formData.toolName || 'AI tool'} style={{ width: '48px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }} />
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {formData.screenshotFileName || 'preview.webp'}
                     </span>

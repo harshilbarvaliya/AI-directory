@@ -73,7 +73,7 @@ export default function ToolVsToolPage() {
                 {[toolA, toolB].map(tool => (
                   <th key={tool.id}>
                     <div className="compare-th-tool">
-                      <img src={tool.logo} alt={`${tool.name} logo`} />
+                      <img src={tool.logo} alt={tool.name} />
                       <div>
                         <Link to={`/tool/${tool.slug}`} className="compare-th-name">{tool.name}</Link>
                         <span className="compare-th-cat">{tool.category}</span>
