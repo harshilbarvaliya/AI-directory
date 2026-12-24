@@ -568,44 +568,20 @@ export default function CompareHubPage() {
       )}
 
       {/* Popular Comparisons */}
-      <section className="content-section">
+      <section className="content-section directory-home" style={{ background: 'transparent' }}>
         <h2>Popular Comparisons</h2>
         <p className="content-section-intro">
-          Click any popular matchup below to load it directly in the comparison table, or view its dedicated breakdown.
+          Click any popular matchup below to view its full side-by-side breakdown, pricing, and use-case verdict.
         </p>
-        <div className="compare-popular-grid">
-          {comparisons.map(comp => {
-            const toolAObj = tools.find(t => t.slug === comp.toolASlug || t.name.toLowerCase() === comp.toolA.toLowerCase());
-            const toolBObj = tools.find(t => t.slug === comp.toolBSlug || t.name.toLowerCase() === comp.toolB.toLowerCase());
-            return (
-              <div key={comp.id} className="compare-popular-card">
-                <div className="compare-popular-top">
-                  <span className="compare-popular-cat">{comp.category}</span>
-                  <span className="compare-popular-badge">{comp.badge}</span>
-                </div>
-                <div className="compare-popular-vs">
-                  <strong>{comp.toolA}</strong>
-                  <span>VS</span>
-                  <strong>{comp.toolB}</strong>
-                </div>
-                <p>{comp.summary}</p>
-                <div className="compare-popular-actions">
-                  {toolAObj && toolBObj && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => applyPreset(toolAObj.slug, toolBObj.slug)}
-                    >
-                      Compare here
-                    </button>
-                  )}
-                  <Link to={`/compare/${comp.slug}`} className="btn btn-secondary btn-sm">
-                    Full breakdown <ArrowRight size={14} />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
+        <div className="directory-comparison-grid">
+          {comparisons.map(item => (
+            <Link to={`/compare/${item.slug}`} className="directory-comparison-card" key={item.id}>
+              <span>{item.category}</span>
+              <div><strong>{item.toolA}</strong><small>vs</small><strong>{item.toolB}</strong></div>
+              <p>{item.summary}</p>
+              <b>View comparison <ArrowRight size={14} /></b>
+            </Link>
+          ))}
         </div>
       </section>
 
