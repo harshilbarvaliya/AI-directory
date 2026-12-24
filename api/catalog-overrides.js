@@ -1,4 +1,5 @@
 import { ensureSchema, getSql } from './_lib/db.js';
+import { seedVideoTools } from './_lib/seedVideoTools.js';
 import { sendJson } from './_lib/http.js';
 
 export default async function handler(req, res) {
@@ -22,6 +23,7 @@ export default async function handler(req, res) {
     const sql = getSql();
     let rows;
     try {
+      await seedVideoTools(sql);
       rows = await queryCatalog(sql);
     } catch {
       await ensureSchema(sql);

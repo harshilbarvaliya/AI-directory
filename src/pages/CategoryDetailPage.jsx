@@ -15,7 +15,10 @@ export default function CategoryDetailPage() {
   if (!category) return <NotFoundPage />;
   const baseCategory = categories.find(c => c.id === category.id);
   const categoryTools = liveTools.filter(
-    t => t.categorySlug === category.slug || (baseCategory && t.categorySlug === baseCategory.slug)
+    t =>
+      t.categorySlug === category.slug ||
+      t.relatedCategory === category.slug ||
+      (baseCategory && (t.categorySlug === baseCategory.slug || t.relatedCategory === baseCategory.slug))
   );
 
   return (

@@ -192,7 +192,7 @@ export default function CategoriesPage() {
 
   const categoryDirectory = useMemo(() => categories.map(category => ({
     ...category,
-    publishedTools: tools.filter(tool => tool.categorySlug === category.slug)
+    publishedTools: tools.filter(tool => tool.categorySlug === category.slug || tool.relatedCategory === category.slug)
   })), [categories, tools]);
 
   const visibleCategories = categoryDirectory.filter(category => (
