@@ -4,16 +4,22 @@ import {
   ArrowLeftRight,
   ArrowRight,
   BadgeCheck,
+  BriefcaseBusiness,
   Check,
   ChevronDown,
   CircleDollarSign,
   ExternalLink,
+  Gift,
   GitCompare,
+  Layers3,
   Plus,
   Search,
   ShieldCheck,
   SlidersHorizontal,
+  Sparkles,
   Star,
+  Video,
+  WandSparkles,
   X
 } from 'lucide-react';
 import { comparisons } from '../data/mockData';
@@ -586,30 +592,60 @@ export default function CompareHubPage() {
         <p className="content-section-intro">
           Whether you are running an AI tools comparison for businesses, content creators, or daily productivity, jump straight into curated categories, free plans, or our guided AI tool finder.
         </p>
-        <div className="simple-grid">
-          <Link to="/free-ai-tools" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+        <div className="simple-grid compare-workflow-grid">
+          <Link to="/free-ai-tools" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><Gift size={17} /></span>
+              <span className="compare-framework-step">Free Plans</span>
+            </div>
             <h3>Free AI Tools Comparison</h3>
             <p>Compare free and freemium AI platforms by usage caps, export limits, and upgrade paths before paying for a subscription.</p>
+            <span className="compare-framework-link">Compare free tools <ArrowRight size={14} /></span>
           </Link>
-          <Link to="/categories/productivity-search" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/productivity-search" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><Sparkles size={17} /></span>
+              <span className="compare-framework-step">Productivity</span>
+            </div>
             <h3>Compare AI Tools for Productivity</h3>
             <p>Evaluate AI assistants, research tools, and workspace copilots for teams, founders, and everyday knowledge work.</p>
+            <span className="compare-framework-link">Explore productivity <ArrowRight size={14} /></span>
           </Link>
-          <Link to="/categories/video-voice" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/video-voice" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><Video size={17} /></span>
+              <span className="compare-framework-step">Creators</span>
+            </div>
             <h3>Comparison for Content Creators</h3>
             <p>Compare AI video editors, avatar platforms, and audio tools by rendering speed, captions, and commercial licensing.</p>
+            <span className="compare-framework-link">Explore creator tools <ArrowRight size={14} /></span>
           </Link>
-          <Link to="/categories/coding-developer" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories/coding-developer" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><BriefcaseBusiness size={17} /></span>
+              <span className="compare-framework-step">Business &amp; Dev</span>
+            </div>
             <h3>AI Tools Comparison for Businesses</h3>
             <p>Review developer platforms, team security controls, seat pricing, and API options for growing software and ops teams.</p>
+            <span className="compare-framework-link">Explore business tools <ArrowRight size={14} /></span>
           </Link>
-          <Link to="/ai-finder" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/ai-finder" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><WandSparkles size={17} /></span>
+              <span className="compare-framework-step">Guided Match</span>
+            </div>
             <h3>Guided AI Tool Finder</h3>
             <p>Not sure which AI tool is best for your needs? Answer two quick questions on role and budget to get a tailored shortlist.</p>
+            <span className="compare-framework-link">Launch AI Finder <ArrowRight size={14} /></span>
           </Link>
-          <Link to="/categories" className="simple-panel" style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to="/categories" className="simple-panel compare-framework-card" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><Layers3 size={17} /></span>
+              <span className="compare-framework-step">All Categories</span>
+            </div>
             <h3>Browse All Categories &amp; Alternatives</h3>
             <p>Explore our complete AI tools comparison list by category to discover top-rated alternatives and niche platforms.</p>
+            <span className="compare-framework-link">View all categories <ArrowRight size={14} /></span>
           </Link>
         </div>
       </section>
