@@ -815,7 +815,7 @@ export default function AdminPage() {
               content: '',
               points: [''],
               faqs: [{ q: '', a: '' }],
-              published: true,
+              published: false,
               featured: false
             }}
             authors={allAuthors}
@@ -3326,7 +3326,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
     blog.inlineImages && typeof blog.inlineImages === 'object' ? blog.inlineImages : {}
   ));
 
-  const [published, setPublished] = useState(blog.published !== false);
+  const [published, setPublished] = useState(isNew ? false : blog.published !== false);
   const [featured, setFeatured] = useState(Boolean(blog.featured));
   const [seoOpen, setSeoOpen] = useState(Boolean(blog.metaTitle || blog.metaDescription || blog.metaKeywords));
   const [faqOpen, setFaqOpen] = useState(Array.isArray(blog.faqs) && blog.faqs.length > 0);
@@ -3351,26 +3351,35 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '') || title.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+  const submitBlog = (nextPublished) => {
+    const rawTitle = title.trim();
+    if (nextPublished && !rawTitle) {
+      setCoverError('Please enter a Title before publishing. Use "Save" to save an incomplete draft.');
+      return;
+    }
+    setCoverError('');
+    const finalTitle = rawTitle || 'Untitled Draft';
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '')
+      || finalTitle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
+      || `draft-${Date.now()}`;
     const blogId = blog.id || cleanSlug || `blog-${Date.now()}`;
     const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
     const autoReadTime = `${Math.max(1, Math.ceil(wordCount / 180))} min read`;
     const prunedInlineImages = Object.fromEntries(
       Object.entries(inlineImages || {}).filter(([id]) => content.includes(`media://${id}`))
     );
+    setPublished(nextPublished);
     onSave({
       blogId,
       slug: cleanSlug,
-      title,
-      excerpt,
+      title: finalTitle,
+      excerpt: excerpt.trim(),
       category,
       author,
-      published,
+      published: nextPublished,
       featured,
-      metaTitle: metaTitle.trim() || `${title} | Online AI Tools Directory`,
-      metaDescription: metaDescription.trim() || excerpt,
+      metaTitle: metaTitle.trim() || `${finalTitle} | Online AI Tools Directory`,
+      metaDescription: metaDescription.trim() || excerpt.trim(),
       extra: {
         slug: cleanSlug,
         date: blog.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
@@ -3392,8 +3401,13 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
     });
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    submitBlog(false);
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="admin-editor-wrap strapi-entry-wrap">
+    <form onSubmit={handleSubmit} noValidate className="admin-editor-wrap strapi-entry-wrap">
       <div className="strapi-entry-topbar">
         <div>
           <Link to="/blogs" className="btn btn-secondary btn-sm" style={{ marginBottom: '0.5rem', display: 'inline-flex' }}>
@@ -3403,16 +3417,16 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
           <small className="strapi-entry-api-id">/blog/{slug || blog.slug || 'slug'}</small>
         </div>
         <div className="admin-editor-actions">
-          {!isNew && (
+          {!isNew && published && (
             <a href={`${MAIN_SITE_URL}/blog/${slug || blog.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
               <ExternalLink size={14} /> View Live
             </a>
           )}
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPublished(v => !v)}>
-            <CheckCircle2 size={14} /> {published ? 'Published' : 'Draft'}
+          <button type="button" className="btn btn-secondary btn-sm" disabled={saving} onClick={() => submitBlog(false)}>
+            {saving ? 'Saving...' : 'Save Draft'}
           </button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={saving}>
-            {saving ? 'Saving...' : 'Save'}
+          <button type="button" className="btn btn-primary btn-sm" disabled={saving} onClick={() => submitBlog(true)}>
+            <CheckCircle2 size={14} /> {saving ? 'Publishing...' : published ? 'Update & Publish' : 'Publish'}
           </button>
         </div>
       </div>
@@ -3435,7 +3449,6 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                     }
                   }}
                   placeholder="Enter blog title..."
-                  required
                 />
               </div>
               <div className="admin-field">
@@ -3448,7 +3461,6 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
                       setSlug(e.target.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, ''));
                     }}
                     placeholder="blog-slug"
-                    required
                   />
                   <button
                     type="button"
@@ -3495,7 +3507,7 @@ function UpdateBlogView({ blog, authors = [], blogCategoryOptions = [], saving, 
 
                 <div className="admin-field">
                   <label>Short Description *</label>
-                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." required />
+                  <textarea rows={3} value={excerpt} onChange={e => setExcerpt(e.target.value)} placeholder="Short summary shown on /blog..." />
                 </div>
 
                 <div className="admin-field">
