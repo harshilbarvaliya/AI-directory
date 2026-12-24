@@ -63,20 +63,20 @@ export function clearCatalogOverridesCache() {
 }
 
 const LOCAL_LOGO_BY_DOMAIN = {
-  'chatgpt.com': '/assets/logos/chatgpt.png',
-  'claude.ai': '/assets/logos/claude.png',
-  'cursor.com': '/assets/logos/cursor.png',
-  'grok.com': '/assets/logos/grok.png',
-  'vyond.com': '/assets/logos/vyond.png',
-  'invideo.io': '/assets/logos/invideo.png',
-  'opus.pro': '/assets/logos/opus.png',
-  'capcut.com': '/assets/logos/capcut.png',
-  'descript.com': '/assets/logos/descript.png',
-  'synthesia.io': '/assets/logos/synthesia.png',
-  'heygen.com': '/assets/logos/heygen.png',
-  'lumalabs.ai': '/assets/logos/lumalabs.png',
-  'klingai.com': '/assets/logos/klingai.png',
-  'runwayml.com': '/assets/logos/runwayml.png'
+  'chatgpt.com': '/assets/logos/chatgpt.webp',
+  'claude.ai': '/assets/logos/claude.webp',
+  'cursor.com': '/assets/logos/cursor.webp',
+  'grok.com': '/assets/logos/grok.webp',
+  'vyond.com': '/assets/logos/vyond.webp',
+  'invideo.io': '/assets/logos/invideo.webp',
+  'opus.pro': '/assets/logos/opus.webp',
+  'capcut.com': '/assets/logos/capcut.webp',
+  'descript.com': '/assets/logos/descript.webp',
+  'synthesia.io': '/assets/logos/synthesia.webp',
+  'heygen.com': '/assets/logos/heygen.webp',
+  'lumalabs.ai': '/assets/logos/lumalabs.webp',
+  'klingai.com': '/assets/logos/klingai.webp',
+  'runwayml.com': '/assets/logos/runwayml.webp'
 };
 
 function resolveLocalLogoUrl(rawLogo) {

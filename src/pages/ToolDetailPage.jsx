@@ -115,7 +115,7 @@ export default function ToolDetailPage() {
                 <h1 id="tool-profile-title">{tool.name}</h1>
                 {tool.verified && (
                   <span className="tool-profile-verified-mark" title="Verified tool" aria-label="Verified tool">
-                    <img src="/assets/meta-verified-badge.png" alt="" aria-hidden="true" />
+                    <img src="/assets/meta-verified-badge.webp" alt="" aria-hidden="true" />
                   </span>
                 )}
               </div>
