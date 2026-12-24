@@ -6,10 +6,13 @@ import {
   BadgeCheck,
   Check,
   ChevronDown,
+  CircleDollarSign,
   ExternalLink,
   GitCompare,
   Plus,
   Search,
+  ShieldCheck,
+  SlidersHorizontal,
   Star,
   X
 } from 'lucide-react';
@@ -617,17 +620,29 @@ export default function CompareHubPage() {
         <p className="content-section-intro">
           Use this practical framework to compare different AI tools online, weigh AI tools pros and cons, and choose the best AI software for your workflow.
         </p>
-        <div className="simple-grid">
-          <div className="simple-panel">
-            <h3>1. Compare AI tools by features on real tasks</h3>
+        <div className="simple-grid compare-framework-grid">
+          <div className="simple-panel compare-framework-card">
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><SlidersHorizontal size={17} /></span>
+              <span className="compare-framework-step">Step 01</span>
+            </div>
+            <h3>Compare AI tools by features on real tasks</h3>
             <p>Run the same prompt, codebase, or video brief through 2 or 3 shortlisted platforms in our AI tools comparison chart to test real output quality and speed.</p>
           </div>
-          <div className="simple-panel">
-            <h3>2. Run an AI tools pricing comparison</h3>
+          <div className="simple-panel compare-framework-card">
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><CircleDollarSign size={17} /></span>
+              <span className="compare-framework-step">Step 02</span>
+            </div>
+            <h3>Run an AI tools pricing comparison</h3>
             <p>Compare free and paid AI tools beyond headline monthly rates—check credit caps, per-seat costs, watermark rules, and annual billing terms.</p>
           </div>
-          <div className="simple-panel">
-            <h3>3. Review pros, cons &amp; alternatives</h3>
+          <div className="simple-panel compare-framework-card">
+            <div className="compare-framework-head">
+              <span className="compare-framework-icon"><ShieldCheck size={17} /></span>
+              <span className="compare-framework-step">Step 03</span>
+            </div>
+            <h3>Review pros, cons &amp; alternatives</h3>
             <p>Check verified AI tools reviews and comparison notes, data-privacy guarantees, and dedicated AI tools alternatives before committing your team.</p>
           </div>
         </div>

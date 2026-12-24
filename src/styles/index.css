@@ -22312,6 +22312,62 @@ main .page-hero-title {
   }
 }
 
+.compare-framework-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.compare-framework-card:hover {
+  border-color: rgba(79, 70, 229, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.compare-framework-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+}
+
+.compare-framework-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(79, 70, 229, 0.09);
+  color: #4f46e5;
+}
+
+.compare-framework-step {
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.compare-framework-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+.compare-framework-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+[data-theme="dark"] .compare-framework-icon {
+  background: rgba(139, 147, 255, 0.14);
+  color: #8b93ff;
+}
+
 .submit-faq-row {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
