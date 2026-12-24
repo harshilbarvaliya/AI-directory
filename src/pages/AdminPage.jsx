@@ -1345,8 +1345,8 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const [websiteUrl, setWebsiteUrl] = useState(ex.websiteUrl || tool.websiteUrl || '');
   const [categorySlug, setCategorySlug] = useState(ex.categorySlug || tool.categorySlug || '');
-  const [relatedCategory, setRelatedCategory] = useState(ex.relatedCategory || '');
-  const [industrySlug, setIndustrySlug] = useState(ex.industrySlug || industriesMeta[0]?.slug || '');
+  const [relatedCategory, setRelatedCategory] = useState(ex.relatedCategory || tool.relatedCategory || '');
+  const [industrySlug, setIndustrySlug] = useState(ex.industrySlug || tool.industrySlug || industriesMeta[0]?.slug || '');
   const [startingPrice, setStartingPrice] = useState(ex.startingPrice || tool.startingPrice || '');
   const [couponDeals, setCouponDeals] = useState(ex.couponDeals || '');
   const defaultShortDesc = isNew ? '' : `${tool.name} is an AI product in the ${tool.category.toLowerCase()} category. ${tool.tagline}.`;
@@ -1363,11 +1363,14 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
     return initial.length > 0 ? initial : [''];
   });
   const [keyFeaturesText, setKeyFeaturesText] = useState((ex.features || tool.features || []).join('\n'));
-  const [faqItems, setFaqItems] = useState(() => (
-    Array.isArray(ex.faqs) && ex.faqs.length > 0 ? ex.faqs : [{ q: '', a: '' }]
-  ));
+  const [faqItems, setFaqItems] = useState(() => {
+    if (Array.isArray(ex.faqs) && ex.faqs.length > 0) return ex.faqs;
+    if (Array.isArray(tool.faqs) && tool.faqs.length > 0) return tool.faqs;
+    return [{ q: '', a: '' }];
+  });
   const [keyFeatureItems, setKeyFeatureItems] = useState(() => {
     if (Array.isArray(ex.keyFeatures) && ex.keyFeatures.length > 0) return ex.keyFeatures;
+    if (Array.isArray(tool.keyFeatures) && tool.keyFeatures.length > 0) return tool.keyFeatures;
     if (Array.isArray(tool.features) && tool.features.length > 0) {
       return tool.features.map(f => ({ title: f, description: '' }));
     }
@@ -1388,17 +1391,17 @@ function UpdateToolView({ tool, override, flags, saving, onSave, isNew = false, 
   const [reviewCount, setReviewCount] = useState(ex.reviewsCount ?? ex.reviewCount ?? tool.reviewsCount ?? '120');
   const [pricing, setPricing] = useState(ex.pricing || tool.pricingType || tool.pricing || 'Freemium');
   const [followType, setFollowType] = useState(ex.followType || 'No-follow');
-  const [accessTags, setAccessTags] = useState(ex.accessTags || []);
+  const [accessTags, setAccessTags] = useState(ex.accessTags || tool.accessTags || []);
 
-  const [metaTitle, setMetaTitle] = useState(override?.meta_title || defaultMetaTitle);
-  const [metaDescription, setMetaDescription] = useState(override?.meta_description || defaultMetaDesc);
-  const [metaKeywords, setMetaKeywords] = useState(ex.metaKeywords || `${tool.name}, ${tool.category}`);
+  const [metaTitle, setMetaTitle] = useState(override?.meta_title || tool.metaTitle || defaultMetaTitle);
+  const [metaDescription, setMetaDescription] = useState(override?.meta_description || tool.metaDescription || defaultMetaDesc);
+  const [metaKeywords, setMetaKeywords] = useState(ex.metaKeywords || tool.metaKeywords || `${tool.name}, ${tool.category}`);
 
-  const [youtubeUrl, setYoutubeUrl] = useState(ex.socialLinks?.youtube || '');
-  const [instagramUrl, setInstagramUrl] = useState(ex.socialLinks?.instagram || '');
-  const [facebookUrl, setFacebookUrl] = useState(ex.socialLinks?.facebook || '');
-  const [twitterUrl, setTwitterUrl] = useState(ex.socialLinks?.twitter || '');
-  const [linkedinUrl, setLinkedinUrl] = useState(ex.socialLinks?.linkedin || '');
+  const [youtubeUrl, setYoutubeUrl] = useState(ex.socialLinks?.youtube || tool.socialLinks?.youtube || '');
+  const [instagramUrl, setInstagramUrl] = useState(ex.socialLinks?.instagram || tool.socialLinks?.instagram || '');
+  const [facebookUrl, setFacebookUrl] = useState(ex.socialLinks?.facebook || tool.socialLinks?.facebook || '');
+  const [twitterUrl, setTwitterUrl] = useState(ex.socialLinks?.twitter || tool.socialLinks?.twitter || '');
+  const [linkedinUrl, setLinkedinUrl] = useState(ex.socialLinks?.linkedin || tool.socialLinks?.linkedin || '');
 
   const toggleAccessTag = (tag) => {
     setAccessTags(prev => prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]);

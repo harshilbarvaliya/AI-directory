@@ -771,30 +771,95 @@ export const tools = [
     id: "claude",
     name: "Claude",
     tagline: "Anthropic's thoughtful AI assistant for long-context writing, coding, and document analysis",
+    shortDescription: "Claude is an AI assistant built by Anthropic for long-context reasoning, clean writing, complex coding, and deep document analysis across web, desktop, mobile, and API.",
+    fullDescription: "Claude is Anthropic's flagship AI assistant designed for high-accuracy writing, software engineering, research synthesis, and multi-document analysis. With a large context window, Artifacts workspace for live code and document previews, Projects for persistent team knowledge, and strong instruction-following, Claude helps writers, analysts, founders, and developers produce reliable work with less editing.\n\n## What Makes Claude Stand Out?\n- **Long-Context Accuracy:** Upload lengthy PDFs, contracts, codebases, or research papers and ask nuanced follow-up questions with minimal drift.\n- **Artifacts & Coding:** Generate interactive React components, SVG diagrams, HTML prototypes, and full-stack code side by side in real time.\n- **Natural Tone & Safety:** Produces clear, structured prose without repetitive filler, backed by Anthropic's Constitutional AI principles.",
     slug: "claude",
-    category: "Productivity & Research",
+    category: "Productivity, Research & Search",
     categorySlug: "productivity-search",
+    relatedCategory: "coding-dev",
+    industrySlug: "software-saas",
     logo: "https://www.google.com/s2/favicons?domain=claude.ai&sz=128",
     screenshot: "/assets/tools/claude-preview.jpg",
     rating: 4.8,
     reviewsCount: 940,
     pricingType: "Freemium",
-    startingPrice: "Free",
+    startingPrice: "Free ($20/mo Pro)",
     freeTrial: true,
     verified: true,
     sponsored: false,
     trending: true,
     new: false,
     featured: true,
-    tasks: ["Write Long-Form SEO Articles", "Generate Full-Stack Code & UI", "Automate Deep Web Research"],
+    accessTags: ["Mobile App", "API", "No Signup Required"],
+    tasks: [
+      "Write Long-Form SEO Articles",
+      "Generate Full-Stack Code & UI",
+      "Automate Deep Web Research",
+      "Summarize PDFs, Contracts & Reports"
+    ],
     features: [
       "Large context window for analyzing long PDFs and codebases",
       "Clean, natural writing and structured editing",
       "Artifacts workspace for interactive code and previews",
       "Team collaboration and project knowledge bases"
     ],
-    bestFor: "Writers, researchers, and developers working with long documents or complex code",
-    notIdealFor: "Users needing built-in native video or image generation",
+    keyFeatures: [
+      {
+        title: "200K+ Token Context Window",
+        description: "Analyze entire codebases, 100-page PDFs, financial reports, and transcripts in a single conversation."
+      },
+      {
+        title: "Interactive Artifacts Workspace",
+        description: "Preview live React UI, HTML pages, Mermaid diagrams, and structured documents beside your chat."
+      },
+      {
+        title: "Claude Projects & Team Knowledge",
+        description: "Store style guides, reference docs, and instructions in reusable workspaces for consistent output."
+      },
+      {
+        title: "Developer API & Claude Code",
+        description: "Integrate Sonnet, Opus, and Haiku models into apps or run agentic terminal coding workflows."
+      }
+    ],
+    pros: [
+      "Exceptionally natural, structured writing with minimal AI-sounding fluff",
+      "Strong multi-file coding, debugging, and architectural reasoning",
+      "Reliable recall across very long documents and PDFs",
+      "Clean, distraction-free interface with live Artifacts preview"
+    ],
+    cons: [
+      "No built-in native image or video generation",
+      "Strict message usage caps during peak hours on the Free and Pro tiers",
+      "Smaller third-party plugin ecosystem compared to ChatGPT GPTs"
+    ],
+    faqs: [
+      {
+        q: "Is Claude free to use?",
+        a: "Yes. Claude offers a Free plan on claude.ai with daily message limits. Paid plans like Claude Pro ($20/mo) and Team unlock higher usage, Projects, and priority access."
+      },
+      {
+        q: "What is Claude best used for?",
+        a: "Claude excels at long-form writing, editing, summarizing large PDFs or contracts, coding with Artifacts, and complex analytical reasoning."
+      },
+      {
+        q: "Does Claude have an API and mobile app?",
+        a: "Yes. Anthropic provides official iOS and Android apps, a desktop app, and a developer API supporting Claude Sonnet, Opus, and Haiku models."
+      },
+      {
+        q: "How does Claude compare to ChatGPT?",
+        a: "Claude is widely preferred for natural writing tone, long-document comprehension, and clean code structure, while ChatGPT includes built-in image generation and voice/GPT store extras."
+      }
+    ],
+    bestFor: "Writers, researchers, legal/ops teams, and developers working with long documents or complex codebases",
+    notIdealFor: "Users needing built-in native image or video generation inside the same chat",
+    metaTitle: "Claude Review (2026): Features, Pricing, Pros & Cons | Online AI Tools Directory",
+    metaDescription: "Explore Claude by Anthropic — features, free & Pro pricing, Artifacts, long-context PDF analysis, pros, cons, and best alternatives.",
+    metaKeywords: "Claude AI, Anthropic Claude, Claude Pro pricing, Claude review, best AI writing and coding assistant",
+    socialLinks: {
+      youtube: "https://www.youtube.com/@anthropic-ai",
+      twitter: "https://x.com/AnthropicAI",
+      linkedin: "https://www.linkedin.com/company/anthropicresearch/"
+    },
     websiteUrl: "https://claude.ai"
   },
   {
