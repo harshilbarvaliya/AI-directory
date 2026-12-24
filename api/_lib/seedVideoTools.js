@@ -1,5 +1,6 @@
 const MIGRATION_ID = 'seed_video_tools_v1';
 const MIGRATION_V2_ID = 'seed_video_tools_v2_structured_fields';
+const MIGRATION_V3_ID = 'seed_video_tools_v3_clean_price_and_faqs';
 
 const VIDEO_TOOLS = [
   {
@@ -9,7 +10,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'Runway combines generative text-to-video and image-to-video models with browser-based masking, motion brush, and cleanup tools for filmmakers and creative teams.',
     fullDescription:
-      'Runway is built for creators, editors, and production studios that want generative video clips alongside practical post-production controls. Instead of treating AI video as a one-click novelty, it pairs text-to-video and image-to-video generation with camera movement controls, motion brushes, background removal, and timeline editing inside the browser.\n\nIn day-to-day production, teams typically use Runway to prototype visual concepts, extend B-roll, turn static product stills into subtle motion shots, or clean up footage without exporting between multiple desktop apps. Output quality still depends heavily on clear framing prompts and reference images, and longer sequences usually require generating short shots and assembling them in an editor. Visit runwayml.com/pricing to confirm current credit allocations and commercial usage terms before committing to a team seat.',
+      'Runway is built for creators, editors, and production studios that want generative video clips alongside practical post-production controls. Instead of treating AI video as a one-click novelty, it pairs text-to-video and image-to-video generation with camera movement controls, motion brushes, background removal, and timeline editing inside the browser.\n\nIn day-to-day production, teams typically use Runway to prototype visual concepts, extend B-roll, turn static product stills into subtle motion shots, or clean up footage without exporting between multiple desktop apps. Output quality still depends heavily on clear framing prompts and reference images, and longer sequences usually require generating short shots and assembling them in an editor.',
     metaTitle: 'Runway Review, Features & Pricing — Online AI Tools Directory',
     metaDescription:
       'Explore Runway for text-to-video, image-to-video, and AI video editing. Review key capabilities, practical trade-offs, and official pricing details.',
@@ -17,7 +18,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://runwayml.com/pricing',
     domain: 'runwayml.com',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see runwayml.com/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'video-editing',
     industrySlug: 'media-creators',
     featured: true,
@@ -44,7 +45,23 @@ const VIDEO_TOOLS = [
       },
       {
         q: 'Does Runway offer a free plan?',
-        a: 'Yes, Runway offers a free entry tier with limited credits alongside paid monthly plans. Check runwayml.com/pricing for current credit limits and watermark rules.',
+        a: 'Yes, Runway offers a free entry tier with starter credits so you can test generation before upgrading to a monthly plan.',
+      },
+      {
+        q: 'Can I control camera movement in Runway?',
+        a: 'Yes. Runway provides dedicated camera controls for pans, tilts, zooms, and Motion Brush masking to guide where movement happens.',
+      },
+      {
+        q: 'Do free Runway exports include a watermark?',
+        a: 'Free-tier exports generally carry watermarks and resolution limits, while paid plans unlock clean higher-resolution exports.',
+      },
+      {
+        q: 'Do I need a powerful GPU to run Runway?',
+        a: 'No. All rendering happens in the cloud inside a web browser, so it runs smoothly on standard laptops.',
+      },
+      {
+        q: 'Can Runway replace a full desktop video editor like Premiere Pro?',
+        a: 'For short social or concept edits it can handle assembly, but complex multi-track audio mixing and color grading still belong in a dedicated NLE.',
       },
     ],
     bestFor: 'Filmmakers, motion designers, and creative agencies prototyping scenes or generating short B-roll in the browser.',
@@ -65,7 +82,7 @@ const VIDEO_TOOLS = [
     pricingUrl: '',
     domain: 'klingai.com',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see klingai.com)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'video-editing',
     industrySlug: 'media-creators',
     featured: false,
@@ -94,6 +111,22 @@ const VIDEO_TOOLS = [
         q: 'Does Kling AI support lip sync?',
         a: 'Yes, it includes lip-sync tools to match character mouth movements to uploaded voice or dialogue audio.',
       },
+      {
+        q: 'Is Kling AI free to use?',
+        a: 'It provides free starter credits so you can test video generation, with paid plans for faster queues, higher quality, and watermark-free downloads.',
+      },
+      {
+        q: 'What aspect ratios does Kling AI support?',
+        a: 'You can generate clips in widescreen 16:9 for YouTube, vertical 9:16 for Reels and Shorts, or square 1:1.',
+      },
+      {
+        q: 'How long are Kling AI video clips?',
+        a: 'Clips are typically generated in 5-second or 10-second segments that you can extend or stitch together in an editor.',
+      },
+      {
+        q: 'Why do free renders sometimes take longer?',
+        a: 'Free-tier jobs sit in a shared queue during peak hours, whereas paid plans receive priority GPU processing.',
+      },
     ],
     bestFor: 'Visual storytellers and social creators animating illustrations, product photos, or short character lip-sync clips.',
     notIdealFor: 'Teams needing multi-track desktop NLE editing or strict enterprise compliance documentation upfront.',
@@ -105,7 +138,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'Luma Dream Machine turns text prompts and reference images into smooth, cinematic video clips with camera-angle presets and start/end keyframe interpolation.',
     fullDescription:
-      'Luma Dream Machine is built around speed and visual coherence for short generative shots. You can feed it a plain text description, a single reference image, or both a first and last frame to bridge two compositions smoothly.\n\nCreators use it heavily for concept visualization, product mood reels, and social hooks where camera pans or dolly moves bring static artwork to life. Like any generative video model, it shines on 5-second visual beats rather than long continuous takes, so checking lumalabs.ai/pricing for resolution caps and commercial licensing is worthwhile before scaling up.',
+      'Luma Dream Machine is built around speed and visual coherence for short generative shots. You can feed it a plain text description, a single reference image, or both a first and last frame to bridge two compositions smoothly.\n\nCreators use it heavily for concept visualization, product mood reels, and social hooks where camera pans or dolly moves bring static artwork to life. Like any generative video model, it shines on 5-second visual beats rather than long continuous takes.',
     metaTitle: 'Luma Dream Machine Review & Pricing — Online AI Tools Directory',
     metaDescription:
       'Review Luma Dream Machine for text-to-video, image-to-video, and keyframe video generation. See strengths, trade-offs, and pricing link.',
@@ -113,7 +146,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://lumalabs.ai/pricing',
     domain: 'lumalabs.ai',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see lumalabs.ai/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'video-editing',
     industrySlug: 'media-creators',
     featured: false,
@@ -139,8 +172,24 @@ const VIDEO_TOOLS = [
         a: 'Its start-and-end keyframe support lets designers animate directly between two approved concept frames instead of guessing from text alone.',
       },
       {
-        q: 'Where can I check Luma Dream Machine pricing?',
-        a: 'Current plans, credit allowances, and commercial rights are listed at lumalabs.ai/pricing.',
+        q: 'Can I use Luma Dream Machine for free?',
+        a: 'Yes, there is a free tier with monthly generation limits for personal testing before upgrading.',
+      },
+      {
+        q: 'Can I use generated videos commercially?',
+        a: 'Commercial usage rights and watermark removal depend on holding a paid plan, so check the current plan terms before client delivery.',
+      },
+      {
+        q: 'How can I control camera movement in Dream Machine?',
+        a: 'Include simple camera directions such as orbit, dolly in, pan left, or handheld in your prompt or pick from built-in camera presets.',
+      },
+      {
+        q: 'Does Luma Dream Machine generate audio with the video?',
+        a: 'Its core strength is visual video generation; most creators add voiceover, music, or SFX separately in an editor.',
+      },
+      {
+        q: 'Is Dream Machine good for talking-head presenter videos?',
+        a: 'No. For scripted spokesperson or lip-synced avatar videos, tools like HeyGen or Synthesia are much better suited.',
       },
     ],
     bestFor: 'Designers animating moodboards and concept frames, and marketers creating short atmospheric B-roll.',
@@ -153,7 +202,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'HeyGen turns written scripts into spokesperson videos using realistic AI avatars and translates existing videos into new languages with matched voice and lip sync.',
     fullDescription:
-      'HeyGen is designed for marketing, sales, and enablement teams that need presenter-led videos without booking a studio every time a script changes. You can pick from stock presenters or create a custom digital twin, type a script, and render a clean talking-head video.\n\nWhere HeyGen stands out in practice is video translation: teams upload an existing product walkthrough or founder update and localize both voice and mouth movement into dozens of languages. Before rolling it out across paid campaigns, review heygen.com/pricing to confirm minute limits, custom avatar slots, and resolution tiers.',
+      'HeyGen is designed for marketing, sales, and enablement teams that need presenter-led videos without booking a studio every time a script changes. You can pick from stock presenters or create a custom digital twin, type a script, and render a clean talking-head video.\n\nWhere HeyGen stands out in practice is video translation: teams upload an existing product walkthrough or founder update and localize both voice and mouth movement into dozens of languages.',
     metaTitle: 'HeyGen Review, AI Avatars & Pricing — Online AI Tools Directory',
     metaDescription:
       'See how HeyGen works for AI avatar videos, voice cloning, and multi-language video translation. Includes pros, cons, and pricing link.',
@@ -161,7 +210,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.heygen.com/pricing',
     domain: 'heygen.com',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see heygen.com/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'personalized-videos',
     industrySlug: 'marketing-advertising',
     featured: true,
@@ -188,7 +237,23 @@ const VIDEO_TOOLS = [
       },
       {
         q: 'Is HeyGen free to test?',
-        a: 'HeyGen provides a limited free tier so you can test avatars and rendering before upgrading on heygen.com/pricing.',
+        a: 'Yes, HeyGen provides a free tier with limited monthly credits so you can test avatars and rendering before upgrading.',
+      },
+      {
+        q: 'Can I create an AI avatar of myself?',
+        a: 'Yes. You can record a short consent and training clip to build a custom digital twin avatar for your own brand.',
+      },
+      {
+        q: 'Does HeyGen support vertical videos for Reels and Shorts?',
+        a: 'Yes, you can switch templates between 16:9 widescreen and 9:16 vertical layouts inside the studio.',
+      },
+      {
+        q: 'Can I edit the video if my product script changes later?',
+        a: 'Yes. Just update the text script on that scene and re-render without re-recording anything on camera.',
+      },
+      {
+        q: 'What is the difference between HeyGen and Synthesia?',
+        a: 'Both excel at AI avatars, with HeyGen often favored for marketing, personalized outreach, and video translation, while Synthesia leans toward corporate L&D and training.',
       },
     ],
     bestFor: 'Growth, marketing, and sales teams localizing product videos or recording repeatable explainer updates.',
@@ -201,7 +266,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'Synthesia helps L&D, HR, and product teams turn text scripts and slide decks into structured presenter-led training videos in over 100 languages.',
     fullDescription:
-      'Synthesia is built primarily for internal communications, customer education, and corporate training rather than social entertainment. Instead of filming a subject-matter expert every time a policy or software UI updates, teams write slides and scripts inside Synthesia and update individual scenes in minutes.\n\nIt pairs a large library of studio-lit AI avatars with screen-recording blocks, brand kits, captions, and team review links. Because seat counts, minute allowances, and custom avatar options differ between starter and enterprise tiers, check synthesia.io/pricing when budgeting for a department rollout.',
+      'Synthesia is built primarily for internal communications, customer education, and corporate training rather than social entertainment. Instead of filming a subject-matter expert every time a policy or software UI updates, teams write slides and scripts inside Synthesia and update individual scenes in minutes.\n\nIt pairs a large library of studio-lit AI avatars with screen-recording blocks, brand kits, captions, and team review links.',
     metaTitle: 'Synthesia Review, Training Videos & Pricing — Online AI Tools Directory',
     metaDescription:
       'Explore Synthesia for AI avatars, corporate training videos, and multilingual documentation. Review pros, cons, and official pricing.',
@@ -209,7 +274,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.synthesia.io/pricing',
     domain: 'synthesia.io',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see synthesia.io/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'personalized-videos',
     industrySlug: 'education-edtech',
     featured: false,
@@ -238,6 +303,22 @@ const VIDEO_TOOLS = [
         q: 'Can I update a single sentence without re-recording?',
         a: 'Yes. You simply edit the script text on that slide and re-render the video.',
       },
+      {
+        q: 'How many languages does Synthesia support?',
+        a: 'Synthesia supports voiceovers and localization across more than 100 languages and accents.',
+      },
+      {
+        q: 'Can I import PowerPoint slides or PDFs into Synthesia?',
+        a: 'Yes, you can import slide decks or paste documents to generate a structured video draft quickly.',
+      },
+      {
+        q: 'Does Synthesia work with corporate LMS platforms?',
+        a: 'Yes, it supports MP4 exports and SCORM packages on business plans for uploading into standard learning management systems.',
+      },
+      {
+        q: 'Is Synthesia free to try?',
+        a: 'Synthesia offers a free starter tier with limited minutes so teams can test the studio before selecting a paid plan.',
+      },
     ],
     bestFor: 'Corporate L&D, HR onboarding, and global SaaS teams maintaining multilingual training libraries.',
     notIdealFor: 'Short-form TikTok or Reels creators and narrative character animation projects.',
@@ -249,7 +330,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'Descript transcribes your recordings automatically so you can cut video by deleting words, remove filler words in one click, and polish audio with Studio Sound.',
     fullDescription:
-      'Descript flips traditional timeline editing on its head by letting you edit video and podcasts through an editable transcript. Delete a rambling sentence or "um" from the text, and the corresponding video and audio cuts happen automatically.\n\nBeyond text-based cutting, creators rely on Descript for Studio Sound noise removal, Eye Contact correction, automatic captions, and quick social clip exports. While heavy color grading or complex motion compositing still belong in dedicated NLEs, Descript dramatically speeds up rough cuts for podcasters, YouTubers, and educators. Check descript.com/pricing for current transcription-hour and export limits.',
+      'Descript flips traditional timeline editing on its head by letting you edit video and podcasts through an editable transcript. Delete a rambling sentence or "um" from the text, and the corresponding video and audio cuts happen automatically.\n\nBeyond text-based cutting, creators rely on Descript for Studio Sound noise removal, Eye Contact correction, automatic captions, and quick social clip exports. While heavy color grading or complex motion compositing still belong in dedicated NLEs, Descript dramatically speeds up rough cuts for podcasters, YouTubers, and educators.',
     metaTitle: 'Descript Review, Transcript Editing & Pricing — Online AI Tools Directory',
     metaDescription:
       'See how Descript turns video editing into document editing with transcript cuts, filler-word removal, and AI audio cleanup.',
@@ -257,7 +338,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.descript.com/pricing',
     domain: 'descript.com',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see descript.com/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'video-editing',
     industrySlug: 'media-creators',
     featured: true,
@@ -284,7 +365,23 @@ const VIDEO_TOOLS = [
       },
       {
         q: 'Does Descript have a free plan?',
-        a: 'Yes, there is a free plan with limited monthly transcription hours. Full export and AI limits are listed at descript.com/pricing.',
+        a: 'Yes, there is a free plan with monthly transcription-hour limits so you can test text-based editing.',
+      },
+      {
+        q: 'How good is Descript Studio Sound for noisy microphones?',
+        a: 'Studio Sound is widely used by podcasters because it removes room echo and background hum while keeping speech natural.',
+      },
+      {
+        q: 'Can Descript remove "um" and "uh" automatically?',
+        a: 'Yes. Its filler-word detector highlights ums, uhs, and long silences so you can delete them all in one action.',
+      },
+      {
+        q: 'Does Descript run on Windows, Mac, and the web?',
+        a: 'Yes, Descript offers desktop apps for macOS and Windows as well as a browser version.',
+      },
+      {
+        q: 'Can I export timelines from Descript to Premiere Pro or Final Cut?',
+        a: 'Yes, Descript supports timeline exports (XML/EDL) if you want to finish color grading or VFX in another editor.',
       },
     ],
     bestFor: 'Podcasters, YouTubers, and course creators editing spoken-word interviews, tutorials, and webinars.',
@@ -297,7 +394,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'CapCut pairs an approachable mobile, desktop, and web video editor with fast auto-captions, background removal, templates, and AI-powered social effects.',
     fullDescription:
-      'CapCut has become a go-to editor for short-form creators, social media managers, and small brands producing Reels, TikToks, and YouTube Shorts. It combines multi-track timeline editing with automated captions, smart cutouts, beat-syncing, and trending transition templates across web, desktop, and mobile.\n\nIts biggest strength is turnaround speed: you can drop raw phone footage in, generate styled subtitles in seconds, remove backgrounds without a green screen, and export vertical 9:16 cuts ready to post. Some templates, cloud storage, and AI tools require a Pro subscription, so verify current regional pricing at capcut.com/pricing.',
+      'CapCut has become a go-to editor for short-form creators, social media managers, and small brands producing Reels, TikToks, and YouTube Shorts. It combines multi-track timeline editing with automated captions, smart cutouts, beat-syncing, and trending transition templates across web, desktop, and mobile.\n\nIts biggest strength is turnaround speed: you can drop raw phone footage in, generate styled subtitles in seconds, remove backgrounds without a green screen, and export vertical 9:16 cuts ready to post.',
     metaTitle: 'CapCut Review, Auto-Captions & Pricing — Online AI Tools Directory',
     metaDescription:
       'Explore CapCut for short-form video editing, auto-captions, and AI effects on web, desktop, and mobile. Includes pros, cons, and pricing link.',
@@ -305,7 +402,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.capcut.com/pricing',
     domain: 'capcut.com',
     pricing: 'Freemium',
-    startingPrice: 'Free / Pro plans (see capcut.com/pricing)',
+    startingPrice: 'Free / Pro plans',
     relatedCategory: 'video-editing',
     industrySlug: 'media-creators',
     featured: false,
@@ -334,6 +431,22 @@ const VIDEO_TOOLS = [
         q: 'Can CapCut generate subtitles automatically?',
         a: 'Yes, its Auto Captions tool transcribes spoken audio and styles timed captions on your timeline.',
       },
+      {
+        q: 'Is CapCut free or paid?',
+        a: 'CapCut has a free plan for core editing, while Pro unlocks premium AI effects, extra cloud storage, and certain export options.',
+      },
+      {
+        q: 'Can I remove a video background in CapCut without a green screen?',
+        a: 'Yes. Its Auto Cutout feature isolates people from the background automatically.',
+      },
+      {
+        q: 'What video formats and resolutions does CapCut export?',
+        a: 'It supports MP4 and MOV exports up to 4K 60fps depending on your device and plan tier.',
+      },
+      {
+        q: 'Is CapCut good for YouTube long-form videos too?',
+        a: 'Yes, the desktop editor handles multi-track widescreen 16:9 timelines well, though it is especially popular for vertical short-form edits.',
+      },
     ],
     bestFor: 'TikTok, Reels, and YouTube Shorts creators and social media managers needing fast branded captions and cuts.',
     notIdealFor: 'Broadcast or cinema post-production pipelines or teams needing strict offline enterprise compliance.',
@@ -345,7 +458,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'OpusClip analyzes long talking-head videos, identifies high-hook moments, reframes speakers into 9:16 vertical format, and adds dynamic captions automatically.',
     fullDescription:
-      'OpusClip solves a specific, time-consuming bottleneck: turning one-hour podcasts, interviews, or webinars into a week of vertical short-form clips. Paste a YouTube link or upload a recording, and it scores candidate segments for hook strength, centers the active speaker with AI reframing, and renders animated subtitles.\n\nIn practice, creators still review and trim the suggested start and end points so punchlines land cleanly, but starting from 10 pre-cut captioned candidates beats scrubbing an hour-long timeline from scratch. Check opus.pro/pricing to see monthly processing minutes, watermark removal, and team workspace limits.',
+      'OpusClip solves a specific, time-consuming bottleneck: turning one-hour podcasts, interviews, or webinars into a week of vertical short-form clips. Paste a YouTube link or upload a recording, and it scores candidate segments for hook strength, centers the active speaker with AI reframing, and renders animated subtitles.\n\nIn practice, creators still review and trim the suggested start and end points so punchlines land cleanly, but starting from 10 pre-cut captioned candidates beats scrubbing an hour-long timeline from scratch.',
     metaTitle: 'OpusClip Review, Video Repurposing & Pricing — Online AI Tools Directory',
     metaDescription:
       'Discover how OpusClip repurposes long videos into vertical Shorts and Reels with AI reframing and captions. See pros, cons, and pricing.',
@@ -353,7 +466,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.opus.pro/pricing',
     domain: 'opus.pro',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see opus.pro/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'youtube-shorts-repurposing',
     industrySlug: 'media-creators',
     featured: false,
@@ -382,6 +495,22 @@ const VIDEO_TOOLS = [
         q: 'Can I edit the captions and crop after AI generates the clips?',
         a: 'Yes, OpusClip includes an editor to tweak transcript text, caption styling, and framing before exporting.',
       },
+      {
+        q: 'Does OpusClip work directly from a YouTube link?',
+        a: 'Yes. You can paste a public video link or upload your own MP4 file directly.',
+      },
+      {
+        q: 'Does OpusClip add watermarks on the free plan?',
+        a: 'Yes, free-tier exports typically include a watermark and lower monthly processing minutes; paid plans remove the watermark.',
+      },
+      {
+        q: 'Can OpusClip handle multi-speaker podcast layouts?',
+        a: 'Yes, it automatically detects active speakers and switches or splits the vertical frame so faces stay centered.',
+      },
+      {
+        q: 'Can I export OpusClip cuts to Premiere Pro?',
+        a: 'Higher-tier plans support XML project exports so editors can refine clips inside Premiere Pro or DaVinci Resolve.',
+      },
     ],
     bestFor: 'Podcasters, creators, and B2B marketing teams repurposing long interviews and webinars into vertical Shorts.',
     notIdealFor: 'Music videos, silent B-roll montages without speech, or custom frame-by-frame motion design.',
@@ -393,7 +522,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'InVideo AI generates full draft videos from a topic prompt—writing the script, adding voiceover, selecting stock or AI visuals, and assembling scenes you can edit with text commands.',
     fullDescription:
-      'InVideo AI targets marketers, faceless YouTube channels, and small businesses that want to go from a brief topic idea to a narrated draft video quickly. Instead of building a timeline clip by clip, you describe the topic, target audience, and tone, and InVideo AI drafts the script, records an AI voiceover, pairs scenes with stock or generated media, and layers captions.\n\nIts prompt-based revision box lets you say things like "make the intro punchier" or "swap the second clip" before exporting. Because stock library access, generative minutes, and watermark removal depend on your plan tier, review invideo.io/pricing before publishing client work.',
+      'InVideo AI targets marketers, faceless YouTube channels, and small businesses that want to go from a brief topic idea to a narrated draft video quickly. Instead of building a timeline clip by clip, you describe the topic, target audience, and tone, and InVideo AI drafts the script, records an AI voiceover, pairs scenes with stock or generated media, and layers captions.\n\nIts prompt-based revision box lets you say things like "make the intro punchier" or "swap the second clip" before exporting.',
     metaTitle: 'InVideo AI Review, Marketing Videos & Pricing — Online AI Tools Directory',
     metaDescription:
       'See how InVideo AI turns text prompts into scripted, voiced marketing and short-form videos. Review key features, pros, cons, and pricing.',
@@ -401,7 +530,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://invideo.io/pricing',
     domain: 'invideo.io',
     pricing: 'Freemium',
-    startingPrice: 'Free / Paid plans (see invideo.io/pricing)',
+    startingPrice: 'Free / Paid plans',
     relatedCategory: 'marketing-seo',
     industrySlug: 'marketing-advertising',
     featured: false,
@@ -428,7 +557,23 @@ const VIDEO_TOOLS = [
       },
       {
         q: 'Is InVideo AI free?',
-        a: 'It offers a free tier to test generation, while watermark-free exports and higher AI minute quotas require a paid plan at invideo.io/pricing.',
+        a: 'It offers a free tier to test generation, while watermark-free exports and higher AI minute quotas require a paid plan.',
+      },
+      {
+        q: 'Can I clone my own voice in InVideo AI?',
+        a: 'Yes, paid plans support voice cloning so generated scripts can be narrated in your own voice.',
+      },
+      {
+        q: 'How do text-command edits work?',
+        a: 'Instead of dragging timeline tracks, you type instructions like "shorten the intro" or "change background music" and InVideo AI updates the draft.',
+      },
+      {
+        q: 'Does InVideo AI work for YouTube Shorts and Instagram Reels?',
+        a: 'Yes, you can specify vertical 9:16 format in your prompt or switch the aspect ratio before exporting.',
+      },
+      {
+        q: 'Can I edit the generated script word by word?',
+        a: 'Yes, you can open the script editor to rewrite any sentence and regenerate the voiceover.',
       },
     ],
     bestFor: 'Small businesses, marketers, and faceless educational channels producing scripted ad or explainer drafts fast.',
@@ -441,7 +586,7 @@ const VIDEO_TOOLS = [
     shortDescription:
       'Vyond combines a drag-and-drop 2D animation studio with AI script-to-video generation so teams can build character-driven explainers and workplace training.',
     fullDescription:
-      'Vyond is a long-standing favorite for L&D teams, HR departments, and SaaS marketers who want animated character stories without hiring an animation agency. Its AI tools (Vyond Go) can generate an initial storyboard, script, and character scenes from a prompt or document, which you can then customize in Vyond Studio.\n\nUnlike pure generative video models that struggle with consistent brand characters across 20 scenes, Vyond gives you reusable characters, props, lip-synced dialogue, and predictable motion paths. Check vyond.com/pricing to compare individual, team, and enterprise seat features.',
+      'Vyond is a long-standing favorite for L&D teams, HR departments, and SaaS marketers who want animated character stories without hiring an animation agency. Its AI tools (Vyond Go) can generate an initial storyboard, script, and character scenes from a prompt or document, which you can then customize in Vyond Studio.\n\nUnlike pure generative video models that struggle with consistent brand characters across 20 scenes, Vyond gives you reusable characters, props, lip-synced dialogue, and predictable motion paths.',
     metaTitle: 'Vyond Review, AI Animation & Pricing — Online AI Tools Directory',
     metaDescription:
       'Explore Vyond for animated explainer videos, corporate training, and AI script-to-animation workflows. Review pros, cons, and pricing link.',
@@ -449,7 +594,7 @@ const VIDEO_TOOLS = [
     pricingUrl: 'https://www.vyond.com/pricing',
     domain: 'vyond.com',
     pricing: 'Paid',
-    startingPrice: 'Free trial / Paid plans (see vyond.com/pricing)',
+    startingPrice: 'Free trial / Paid plans',
     relatedCategory: 'personalized-videos',
     industrySlug: 'education-edtech',
     featured: false,
@@ -472,11 +617,27 @@ const VIDEO_TOOLS = [
     faqs: [
       {
         q: 'Does Vyond have a free plan?',
-        a: 'Vyond primarily targets business and training teams with paid plans and a free trial to test the studio; see vyond.com/pricing for details.',
+        a: 'Vyond primarily targets business and training teams with paid plans and a free trial to test the studio.',
       },
       {
         q: 'Can I edit the AI-generated video afterwards?',
         a: 'Yes. Drafts created with Vyond Go open inside Vyond Studio where every character, prop, and line of dialogue is editable.',
+      },
+      {
+        q: 'What animation styles does Vyond include?',
+        a: 'Vyond offers Contemporary, Business Friendly, and Whiteboard styles, plus custom character builders.',
+      },
+      {
+        q: 'Can I upload my own voiceover or company logo?',
+        a: 'Yes. You can import MP3/WAV voice recordings for automatic character lip sync and add custom brand assets or logos.',
+      },
+      {
+        q: 'Does Vyond support LMS and SCORM exports?',
+        a: 'Yes, business and enterprise tiers support exporting training modules for corporate LMS platforms.',
+      },
+      {
+        q: 'Why choose Vyond over generative AI video tools?',
+        a: 'Vyond keeps characters, props, and brand colors 100% consistent across multi-minute training courses, whereas generative AI clips can shift appearance between shots.',
       },
     ],
     bestFor: 'L&D, HR, compliance teams, and B2B marketers building consistent 2D animated training and explainer videos.',
@@ -493,7 +654,7 @@ export async function seedVideoTools(sql) {
   `;
 
   const existing = await sql`
-    SELECT id FROM app_migrations WHERE id IN (${MIGRATION_ID}, ${MIGRATION_V2_ID})
+    SELECT id FROM app_migrations WHERE id IN (${MIGRATION_ID}, ${MIGRATION_V2_ID}, ${MIGRATION_V3_ID})
   `;
   const applied = new Set(existing.map((r) => r.id));
 
@@ -581,34 +742,26 @@ export async function seedVideoTools(sql) {
     `;
   }
 
-  if (!applied.has(MIGRATION_V2_ID)) {
+  if (!applied.has(MIGRATION_V2_ID) || !applied.has(MIGRATION_V3_ID)) {
     for (const tool of VIDEO_TOOLS) {
       await sql`
         UPDATE tool_overrides
-        SET extra_json = jsonb_set(
-          jsonb_set(
-            jsonb_set(
-              extra_json,
-              '{keyFeatures}',
-              ${JSON.stringify(tool.keyFeatures)}::jsonb,
-              true
-            ),
-            '{bestFor}',
-            ${JSON.stringify(tool.bestFor)}::jsonb,
-            true
-          ),
-          '{notIdealFor}',
-          ${JSON.stringify(tool.notIdealFor)}::jsonb,
-          true
-        ),
-        updated_at = NOW()
+        SET full_description = ${tool.fullDescription},
+            extra_json = extra_json || ${JSON.stringify({
+              startingPrice: tool.startingPrice,
+              keyFeatures: tool.keyFeatures,
+              bestFor: tool.bestFor,
+              notIdealFor: tool.notIdealFor,
+              faqs: tool.faqs,
+            })}::jsonb,
+            updated_at = NOW()
         WHERE tool_id = ${tool.toolId}
       `;
     }
 
     await sql`
       INSERT INTO app_migrations (id)
-      VALUES (${MIGRATION_V2_ID})
+      VALUES (${MIGRATION_V2_ID}), (${MIGRATION_V3_ID})
       ON CONFLICT (id) DO NOTHING
     `;
   }
