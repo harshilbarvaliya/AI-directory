@@ -172,6 +172,9 @@ export default function SearchBar({
             aria-expanded={showDropdown}
             style={{
               flex: 1,
+              minWidth: 0,
+              width: '100%',
+              textOverflow: 'ellipsis',
               background: 'transparent',
               border: 'none',
               outline: 'none',

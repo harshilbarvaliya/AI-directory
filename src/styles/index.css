@@ -22121,8 +22121,19 @@ main .page-hero-title {
   }
 
   .search-input-wrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    gap: 0.45rem;
     border-radius: 13px !important;
-    padding: 0.4rem 0.5rem 0.4rem 0.85rem !important;
+    padding: 0.4rem 0.45rem 0.4rem 0.75rem !important;
+  }
+
+  .search-input-wrapper input {
+    min-width: 0 !important;
+    width: 100% !important;
+    text-overflow: ellipsis;
   }
 
   .search-suggestions-dropdown {
@@ -22210,12 +22221,15 @@ main .page-hero-title {
 
 @media (max-width: 480px) {
   .search-input-wrapper button[type="submit"] {
-    padding: 0.45rem 0.75rem !important;
-    font-size: 0.8rem !important;
+    padding: 0.45rem 0.7rem !important;
+    font-size: 0.78rem !important;
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
   }
 
   .search-input-wrapper input {
-    font-size: 0.9rem !important;
+    font-size: 0.82rem !important;
+    min-width: 0 !important;
   }
 
   .premium-header-cta {
