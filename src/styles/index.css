@@ -19895,6 +19895,248 @@ main .page-hero-title {
   font-weight: 700;
 }
 
+/* Blog Studio Premium Modular Layout */
+.blog-studio-wrap {
+  max-width: 1320px;
+}
+
+.blog-studio-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.blog-studio-kicker {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #2563eb;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.blog-studio-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.blog-studio-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.blog-studio-main,
+.blog-studio-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.blog-studio-side {
+  position: sticky;
+  top: 1.25rem;
+}
+
+.blog-studio-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.blog-studio-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+}
+
+.blog-studio-card-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.blog-studio-card-head p {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.blog-studio-card-body {
+  padding: 1.15rem 1.2rem;
+}
+
+.blog-studio-dropzone {
+  width: 100%;
+  min-height: 190px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 1rem;
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.blog-studio-dropzone:hover {
+  border-color: #6366f1;
+  background: #f5f7ff;
+}
+
+.blog-studio-dropzone.has-image {
+  padding: 0;
+  border-style: solid;
+  border-color: #e2e8f0;
+  aspect-ratio: 960 / 621;
+  max-height: 360px;
+}
+
+.blog-studio-dropzone.has-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.blog-studio-dropzone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  color: #475569;
+}
+
+.blog-studio-dropzone-empty strong {
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.blog-studio-dropzone-empty small {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.blog-studio-upload-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.blog-studio-hint {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.blog-studio-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.blog-studio-faq-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 28px;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.95rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.blog-studio-faq-num {
+  width: 24px;
+  height: 24px;
+  margin-top: 1.55rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.blog-studio-faq-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 0.75rem;
+}
+
+.blog-studio-faq-remove {
+  margin-top: 1.55rem;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.blog-studio-faq-remove:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.blog-studio-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.blog-studio-label-row span {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.blog-studio-side-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.95rem;
+}
+
+@media (max-width: 1024px) {
+  .blog-studio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-studio-side {
+    position: static;
+  }
+
+  .blog-studio-faq-fields {
+    grid-template-columns: 1fr;
+  }
+}
+
 .tool-profile-markdown {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
