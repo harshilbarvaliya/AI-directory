@@ -13893,6 +13893,7 @@ footer [style*="linear-gradient"] {
   align-items: center;
   gap: .7rem;
   min-width: max-content;
+  flex-shrink: 0;
 }
 
 .premium-brand-mark {
@@ -14514,9 +14515,9 @@ footer [style*="linear-gradient"] {
 
 .premium-site-header .premium-header-inner {
   position: relative;
-  width: min(100%, 1220px);
+  width: min(100%, 1380px);
   min-height: 70px;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
   border: 1px solid var(--premium-header-border);
   border-radius: 24px;
   background: var(--premium-header-panel);
