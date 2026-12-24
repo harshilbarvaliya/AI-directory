@@ -19,12 +19,19 @@ const ORGANIZATION_NODE = {
   '@type': 'Organization',
   '@id': ORG_ID,
   name: 'Online AI Tools Directory',
+  alternateName: 'AI Tools Directory',
   url: absolute('/'),
   logo: {
     '@type': 'ImageObject',
     url: absolute('/assets/brand-icon.png')
   },
-  description: 'An independent directory for professionals and businesses discovering and comparing AI software.'
+  image: absolute('/assets/og-banner.jpg'),
+  description: 'An independent directory for professionals and businesses discovering and comparing AI software.',
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    url: absolute('/contact')
+  }
 };
 
 const POLICY_TITLES = {
