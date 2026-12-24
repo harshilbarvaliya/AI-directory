@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock3,
   ExternalLink,
+  GitCompareArrows,
   Layers3,
   MonitorPlay,
   Star,
@@ -296,6 +297,18 @@ export default function ToolDetailPage() {
                 <div><dt>Free access</dt><dd>{tool.freeTrial ? 'Listed' : 'Not listed'}</dd></div>
                 <div><dt>Directory status</dt><dd>{tool.verified ? 'Verified badge' : 'Standard listing'}</dd></div>
               </dl>
+            </section>
+
+            <section className="tool-profile-side-card tool-profile-compare-card">
+              <span className="tool-profile-section-label">Side-by-side</span>
+              <h3 style={{ margin: '0.45rem 0 0.4rem', fontSize: '1.02rem', color: 'var(--tool-ink)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                <GitCompareArrows size={18} />
+                Compare {tool.name}
+              </h3>
+              <p style={{ margin: '0 0 1rem' }}>
+                Not sure if {tool.name} is the right pick? Compare features, pricing, and workflows side-by-side with other AI tools.
+              </p>
+              <Link to="/compare-ai-tools">Compare AI tools <ArrowRight size={15} /></Link>
             </section>
 
             <section className="tool-profile-side-card tool-profile-founder-card">
