@@ -106,7 +106,7 @@ export default function LoginPage() {
     <div className="page-wrapper container" style={{ maxWidth: '440px', paddingTop: '3.5rem' }}>
       <div className="glass-card" style={{ padding: '2.5rem', borderRadius: '24px', border: '1px solid var(--border-subtle)' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/assets/brand-icon.jpg" alt="Online AI Tools Directory" style={{ width: '46px', height: '46px', borderRadius: '12px', objectFit: 'cover', margin: '0 auto 1rem', display: 'block' }} />
+          <img src="/assets/brand-icon.png" alt="Online AI Tools Directory" style={{ width: '46px', height: '46px', borderRadius: '12px', objectFit: 'cover', margin: '0 auto 1rem', display: 'block' }} />
           <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>Welcome Back</h1>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Access your saved tools, collections, and founder portal.</p>
         </div>

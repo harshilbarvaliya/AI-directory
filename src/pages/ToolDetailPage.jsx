@@ -363,7 +363,7 @@ export default function ToolDetailPage() {
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.6rem 0.7rem' }}>
                           <img
                             src={item.logo}
-                            alt=""
+                            alt={`${item.name} logo`}
                             width="30"
                             height="30"
                             loading="lazy"

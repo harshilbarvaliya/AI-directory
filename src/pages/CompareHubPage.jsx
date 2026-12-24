@@ -107,7 +107,7 @@ function ToolPickerDropdown({ selectedSlug, disabledSlugs, onSelect, label }) {
                       setOpen(false);
                     }}
                   >
-                    <img src={item.logo} alt="" />
+                    <img src={item.logo} alt={`${item.name} logo`} />
                     <span className="compare-picker-option-text">
                       <strong>{item.name}</strong>
                       <small>{item.category} • {item.pricingType}</small>

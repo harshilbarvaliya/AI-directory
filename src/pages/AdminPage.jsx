@@ -1182,7 +1182,7 @@ function ToolsTableView({
               const displayCat = categories.find(c => c.slug === rawCat || c.id === rawCat)?.name || rawCat;
               return (
                 <tr key={tool.id}>
-                  <td><img src={ex.logo || tool.logo} alt="" className="admin-table-logo" /></td>
+                  <td><img src={ex.logo || tool.logo} alt={`${displayName} logo`} className="admin-table-logo" /></td>
                   <td><Link to={`/tools/${tool.slug}/edit`} className="admin-table-link"><strong>{displayName}</strong></Link></td>
                   <td>{displayCat}</td>
                   <td>

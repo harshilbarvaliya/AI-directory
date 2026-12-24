@@ -113,7 +113,7 @@ export default function Footer({ cta = defaultFooterCta }) {
         </div>
 
         <div className="classic-footer-bottom">
-          <div><img src="/assets/brand-icon.png" alt="" className="classic-footer-logo" width="24" height="24" loading="lazy" decoding="async" /><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research.</span></div>
+          <div><img src="/assets/brand-icon.png" alt="Online AI Tools Directory" className="classic-footer-logo" width="24" height="24" loading="lazy" decoding="async" /><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research.</span></div>
           <div className="classic-footer-socials">
             <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><Twitter size={16} /></a>
             <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>

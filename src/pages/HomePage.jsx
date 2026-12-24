@@ -237,7 +237,7 @@ export default function HomePage() {
             <div className="home-tool-marquee-group">
               {marqueeTools.map(tool => (
                 <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                  <img src={tool.logo} alt="" width="24" height="24" loading="lazy" decoding="async" />
+                  <img src={tool.logo} alt={`${tool.name} logo`} width="24" height="24" loading="lazy" decoding="async" />
                   <span>{tool.name}</span>
                 </Link>
               ))}
@@ -284,7 +284,7 @@ export default function HomePage() {
                     <div className={`home-category-panel-list ${matches.length ? '' : 'is-empty'}`}>
                       {matches.length ? matches.map(tool => (
                         <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                          <img src={tool.logo} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                          <img src={tool.logo} alt={`${tool.name} logo`} width="22" height="22" loading="lazy" decoding="async" />
                           <span>{tool.name}</span>
                           <ArrowRight size={12} />
                         </Link>
@@ -363,7 +363,7 @@ export default function HomePage() {
                 <div className="popular-tool-identity">
                   <img
                     src={tool.logo}
-                    alt=""
+                    alt={`${tool.name} logo`}
                     width="44"
                     height="44"
                     loading="lazy"
@@ -487,7 +487,7 @@ export default function HomePage() {
           <div className="directory-latest-list">
             {latestTools.map(tool => (
               <Link to={`/tool/${tool.slug}`} className="directory-latest-row" key={tool.id}>
-                <img src={tool.logo} alt="" width="36" height="36" loading="lazy" decoding="async" />
+                <img src={tool.logo} alt={`${tool.name} logo`} width="36" height="36" loading="lazy" decoding="async" />
                 <span className="directory-latest-name"><strong>{tool.name}</strong><small>{tool.tagline}</small></span>
                 <span className="directory-latest-category">{tool.category}</span>
                 <span className="directory-latest-price">{tool.pricingType}</span>
