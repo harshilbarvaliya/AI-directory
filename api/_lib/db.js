@@ -1,5 +1,4 @@
 import { neon } from '@neondatabase/serverless';
-import { seedVideoTools } from './seedVideoTools.js';
 
 let schemaInitialized = false;
 
@@ -153,6 +152,5 @@ export async function ensureSchema(sql) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
-  await seedVideoTools(sql);
   schemaInitialized = true;
 }
