@@ -86,19 +86,27 @@ export default function Seo() {
           pathname.endsWith('-alternatives') ||
           pathname.startsWith('/compare/')
         ) {
-          const [{ tools, categories, comparisons }, overrides] = await Promise.all([
+          const [{ categories, comparisons }, { loadCatalogOverrides, getMergedToolsList }] = await Promise.all([
             import('../../data/mockData'),
-            import('../../utils/catalogOverrides').then(m => m.loadCatalogOverrides()).catch(() => ({ toolMap: {}, categoryMap: {} }))
+            import('../../utils/catalogOverrides')
           ]);
+          const overrides = await loadCatalogOverrides().catch(() => ({ toolMap: {}, categoryMap: {}, flagMap: {} }));
+          const mergedTools = getMergedToolsList(overrides.toolMap, overrides.flagMap);
+
           if (pathname.startsWith('/tool/')) {
-            const tool = tools.find(x => x.slug === pathname.split('/')[2]);
+            const toolSlug = pathname.split('/')[2];
+            const tool = mergedTools.find(x => x.slug === toolSlug || x.id === toolSlug);
             if (tool) {
               const ov = overrides.toolMap?.[tool.id];
               const toolName = ov?.name || tool.name;
               seo = [
-                ov?.meta_title || `${toolName}: Features, Pricing and Alternatives`,
-                ov?.meta_description || `${toolName} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`
+                ov?.meta_title || tool.metaTitle || `${toolName}: Features, Pricing and Alternatives`,
+                ov?.meta_description || tool.metaDescription || `${toolName} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`
               ];
+              metaKeywords = ov?.extra_json?.metaKeywords || tool.metaKeywords || '';
+              if (tool.screenshot && /^https?:\/\//i.test(tool.screenshot)) {
+                ogImage = tool.screenshot;
+              }
             }
           } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
             const item = categories.find(x => x.slug === pathname.split('/')[2]);
@@ -114,7 +122,7 @@ export default function Seo() {
             const altSlug = pathname.startsWith('/alternatives/')
               ? pathname.split('/')[2]
               : pathname.slice(1, -'-alternatives'.length);
-            const tool = tools.find(x => x.slug === altSlug);
+            const tool = mergedTools.find(x => x.slug === altSlug || x.id === altSlug);
             if (tool) seo = [`Best ${tool.name} Alternatives: Free and Paid Options`, `Explore top alternatives to ${tool.name} compared by pricing, free plans, verification and capabilities.`];
           } else if (pathname.startsWith('/compare/')) {
             const compareSlug = pathname.split('/')[2] || '';
@@ -123,8 +131,8 @@ export default function Seo() {
               seo = [`${item.toolA} vs ${item.toolB}: Features and Pricing`, `Compare ${item.toolA} and ${item.toolB} across pricing, features, strengths, limitations and best-fit use cases.`];
             } else {
               const [slugA, slugB] = compareSlug.split('-vs-');
-              const tA = tools.find(x => x.slug === slugA);
-              const tB = tools.find(x => x.slug === slugB);
+              const tA = mergedTools.find(x => x.slug === slugA || x.id === slugA);
+              const tB = mergedTools.find(x => x.slug === slugB || x.id === slugB);
               if (tA && tB) seo = [`${tA.name} vs ${tB.name}: Features and Pricing`, `Compare ${tA.name} and ${tB.name} side by side across pricing, features and use cases.`];
             }
           }
