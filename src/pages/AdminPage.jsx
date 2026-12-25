@@ -249,6 +249,52 @@ export default function AdminPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // Keep submissions and contact messages live without requiring a manual page reload
+  useEffect(() => {
+    if (loading || authRequired) return undefined;
+    let cancelled = false;
+    let inFlight = false;
+    let lastFetchedAt = 0;
+
+    const refreshInbox = () => {
+      const now = Date.now();
+      if (inFlight || now - lastFetchedAt < 3000) return;
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      inFlight = true;
+      lastFetchedAt = now;
+      apiFetch('/api/admin/overview?scope=inbox')
+        .then((data) => {
+          if (cancelled) return;
+          if (Array.isArray(data.submissions)) setSubmissions(data.submissions);
+          if (Array.isArray(data.messages)) setMessages(data.messages);
+        })
+        .catch(() => {
+          // Ignore background polling errors so active editing is never interrupted
+        })
+        .finally(() => {
+          inFlight = false;
+        });
+    };
+
+    if (active === 'Submissions' || active === 'Messages' || active === 'Overview') {
+      refreshInbox();
+    }
+
+    const intervalId = window.setInterval(refreshInbox, 20000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') refreshInbox();
+    };
+    window.addEventListener('focus', refreshInbox);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', refreshInbox);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [loading, authRequired, active]);
+
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => { });

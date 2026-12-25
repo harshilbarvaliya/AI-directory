@@ -75,6 +75,36 @@ export default async function handler(req, res) {
     }
 
     const sql = getSql();
+    const requestUrl = new URL(req.url || '/', 'http://localhost');
+    const scope = requestUrl.searchParams.get('scope');
+
+    if (scope === 'inbox') {
+      const loadInbox = () => Promise.all([
+        sql`
+          SELECT *
+          FROM submissions
+          ORDER BY created_at DESC
+          LIMIT 100
+        `,
+        sql`
+          SELECT id, name, email, subject, message, status, created_at
+          FROM contact_messages
+          ORDER BY created_at DESC
+          LIMIT 100
+        `
+      ]);
+      let inboxResults;
+      try {
+        inboxResults = await loadInbox();
+      } catch {
+        await ensureSchema(sql);
+        inboxResults = await loadInbox();
+      }
+      return sendJson(res, 200, {
+        submissions: inboxResults[0],
+        messages: inboxResults[1]
+      });
+    }
 
     const loadOverview = () => Promise.all([
       sql`
