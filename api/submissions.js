@@ -1,9 +1,19 @@
 import { ensureSchema, getSql } from './_lib/db.js';
 import { getSessionUser } from './_lib/auth.js';
 import { readBody, sendJson } from './_lib/http.js';
+import { capturePayPalOrder, createPayPalOrder, getPayPalConfig, resolvePlanPricing } from './_lib/paypal.js';
 
 export default async function handler(req, res) {
   try {
+    if (req.method === 'GET' && String(req.query?.paypal_config || '') === '1') {
+      const cfg = getPayPalConfig();
+      return sendJson(res, 200, {
+        configured: cfg.configured,
+        clientId: cfg.configured ? cfg.clientId : '',
+        env: cfg.env
+      });
+    }
+
     const sql = getSql();
     await ensureSchema(sql);
 
@@ -42,6 +52,35 @@ export default async function handler(req, res) {
         return sendJson(res, 401, { error: 'Please log in to submit a tool.' });
       }
       const body = await readBody(req);
+      const action = String(body.action || '').trim();
+
+      if (action === 'paypal_create') {
+        const planId = String(body.planId || '').trim();
+        const plan = await resolvePlanPricing(sql, planId);
+        if (!plan) {
+          return sendJson(res, 400, { error: 'Invalid or non-payable plan selected.' });
+        }
+        const order = await createPayPalOrder({
+          planId: plan.planId,
+          planName: plan.name,
+          amount: plan.amount,
+          currency: plan.currency,
+          userEmail: user.email
+        });
+        return sendJson(res, 200, {
+          orderId: order.id,
+          amount: plan.amount,
+          currency: plan.currency,
+          planName: plan.name
+        });
+      }
+
+      if (action === 'paypal_capture') {
+        const orderId = String(body.orderId || '').trim();
+        const receipt = await capturePayPalOrder(orderId);
+        return sendJson(res, 200, { payment: receipt });
+      }
+
       const toolName = String(body.toolName || '').trim();
       const websiteUrl = String(body.websiteUrl || '').trim();
       const logoUrl = String(body.logoUrl || '').trim();
@@ -66,6 +105,10 @@ export default async function handler(req, res) {
         return sendJson(res, 400, { error: 'Missing required submission fields.' });
       }
 
+      const payment = body.payment && typeof body.payment === 'object' ? body.payment : null;
+      const isPaidCompleted = Boolean(payment && payment.status === 'COMPLETED' && payment.orderId);
+      const initialStatus = isPaidCompleted ? 'Paid - Pending review' : 'Pending review';
+
       const submissionPayload = {
         relatedCategory: String(body.relatedCategory || '').trim(),
         industry: String(body.industry || '').trim(),
@@ -86,7 +129,8 @@ export default async function handler(req, res) {
           metaDescription: String(body.metaDescription || '').trim(),
           metaKeywords: String(body.metaKeywords || '').trim()
         },
-        featureFlags: body.featureFlags && typeof body.featureFlags === 'object' ? body.featureFlags : {}
+        featureFlags: body.featureFlags && typeof body.featureFlags === 'object' ? body.featureFlags : {},
+        payment: isPaidCompleted ? payment : null
       };
 
       const inserted = await sql`
@@ -94,13 +138,13 @@ export default async function handler(req, res) {
           tool_name, website_url, tagline, logo_url, primary_category, tasks,
           short_desc, key_features, best_for, not_ideal_for, pricing_model,
           starting_price, free_trial, screenshot_url, video_url,
-          founder_name, founder_email, selected_plan
+          founder_name, founder_email, selected_plan, status
         )
         VALUES (
           ${toolName}, ${websiteUrl}, ${tagline}, ${logoUrl}, ${primaryCategory}, ${JSON.stringify(submissionPayload)}::jsonb,
           ${shortDesc}, ${keyFeatures}, ${bestFor}, ${notIdealFor}, ${pricingModel},
           ${startingPrice}, ${freeTrial}, ${screenshotUrl}, ${videoUrl},
-          ${founderName}, ${founderEmail}, ${selectedPlan}
+          ${founderName}, ${founderEmail}, ${selectedPlan}, ${initialStatus}
         )
         RETURNING id, tool_name, status, created_at
       `;

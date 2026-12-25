@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock, AlertTriangle, Mail } from 'lucide-react';
+import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock, AlertTriangle, Mail, CheckCircle2 } from 'lucide-react';
 import Button from '../components/common/Button';
+import PayPalCheckoutButton from '../components/common/PayPalCheckoutButton';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { useCatalogData, usePricingPlans } from '../utils/catalogOverrides';
@@ -84,6 +85,7 @@ export default function SubmitFormPage() {
   const [authChecking, setAuthChecking] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [formData, setFormData] = useState({
     toolName: '',
     websiteUrl: '',
@@ -186,23 +188,22 @@ export default function SubmitFormPage() {
     }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!formData.toolName.trim()) return setError('Please enter Tool Name.');
-    if (!isValidUrl(formData.websiteUrl.trim())) return setError('Please enter a valid Website URL (https://...).');
-    if (!isValidImageSource(formData.logoUrl)) return setError('Please upload a Tool Logo (.webp) or enter a valid image URL.');
+  const validateForm = () => {
+    if (!formData.toolName.trim()) { setError('Please enter Tool Name.'); return false; }
+    if (!isValidUrl(formData.websiteUrl.trim())) { setError('Please enter a valid Website URL (https://...).'); return false; }
+    if (!isValidImageSource(formData.logoUrl)) { setError('Please upload a Tool Logo (.webp) or enter a valid image URL.'); return false; }
     if (formData.screenshotUrl.trim() && !isValidImageSource(formData.screenshotUrl)) {
-      return setError('Tool Website Image must be a .webp upload or valid http(s) URL.');
+      setError('Tool Website Image must be a .webp upload or valid http(s) URL.');
+      return false;
     }
-    if (!formData.primaryCategory) return setError('Please select a Category.');
-    if (!formData.industry) return setError('Please select an Industry.');
-    if (!formData.pricingModel) return setError('Please select a Pricing option.');
-    if (!formData.shortDesc.trim()) return setError('Please enter Short Description.');
-    if (!formData.toolDescription.trim()) return setError('Please enter Tool Description.');
-    if (!formData.founderName.trim()) return setError('Please enter User Name.');
-    if (!isValidEmail(formData.founderEmail.trim())) return setError('Please enter a valid User Email ID.');
-    if (!formData.consentTerms) return setError('Please agree to the Terms of Service.');
+    if (!formData.primaryCategory) { setError('Please select a Category.'); return false; }
+    if (!formData.industry) { setError('Please select an Industry.'); return false; }
+    if (!formData.pricingModel) { setError('Please select a Pricing option.'); return false; }
+    if (!formData.shortDesc.trim()) { setError('Please enter Short Description.'); return false; }
+    if (!formData.toolDescription.trim()) { setError('Please enter Tool Description.'); return false; }
+    if (!formData.founderName.trim()) { setError('Please enter User Name.'); return false; }
+    if (!isValidEmail(formData.founderEmail.trim())) { setError('Please enter a valid User Email ID.'); return false; }
+    if (!formData.consentTerms) { setError('Please agree to the Terms of Service.'); return false; }
 
     const optionalUrls = [
       ['YouTube Link', formData.youtubeUrl],
@@ -213,10 +214,16 @@ export default function SubmitFormPage() {
     ];
     for (const [label, val] of optionalUrls) {
       if (val.trim() && !isValidUrl(val.trim())) {
-        return setError(`${label} must start with http:// or https://.`);
+        setError(`${label} must start with http:// or https://.`);
+        return false;
       }
     }
+    setError('');
+    return true;
+  };
 
+  const submitTool = async (receiptOverride = null) => {
+    if (!validateForm()) return;
     setSubmitting(true);
     setError('');
     try {
@@ -225,7 +232,8 @@ export default function SubmitFormPage() {
         body: JSON.stringify({
           ...formData,
           freeTrial: formData.pricingModel === 'Free Trial',
-          faqs: formData.faqs.filter(f => f.q.trim() || f.a.trim())
+          faqs: formData.faqs.filter(f => f.q.trim() || f.a.trim()),
+          payment: receiptOverride || paymentReceipt || null
         })
       });
       navigate('/submit/success');
@@ -234,6 +242,11 @@ export default function SubmitFormPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitTool();
   };
 
   if (authChecking && !authUser) {
@@ -733,7 +746,58 @@ export default function SubmitFormPage() {
             </span>
           </label>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <div
+            style={{
+              padding: '1.15rem 1.25rem',
+              borderRadius: '14px',
+              border: '1px solid var(--border-medium)',
+              background: 'var(--bg-elevated)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.9rem'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div>
+                <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: 600 }}>Selected Package</div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  {selectedPlanObj?.name || 'Listing Package'}
+                </div>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent-primary)' }}>
+                  {selectedPlanObj?.price || '$19'}
+                </span>
+                {selectedPlanObj?.period && (
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginLeft: '0.35rem' }}>
+                    {selectedPlanObj.period}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {paymentReceipt ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '0.875rem', fontWeight: 600 }}>
+                <CheckCircle2 size={18} />
+                <span>
+                  Payment verified via PayPal (Order #{paymentReceipt.orderId} · ${paymentReceipt.amount} {paymentReceipt.currency})
+                </span>
+              </div>
+            ) : (
+              <PayPalCheckoutButton
+                planId={formData.selectedPlan}
+                disabled={!formData.consentTerms || submitting}
+                onValidate={validateForm}
+                onSuccess={(receipt) => {
+                  setPaymentReceipt(receipt);
+                  submitTool(receipt);
+                }}
+                onError={(msg) => setError(msg)}
+              />
+            )}
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
             <Button
               type="submit"
               variant="primary"
@@ -742,7 +806,7 @@ export default function SubmitFormPage() {
               iconPosition="right"
               disabled={!formData.consentTerms || submitting}
             >
-              {submitting ? 'Submitting...' : 'Submit Tool'}
+              {submitting ? 'Submitting...' : paymentReceipt ? 'Complete Submission' : 'Submit Tool'}
             </Button>
           </div>
         </div>
