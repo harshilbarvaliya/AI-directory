@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
   ChevronDown,
@@ -14,6 +14,8 @@ import Button from '../components/common/Button';
 import { apiFetch } from '../utils/api';
 
 export default function ContactPage() {
+  const [searchParams] = useSearchParams();
+  const initialSubject = searchParams.get('subject') || 'General Inquiry';
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -115,9 +117,10 @@ export default function ContactPage() {
               <label className="contact-field">
                 <span>Subject / Department</span>
                 <div className="contact-select-wrap">
-                  <select name="subject" defaultValue="General Inquiry">
+                  <select name="subject" defaultValue={initialSubject}>
                     <option value="General Inquiry">General Inquiry</option>
                     <option value="Founder / Submission Support">Founder / Submission Support</option>
+                    <option value="Casino / Gambling / NSFW Tool Listing">Casino / Gambling / NSFW Tool Listing</option>
                     <option value="Advertising / Sponsorship">Advertising / Sponsorship</option>
                     <option value="Report Inaccurate Listing / Broken Link">Report Inaccurate Listing / Broken Link</option>
                   </select>

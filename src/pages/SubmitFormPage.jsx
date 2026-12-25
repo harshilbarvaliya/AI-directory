@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock } from 'lucide-react';
+import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock, AlertTriangle, Mail } from 'lucide-react';
 import Button from '../components/common/Button';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
@@ -285,6 +285,43 @@ export default function SubmitFormPage() {
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>
           Fill in the details below to submit your product for editorial review.
         </p>
+      </div>
+
+      {/* Special Category Pricing Notice (Casino, Gambling & NSFW) */}
+      <div
+        className="glass-card"
+        style={{
+          padding: '1.15rem 1.35rem',
+          borderRadius: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '1rem',
+          marginBottom: '1.5rem',
+          border: '1px solid rgba(245, 158, 11, 0.35)',
+          background: 'rgba(245, 158, 11, 0.06)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', flex: '1 1 360px' }}>
+          <AlertTriangle size={20} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.2rem' }}>
+              Casino, Gambling &amp; NSFW Tools — Separate Pricing
+            </div>
+            <p style={{ fontSize: '0.825rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.55 }}>
+              Submitting a <strong>Casino, Gambling, or NSFW</strong> tool? Standard plans do not apply and custom pricing is required. Message us first to get custom rates.
+            </p>
+          </div>
+        </div>
+        <Link
+          to="/contact?subject=Casino%20%2F%20Gambling%20%2F%20NSFW%20Tool%20Listing"
+          className="btn btn-secondary btn-sm"
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', whiteSpace: 'nowrap' }}
+        >
+          <Mail size={14} />
+          Message Us
+        </Link>
       </div>
 
       <form onSubmit={handleSubmit} className="glass-card submit-minimal-form" style={{ padding: '2rem', borderRadius: '20px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '1.75rem' }}>

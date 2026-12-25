@@ -1,5 +1,5 @@
 import React from 'react';
-import { Rocket, CheckCircle2, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Rocket, CheckCircle2, Zap, ArrowRight, ShieldCheck, AlertTriangle, Mail } from 'lucide-react';
 import Button from '../components/common/Button';
 import PricingCard from '../components/cards/PricingCard';
 import { usePricingPlans } from '../utils/catalogOverrides';
@@ -36,10 +36,48 @@ export default function SubmitPage() {
         </p>
       </div>
 
-      <div className="grid-pricing" style={{ marginBottom: '4rem' }}>
+      <div className="grid-pricing" style={{ marginBottom: '2.5rem' }}>
         {plans.slice(0, 3).map(plan => (
           <PricingCard key={plan.id} plan={plan} />
         ))}
+      </div>
+
+      {/* Special Category Pricing Notice (Casino, Gambling & NSFW) */}
+      <div
+        className="glass-card"
+        style={{
+          padding: '1.75rem 2rem',
+          borderRadius: '16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '1.25rem',
+          marginBottom: '1.5rem',
+          border: '1px solid rgba(245, 158, 11, 0.35)',
+          background: 'rgba(245, 158, 11, 0.06)'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', flex: '1 1 420px' }}>
+          <AlertTriangle size={28} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <h3 style={{ fontSize: '1.0625rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+              Casino, Gambling &amp; NSFW Tool Submissions — Custom Pricing
+            </h3>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
+              Tools in <strong>Casino, Gambling, Betting, or NSFW / Adult</strong> categories are not covered by our standard listing packages and have <strong>separate custom pricing</strong>. Please message our team before submitting so we can review eligibility and share custom listing rates.
+            </p>
+          </div>
+        </div>
+        <Button
+          to="/contact?subject=Casino%20%2F%20Gambling%20%2F%20NSFW%20Tool%20Listing"
+          variant="primary"
+          size="md"
+          icon={Mail}
+          iconPosition="left"
+        >
+          Message Us for Pricing
+        </Button>
       </div>
 
       {/* Trust Guarantee */}
