@@ -113,7 +113,7 @@ export default function App() {
   if (isAdminHost()) {
     return (
       <Layout>
-        <RouteErrorBoundary key={location.pathname}>
+        <RouteErrorBoundary>
           <Suspense fallback={<RouteLoader />}>
             <Routes>
               <Route path="/" element={<AdminPage />} />

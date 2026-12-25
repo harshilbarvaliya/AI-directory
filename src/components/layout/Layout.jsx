@@ -206,7 +206,7 @@ export default function Layout({ children }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
       <Seo />
-      <StructuredData />
+      {!isAdmin && <StructuredData />}
       {!isAdmin && effectMode.pointer && (
         <div ref={pointerFieldRef} className="site-page-pointer-field" aria-hidden="true">
           <span className="site-page-pointer-glow" />
@@ -238,7 +238,7 @@ export default function Layout({ children }) {
             ))}
           </div>
         )}
-        <PageBreadcrumb pathname={pathname} />
+        {!isAdmin && <PageBreadcrumb pathname={pathname} />}
         {children}
         {!isAdmin && <PageSupportSection pathname={pathname} />}
       </main>
