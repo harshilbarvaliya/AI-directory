@@ -88,6 +88,14 @@ export async function getPayPalAccessToken() {
   return { accessToken: data.access_token, baseUrl: cfg.baseUrl };
 }
 
+function formatPayPalError(data, fallback) {
+  const detail = Array.isArray(data?.details) && data.details[0] ? data.details[0] : null;
+  if (detail?.issue || detail?.description) {
+    return [detail.issue, detail.description].filter(Boolean).join(': ');
+  }
+  return data?.error_description || data?.message || data?.error || fallback;
+}
+
 export async function createPayPalOrder({ planId, planName, amount, currency = 'USD', userEmail = '' }) {
   const { accessToken, baseUrl } = await getPayPalAccessToken();
   const res = await fetch(`${baseUrl}/v2/checkout/orders`, {
@@ -118,7 +126,7 @@ export async function createPayPalOrder({ planId, planName, amount, currency = '
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data.id) {
-    throw new Error(data.message || 'Could not create PayPal order.');
+    throw new Error(formatPayPalError(data, 'Could not create PayPal order.'));
   }
   return data;
 }
@@ -138,7 +146,7 @@ export async function capturePayPalOrder(orderId) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.status !== 'COMPLETED') {
-    throw new Error(data.message || 'PayPal payment capture did not complete.');
+    throw new Error(formatPayPalError(data, 'PayPal payment capture did not complete.'));
   }
   const unit = data.purchase_units?.[0] || {};
   const capture = unit.payments?.captures?.[0] || {};
