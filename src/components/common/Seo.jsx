@@ -78,8 +78,42 @@ export default function Seo() {
               else if (article.image.startsWith('/')) ogImage = `${SITE}${article.image}`;
             }
           }
+        } else if (pathname.startsWith('/tool/')) {
+          const toolSlug = pathname.split('/')[2] || '';
+          const [{ tools: baseTools }, { getMergedToolsList, loadCatalogOverrides }] = await Promise.all([
+            import('../../data/mockData'),
+            import('../../utils/catalogOverrides')
+          ]);
+          let overrides = null;
+          try {
+            const singleRes = await fetch(`/api/catalog-overrides?tool=${encodeURIComponent(toolSlug)}`);
+            if (singleRes.ok) {
+              const payload = await singleRes.json();
+              const toolMap = {};
+              for (const item of payload.toolOverrides || []) toolMap[item.tool_id] = item;
+              const flagMap = {};
+              for (const item of payload.toolFlags || []) flagMap[item.tool_id] = item;
+              overrides = { toolMap, flagMap };
+            }
+          } catch {}
+          if (!overrides || Object.keys(overrides.toolMap || {}).length === 0) {
+            overrides = await loadCatalogOverrides().catch(() => ({ toolMap: {}, flagMap: {} }));
+          }
+          const mergedTools = getMergedToolsList(overrides.toolMap, overrides.flagMap);
+          const tool = mergedTools.find(x => x.slug === toolSlug || x.id === toolSlug) || baseTools.find(x => x.slug === toolSlug || x.id === toolSlug);
+          if (tool) {
+            const ov = overrides.toolMap?.[tool.id];
+            const toolName = ov?.name || tool.name;
+            seo = [
+              ov?.meta_title || tool.metaTitle || `${toolName}: Features, Pricing and Alternatives`,
+              ov?.meta_description || tool.metaDescription || `${toolName} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`
+            ];
+            metaKeywords = ov?.extra_json?.metaKeywords || tool.metaKeywords || '';
+            if (tool.screenshot && /^https?:\/\//i.test(tool.screenshot)) {
+              ogImage = tool.screenshot;
+            }
+          }
         } else if (
-          pathname.startsWith('/tool/') ||
           pathname.startsWith('/categories/') ||
           pathname.startsWith('/category/') ||
           pathname.startsWith('/alternatives/') ||
@@ -93,22 +127,7 @@ export default function Seo() {
           const overrides = await loadCatalogOverrides().catch(() => ({ toolMap: {}, categoryMap: {}, flagMap: {} }));
           const mergedTools = getMergedToolsList(overrides.toolMap, overrides.flagMap);
 
-          if (pathname.startsWith('/tool/')) {
-            const toolSlug = pathname.split('/')[2];
-            const tool = mergedTools.find(x => x.slug === toolSlug || x.id === toolSlug);
-            if (tool) {
-              const ov = overrides.toolMap?.[tool.id];
-              const toolName = ov?.name || tool.name;
-              seo = [
-                ov?.meta_title || tool.metaTitle || `${toolName}: Features, Pricing and Alternatives`,
-                ov?.meta_description || tool.metaDescription || `${toolName} overview with key features, pricing, free-trial information, best use cases, limitations and comparable AI tools.`
-              ];
-              metaKeywords = ov?.extra_json?.metaKeywords || tool.metaKeywords || '';
-              if (tool.screenshot && /^https?:\/\//i.test(tool.screenshot)) {
-                ogImage = tool.screenshot;
-              }
-            }
-          } else if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
+          if (pathname.startsWith('/categories/') || pathname.startsWith('/category/')) {
             const item = categories.find(x => x.slug === pathname.split('/')[2]);
             if (item) {
               const ov = overrides.categoryMap?.[item.id];
