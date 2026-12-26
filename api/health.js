@@ -118,10 +118,123 @@ async function getMergedSitemapData(sql) {
   return { mergedTools, mergedCategories, mergedBlogs };
 }
 
+let cachedIndexHtml = null;
+let cachedIndexAt = 0;
+
+async function getShellHtml(host) {
+  const now = Date.now();
+  if (cachedIndexHtml && now - cachedIndexAt < 60000) {
+    return cachedIndexHtml;
+  }
+  const origin = host ? `https://${host}` : SITE;
+  const resp = await fetch(`${origin}/index.html`, { headers: { 'User-Agent': 'SSR-Shell-Fetcher' } });
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch shell HTML: ${resp.status}`);
+  }
+  cachedIndexHtml = await resp.text();
+  cachedIndexAt = now;
+  return cachedIndexHtml;
+}
+
+function mdToBasicHtml(md = '') {
+  return String(md || '')
+    .split(/\n{2,}/)
+    .map((block) => {
+      const trimmed = block.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('### ')) return `<h3>${escXml(trimmed.slice(4))}</h3>`;
+      if (trimmed.startsWith('## ')) return `<h2>${escXml(trimmed.slice(3))}</h2>`;
+      return `<p>${escXml(trimmed.replace(/[*_`#]/g, ''))}</p>`;
+    })
+    .filter(Boolean)
+    .join('\n');
+}
+
+async function handleToolSsr(req, res, slug) {
+  const sql = getSql();
+  const [ovRows, flagRows] = await Promise.all([
+    sql`
+      SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json
+      FROM tool_overrides
+      WHERE tool_id = ${slug} OR extra_json->>'slug' = ${slug}
+      LIMIT 1
+    `,
+    sql`
+      SELECT tool_id, published
+      FROM tool_flags
+      WHERE tool_id = ${slug}
+      LIMIT 1
+    `
+  ]).catch(() => [[], []]);
+
+  const ov = ovRows[0] || null;
+  const base = baseTools.find((t) => t.slug === slug || t.id === slug) || null;
+  const flag = flagRows[0] || null;
+  const published = flag ? Boolean(flag.published) : true;
+
+  if ((!ov && !base) || !published) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end('<!doctype html><html><head><title>Tool Not Found | Online AI Tools Directory</title><meta name="robots" content="noindex" /></head><body><h1>404 - Tool Not Found</h1></body></html>');
+  }
+
+  const ex = ov?.extra_json && typeof ov.extra_json === 'object' ? ov.extra_json : {};
+  const name = ov?.name || base?.name || slug;
+  const tagline = ov?.tagline || base?.tagline || '';
+  const shortDesc = ov?.short_description || base?.shortDescription || tagline;
+  const fullDesc = ov?.full_description || base?.fullDescription || '';
+  const category = ex.category || base?.category || 'AI Tools';
+  const pricing = ex.pricing || base?.pricingType || 'Freemium';
+  const startingPrice = ex.startingPrice || base?.startingPrice || '';
+  const websiteUrl = ex.websiteUrl || base?.websiteUrl || '';
+  const canonicalUrl = `${SITE}/tool/${encodeURIComponent(ex.slug || base?.slug || slug)}`;
+  const metaTitle = ov?.meta_title || `${name}: Features, Pricing and Alternatives | Online AI Tools Directory`;
+  const metaDesc = ov?.meta_description || shortDesc || `${name} overview, pricing, features, and alternatives.`;
+  const metaKeywords = ex.metaKeywords || '';
+
+  let html = await getShellHtml(req.headers.host);
+  html = html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escXml(metaTitle)}</title>`)
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escXml(metaDesc)}" />`)
+    .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escXml(metaTitle)}" />`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escXml(metaDesc)}" />`)
+    .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escXml(canonicalUrl)}" />`);
+
+  if (metaKeywords) {
+    html = html.replace(/<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${escXml(metaKeywords)}" />`);
+  }
+
+  html = html.replace(
+    '</head>',
+    `<link rel="canonical" href="${escXml(canonicalUrl)}" />\n</head>`
+  );
+
+  const ssrBody = `<main style="max-width:920px;margin:2rem auto;padding:0 1.25rem;font-family:Inter,sans-serif">
+  <p>${escXml(category)} · ${escXml(pricing)}${startingPrice ? ` · ${escXml(startingPrice)}` : ''}</p>
+  <h1>${escXml(name)}</h1>
+  <p>${escXml(tagline)}</p>
+  <p>${escXml(shortDesc)}</p>
+  ${websiteUrl ? `<p><a href="${escXml(websiteUrl)}" rel="noopener noreferrer">${escXml(websiteUrl)}</a></p>` : ''}
+  <article>${mdToBasicHtml(fullDesc)}</article>
+</main>`;
+
+  html = html.replace('<div id="root"></div>', `<div id="root">${ssrBody}</div>`);
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  return res.end(html);
+}
+
 export default async function handler(req, res) {
+  const ssrTool = String(req.query?.ssr_tool || '').trim();
   const sitemapType = String(req.query?.sitemap || '').trim().toLowerCase();
 
   try {
+    if (ssrTool) {
+      return await handleToolSsr(req, res, ssrTool);
+    }
+
     if (!sitemapType) {
       const sql = getSql();
       await ensureSchema(sql);
