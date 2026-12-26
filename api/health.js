@@ -204,9 +204,24 @@ async function handleToolSsr(req, res, slug) {
     html = html.replace(/<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${escXml(metaKeywords)}" />`);
   }
 
+  const ssrPayload = ov ? {
+    tool_id: ov.tool_id,
+    name: ov.name,
+    tagline: ov.tagline,
+    short_description: ov.short_description,
+    full_description: ov.full_description,
+    meta_title: ov.meta_title,
+    meta_description: ov.meta_description,
+    extra_json: ex,
+    published
+  } : null;
+  const safeSsrJson = ssrPayload
+    ? JSON.stringify(ssrPayload).replace(/</g, '\\u003c')
+    : 'null';
+
   html = html.replace(
     '</head>',
-    `<link rel="canonical" href="${escXml(canonicalUrl)}" />\n</head>`
+    `<link rel="canonical" href="${escXml(canonicalUrl)}" />\n<script>window.__SSR_TOOL__=${safeSsrJson};</script>\n</head>`
   );
 
   const ssrBody = `<main style="max-width:920px;margin:2rem auto;padding:0 1.25rem;font-family:Inter,sans-serif">

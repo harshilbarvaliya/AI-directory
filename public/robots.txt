@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /api/catalog-overrides
+Allow: /api/catalog-overrides?*
 
 # Private, account, administrative, search/query, and form workflow routes
 Disallow: /admin

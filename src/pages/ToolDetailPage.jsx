@@ -31,7 +31,16 @@ const pricingCopy = {
 export default function ToolDetailPage() {
   const { slug } = useParams();
   const [screenshotFailed, setScreenshotFailed] = useState(false);
-  const [overrideData, setOverrideData] = useState({ toolMap: null, flagMap: null });
+  const [overrideData, setOverrideData] = useState(() => {
+    const ssr = typeof window !== 'undefined' ? window.__SSR_TOOL__ : null;
+    if (ssr && (ssr.tool_id === slug || ssr.extra_json?.slug === slug)) {
+      return {
+        toolMap: { [ssr.tool_id]: ssr },
+        flagMap: { [ssr.tool_id]: { tool_id: ssr.tool_id, published: ssr.published !== false } }
+      };
+    }
+    return { toolMap: null, flagMap: null };
+  });
   const mergedTools = useMemo(
     () => getMergedToolsList(overrideData.toolMap, overrideData.flagMap),
     [overrideData]
