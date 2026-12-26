@@ -9,6 +9,30 @@ export default async function handler(req, res) {
 
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
 
+  const toolSlug = String(req.query?.tool || '').trim();
+  if (toolSlug) {
+    try {
+      const sql = getSql();
+      const [toolRows, flagRows] = await Promise.all([
+        sql`
+          SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at
+          FROM tool_overrides
+          WHERE tool_id = ${toolSlug} OR extra_json->>'slug' = ${toolSlug}
+          LIMIT 1
+        `,
+        sql`
+          SELECT tool_id, published, verified, sponsored, featured
+          FROM tool_flags
+          WHERE tool_id = ${toolSlug}
+          LIMIT 1
+        `
+      ]);
+      return sendJson(res, 200, { toolOverrides: toolRows, toolFlags: flagRows });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message || 'Failed to load tool.' });
+    }
+  }
+
   const queryCatalog = (sql) => Promise.all([
     sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
     sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`,

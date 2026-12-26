@@ -43,11 +43,27 @@ export default function ToolDetailPage() {
 
   useEffect(() => {
     let cancelled = false;
+    fetch(`/api/catalog-overrides?tool=${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload) return;
+        const toolMap = {};
+        for (const item of payload.toolOverrides || []) {
+          toolMap[item.tool_id] = item;
+        }
+        const flagMap = {};
+        for (const item of payload.toolFlags || []) {
+          flagMap[item.tool_id] = item;
+        }
+        setOverrideData((prev) => (prev.toolMap === null ? { toolMap, flagMap } : prev));
+      })
+      .catch(() => {});
+
     loadCatalogOverrides().then((data) => {
       if (!cancelled) setOverrideData({ toolMap: data.toolMap, flagMap: data.flagMap });
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [slug]);
 
   const relatedTools = useMemo(
     () => (tool
