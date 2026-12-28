@@ -22,12 +22,14 @@ export default function BlogArticlePage() {
   const { slug } = useParams();
   const { articles: blogArticles, loading } = useBlogData();
   const [fullArticle, setFullArticle] = useState(null);
+  const [singleLoading, setSingleLoading] = useState(true);
   const article = fullArticle || blogArticles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setFullArticle(null);
+    setSingleLoading(true);
     fetch(`/api/catalog-overrides?blog=${encodeURIComponent(slug)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
@@ -40,7 +42,10 @@ export default function BlogArticlePage() {
         const found = merged.find((a) => a.slug === slug);
         if (found) setFullArticle(found);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setSingleLoading(false);
+      });
     return () => { cancelled = true; };
   }, [slug]);
 
@@ -110,7 +115,7 @@ export default function BlogArticlePage() {
     }
   }, [activeTocId]);
 
-  if (!article && loading) {
+  if (!article && (loading || singleLoading)) {
     return (
       <article className="blog-detail-page blog-minimal-article-page">
         <div className="container blog-minimal-shell">
