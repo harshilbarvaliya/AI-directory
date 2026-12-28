@@ -86,6 +86,7 @@ export default function SubmitFormPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentReceipt, setPaymentReceipt] = useState(null);
+  const [paypalAvailable, setPaypalAvailable] = useState(true);
   const [formData, setFormData] = useState({
     toolName: '',
     websiteUrl: '',
@@ -763,6 +764,11 @@ export default function SubmitFormPage() {
                 <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)' }}>
                   {selectedPlanObj?.name || 'Listing Package'}
                 </div>
+                {paypalAvailable && !paymentReceipt && (
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                    Pay with PayPal or Card below to submit your tool automatically.
+                  </div>
+                )}
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent-primary)' }}>
@@ -787,6 +793,7 @@ export default function SubmitFormPage() {
               <PayPalCheckoutButton
                 planId={formData.selectedPlan}
                 disabled={!formData.consentTerms || submitting}
+                onConfigLoaded={(available) => setPaypalAvailable(available)}
                 onValidate={validateForm}
                 onSuccess={(receipt) => {
                   setPaymentReceipt(receipt);
@@ -797,18 +804,20 @@ export default function SubmitFormPage() {
             )}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              icon={Rocket}
-              iconPosition="right"
-              disabled={!formData.consentTerms || submitting}
-            >
-              {submitting ? 'Submitting...' : paymentReceipt ? 'Complete Submission' : 'Submit Tool'}
-            </Button>
-          </div>
+          {(!paypalAvailable || paymentReceipt) && (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                icon={Rocket}
+                iconPosition="right"
+                disabled={!formData.consentTerms || submitting}
+              >
+                {submitting ? 'Submitting...' : paymentReceipt ? 'Complete Submission' : 'Submit Tool'}
+              </Button>
+            </div>
+          )}
         </div>
       </form>
     </div>

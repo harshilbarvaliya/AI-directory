@@ -46,31 +46,35 @@ export default function PayPalCheckoutButton({
   disabled = false,
   onValidate,
   onSuccess,
-  onError
+  onError,
+  onConfigLoaded
 }) {
   const containerRef = useRef(null);
   const [config, setConfig] = useState({ loading: true, configured: false, clientId: '', env: 'sandbox' });
   const [sdkReady, setSdkReady] = useState(false);
   const [processing, setProcessing] = useState(false);
 
-  const callbacksRef = useRef({ onValidate, onSuccess, onError });
-  callbacksRef.current = { onValidate, onSuccess, onError };
+  const callbacksRef = useRef({ onValidate, onSuccess, onError, onConfigLoaded });
+  callbacksRef.current = { onValidate, onSuccess, onError, onConfigLoaded };
 
   useEffect(() => {
     let active = true;
     apiFetch('/api/submissions?paypal_config=1')
       .then((data) => {
         if (!active) return;
+        const isConfigured = Boolean(data?.configured && data?.clientId);
         setConfig({
           loading: false,
-          configured: Boolean(data?.configured && data?.clientId),
+          configured: isConfigured,
           clientId: String(data?.clientId || ''),
           env: String(data?.env || 'sandbox')
         });
+        callbacksRef.current.onConfigLoaded?.(isConfigured);
       })
       .catch(() => {
         if (!active) return;
         setConfig({ loading: false, configured: false, clientId: '', env: 'sandbox' });
+        callbacksRef.current.onConfigLoaded?.(false);
       });
     return () => { active = false; };
   }, []);
