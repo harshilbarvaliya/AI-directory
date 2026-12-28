@@ -4848,13 +4848,11 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .home-hero .search-container {
-  opacity: 0;
-  animation: homeSoftReveal .7s ease-out .3s forwards;
+  opacity: 1;
 }
 
 .directory-home .home-trust-strip {
-  opacity: 0;
-  animation: homeFadeUp .55s ease-out .42s forwards;
+  opacity: 1;
 }
 
 .directory-home .home-hero {
@@ -18971,17 +18969,11 @@ main .page-hero-title {
 
 .directory-home .hero-title-main>span,
 .directory-home .home-category-explorer-head h2 span {
-  background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #4f46e5;
 }
 
 .directory-home .hero-accent-line {
-  background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #1e1b4b;
 }
 
 .directory-home .hero-accent-line::after {
