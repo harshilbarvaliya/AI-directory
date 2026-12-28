@@ -62,6 +62,9 @@ export default function Header() {
   const userMenuRef = useRef(null);
   const menuTimeoutRef = useRef(null);
   const location = useLocation();
+  const loginTo = !['/login', '/signup', '/forgot-password', '/reset-password'].includes(location.pathname)
+    ? `/login?next=${encodeURIComponent(`${location.pathname}${location.search || ''}`)}`
+    : '/login';
 
   const isDiscoverActive = ['/free-ai-tools', '/freemium-ai-tools', '/paid-ai-tools', '/free-trial-ai-tools', '/trending-ai-tools', '/new-ai-tools', '/ai-launches'].some(path => location.pathname.startsWith(path));
   const isCompareActive = ['/compare', '/alternatives', '/ai-tool-alternatives'].some(p => location.pathname.startsWith(p));
@@ -281,7 +284,7 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link to="/login" onMouseEnter={() => prefetchRoute('/login')} onFocus={() => prefetchRoute('/login')} className="premium-login-link"><User size={16} /><span>Login</span></Link>
+            <Link to={loginTo} onMouseEnter={() => prefetchRoute('/login')} onFocus={() => prefetchRoute('/login')} className="premium-login-link"><User size={16} /><span>Login</span></Link>
           )}
           <Link to="/submit" onMouseEnter={() => prefetchRoute('/submit')} onFocus={() => prefetchRoute('/submit')} className="premium-submit-link" aria-label="Submit tool"><Plus size={16} aria-hidden="true" /><span>Submit tool</span></Link>
           <button type="button" className="premium-mobile-toggle" onClick={() => setMobileMenuOpen(value => !value)} aria-expanded={mobileMenuOpen} aria-label="Toggle navigation menu">
@@ -335,7 +338,7 @@ export default function Header() {
                   <button type="button" className="btn btn-secondary btn-sm" onClick={handleLogout}><LogOut size={16} />Logout</button>
                 </>
               ) : (
-                <Link to="/login"><User size={16} />Login</Link>
+                <Link to={loginTo}><User size={16} />Login</Link>
               )}
               <Link to="/submit"><Plus size={16} />Submit your tool</Link>
             </div>
