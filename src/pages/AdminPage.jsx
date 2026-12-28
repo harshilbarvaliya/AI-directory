@@ -1337,21 +1337,70 @@ function ToolsTableView({
       </div>
 
       {deleteTarget && (
-        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-tool-title">
-          <div className="admin-modal-card" style={{ maxWidth: '460px' }}>
-            <div className="admin-modal-head">
-              <h3 id="delete-tool-title" style={{ color: '#e11d48', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div
+          className="admin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-tool-title"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.6)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            zIndex: 9999
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '460px',
+              background: 'var(--bg-card, #ffffff)',
+              borderRadius: '16px',
+              border: '1px solid var(--border-medium, #e2e8f0)',
+              boxShadow: '0 24px 60px rgba(15, 23, 42, 0.28)',
+              overflow: 'hidden'
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '1rem 1.25rem',
+                borderBottom: '1px solid var(--border-subtle, #e2e8f0)'
+              }}
+            >
+              <h3 id="delete-tool-title" style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#e11d48', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Trash2 size={18} /> Verify Tool Deletion
               </h3>
-              <button type="button" className="admin-icon-btn" onClick={() => !deleting && setDeleteTarget(null)} aria-label="Close">
+              <button
+                type="button"
+                onClick={() => !deleting && setDeleteTarget(null)}
+                aria-label="Close"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--text-secondary, #64748b)',
+                  cursor: 'pointer',
+                  padding: '0.25rem',
+                  borderRadius: '8px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
                 <X size={18} />
               </button>
             </div>
-            <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <div style={{ padding: '1.15rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
               <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                You are about to permanently delete <strong>{deleteTarget.name}</strong> (<code>{deleteTarget.slug || deleteTarget.id}</code>) from the database.
+                You are about to permanently delete <strong style={{ color: 'var(--text-primary)' }}>{deleteTarget.name}</strong> (<code>{deleteTarget.slug || deleteTarget.id}</code>) from the database.
               </p>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                 <span>Type <code>DELETE</code> to confirm:</span>
                 <input
                   type="text"
@@ -1360,11 +1409,13 @@ function ToolsTableView({
                   placeholder="Type DELETE"
                   autoFocus
                   style={{
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-medium)',
-                    background: 'var(--bg-card)',
-                    color: 'var(--text-primary)'
+                    padding: '0.6rem 0.8rem',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-medium, #cbd5e1)',
+                    background: 'var(--bg-elevated, #f8fafc)',
+                    color: 'var(--text-primary, #0f172a)',
+                    fontSize: '0.9rem',
+                    outline: 'none'
                   }}
                 />
               </label>
@@ -1380,6 +1431,9 @@ function ToolsTableView({
                     background: confirmText.trim().toUpperCase() === 'DELETE' ? '#e11d48' : 'rgba(225, 29, 72, 0.35)',
                     color: '#fff',
                     border: 'none',
+                    padding: '0.5rem 1rem',
+                    borderRadius: '8px',
+                    fontWeight: 600,
                     cursor: confirmText.trim().toUpperCase() === 'DELETE' && !deleting ? 'pointer' : 'not-allowed'
                   }}
                   onClick={async () => {
