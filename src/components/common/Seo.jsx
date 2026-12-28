@@ -60,8 +60,8 @@ export default function Seo() {
           const industry = industriesMeta.find(x => x.slug === pathname.split('/')[2]);
           if (industry) seo = [`Best AI Tools for ${industry.name} | Online AI Tools Directory`, industry.description];
         } else if (pathname.startsWith('/blog/')) {
-          const { loadCatalogOverrides, getMergedBlogArticles } = await import('../../utils/catalogOverrides');
-          const data = await loadCatalogOverrides();
+          const { loadBlogIndex, getMergedBlogArticles } = await import('../../utils/catalogOverrides');
+          const data = await loadBlogIndex();
           const articles = getMergedBlogArticles(data.blogMap, data.authorMap).filter(
             (a) => a.published !== false && !a.deleted
           );

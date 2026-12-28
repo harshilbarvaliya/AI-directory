@@ -13,15 +13,18 @@ export default async function handler(req, res) {
     try {
       const sql = getSql();
       const [blogRows, authorRows, catRows] = await Promise.all([
-        sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts ORDER BY updated_at DESC`,
+        sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts WHERE published = TRUE ORDER BY updated_at DESC`,
         sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`,
         sql`SELECT category_id, name FROM blog_categories WHERE active = TRUE ORDER BY created_at ASC`
       ]);
-      const liteBlogPosts = blogRows.map((b) => {
-        if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
-        const { content, points, faqs, ...restExtra } = b.extra_json;
-        return { ...b, extra_json: restExtra };
-      });
+      const liteBlogPosts = blogRows
+        .filter((b) => !b?.extra_json?.deleted)
+        .map((b) => {
+          if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
+          const { content, points, faqs, logos, authorAvatar, image, ...restExtra } = b.extra_json;
+          if (!restExtra.coverImage && image) restExtra.coverImage = image;
+          return { ...b, extra_json: restExtra };
+        });
       return sendJson(res, 200, { blogPosts: liteBlogPosts, authors: authorRows, blogCategories: catRows });
     } catch (err) {
       return sendJson(res, 500, { error: err.message || 'Failed to load blogs.' });
@@ -153,11 +156,14 @@ export default async function handler(req, res) {
 
     const liteBlogPosts = includeFull
       ? blogPosts
-      : blogPosts.map((b) => {
-          if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
-          const { content, points, faqs, ...restExtra } = b.extra_json;
-          return { ...b, extra_json: restExtra };
-        });
+      : blogPosts
+          .filter((b) => b?.published !== false && !b?.extra_json?.deleted)
+          .map((b) => {
+            if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
+            const { content, points, faqs, logos, authorAvatar, image, ...restExtra } = b.extra_json;
+            if (!restExtra.coverImage && image) restExtra.coverImage = image;
+            return { ...b, extra_json: restExtra };
+          });
 
     return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags, blogPosts: liteBlogPosts, authors, blogCategories, pricingPlans });
   } catch {

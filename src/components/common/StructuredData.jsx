@@ -127,8 +127,8 @@ export default function StructuredData() {
           }
         }
       } else if (pathname === '/blog' || pathname.startsWith('/blog/')) {
-        const { loadCatalogOverrides, getMergedBlogArticles } = await import('../../utils/catalogOverrides');
-        const data = await loadCatalogOverrides();
+        const { loadBlogIndex, getMergedBlogArticles } = await import('../../utils/catalogOverrides');
+        const data = await loadBlogIndex();
         const articles = getMergedBlogArticles(data.blogMap, data.authorMap).filter(
           (a) => a.published !== false && !a.deleted
         );
