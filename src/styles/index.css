@@ -7034,7 +7034,7 @@ footer [style*="linear-gradient"] {
   display: flex;
   width: max-content;
   align-items: center;
-  animation: homeToolMarquee 34s linear infinite;
+  animation: homeToolMarquee 65s linear infinite;
   will-change: transform;
 }
 
