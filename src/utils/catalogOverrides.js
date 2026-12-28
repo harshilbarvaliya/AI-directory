@@ -250,6 +250,7 @@ function mapBlogRecord(record, fallback = {}, authorMap = {}) {
     authorAvatar: linkedAuthor?.avatar || ex.authorAvatar || '',
     published: record ? Boolean(record.published) : (fallback.published ?? true),
     featured: record ? Boolean(record.featured) : Boolean(fallback.featured),
+    updatedAt: record?.updated_at || fallback.updatedAt || '',
     metaTitle: record?.meta_title || fallback.metaTitle || '',
     metaDescription: record?.meta_description || fallback.metaDescription || '',
     points: Array.isArray(ex.points) ? ex.points : (fallback.points || []),
@@ -268,7 +269,11 @@ export function getMergedBlogArticles(blogMap, authorMap = {}) {
     .filter((rec) => rec && rec.blog_id && !baseIds.has(rec.blog_id))
     .map((rec) => mapBlogRecord(rec, { accent: 'indigo', icon: 'sparkles', date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), readTime: '5 min read' }, authorMap));
 
-  return [...customPosts, ...mergedBase];
+  return [...customPosts, ...mergedBase].sort((a, b) => {
+    const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : (a.date ? Date.parse(a.date) || 0 : 0);
+    const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : (b.date ? Date.parse(b.date) || 0 : 0);
+    return tb - ta;
+  });
 }
 
 export function useBlogData() {
