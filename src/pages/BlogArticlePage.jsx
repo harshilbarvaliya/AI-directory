@@ -15,14 +15,34 @@ import {
   WandSparkles
 } from 'lucide-react';
 import BlogVisual from '../components/common/BlogVisual';
-import { useBlogData } from '../utils/catalogOverrides';
+import { getMergedBlogArticles, useBlogData } from '../utils/catalogOverrides';
 import { renderMarkdown, splitMarkdownByH2 } from '../utils/renderMarkdown';
 
 export default function BlogArticlePage() {
   const { slug } = useParams();
   const { articles: blogArticles, loading } = useBlogData();
-  const article = blogArticles.find(item => item.slug === slug);
+  const [fullArticle, setFullArticle] = useState(null);
+  const article = fullArticle || blogArticles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setFullArticle(null);
+    fetch(`/api/catalog-overrides?blog=${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (cancelled || !payload?.blogPosts?.length) return;
+        const blogMap = {};
+        for (const item of payload.blogPosts) blogMap[item.blog_id] = item;
+        const authorMap = {};
+        for (const item of payload.authors || []) authorMap[item.author_id] = item;
+        const merged = getMergedBlogArticles(blogMap, authorMap);
+        const found = merged.find((a) => a.slug === slug);
+        if (found) setFullArticle(found);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [slug]);
 
   const mdSections = article?.content ? splitMarkdownByH2(article.content) : [];
   const tocItems = mdSections.length > 0

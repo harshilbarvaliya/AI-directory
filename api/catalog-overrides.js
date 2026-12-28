@@ -7,7 +7,26 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
+
+  const blogSlug = String(req.query?.blog || '').trim();
+  if (blogSlug) {
+    try {
+      const sql = getSql();
+      const [blogRows, authorRows] = await Promise.all([
+        sql`
+          SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at
+          FROM blog_posts
+          WHERE slug = ${blogSlug} OR blog_id = ${blogSlug}
+          LIMIT 1
+        `,
+        sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`
+      ]);
+      return sendJson(res, 200, { blogPosts: blogRows, authors: authorRows });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message || 'Failed to load blog post.' });
+    }
+  }
 
   const toolSlug = String(req.query?.tool || '').trim();
   if (toolSlug) {
@@ -88,8 +107,10 @@ export default async function handler(req, res) {
 
     const REMOVED_BASE64_PREFIX = 'data:image/webp;base64,UklGRgIZAABX';
 
+    const includeFull = String(req.query?.full || '') === '1';
+
     const toolOverrides = rawToolOverrides.map((row) => {
-      if (!row?.extra_json) return row;
+      if (!row?.extra_json) return includeFull ? row : { ...row, full_description: '' };
       const extra = { ...row.extra_json };
       if (typeof extra.logo === 'string' && extra.logo.startsWith(REMOVED_BASE64_PREFIX)) {
         delete extra.logo;
@@ -99,10 +120,27 @@ export default async function handler(req, res) {
       }
       if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };
       if (extra.screenshotMeta?.alt) extra.screenshotMeta = { ...extra.screenshotMeta, alt: sanitizeAlt(extra.screenshotMeta.alt) };
-      return { ...row, extra_json: extra };
+      if (!includeFull) {
+        delete extra.screenshot;
+        delete extra.faqs;
+        delete extra.keyFeatures;
+      }
+      return {
+        ...row,
+        full_description: includeFull ? row.full_description : '',
+        extra_json: extra
+      };
     });
 
-    return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags, blogPosts, authors, blogCategories, pricingPlans });
+    const liteBlogPosts = includeFull
+      ? blogPosts
+      : blogPosts.map((b) => {
+          if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
+          const { content, points, faqs, ...restExtra } = b.extra_json;
+          return { ...b, extra_json: restExtra };
+        });
+
+    return sendJson(res, 200, { toolOverrides, categoryOverrides, toolFlags, blogPosts: liteBlogPosts, authors, blogCategories, pricingPlans });
   } catch {
     return sendJson(res, 200, { toolOverrides: [], categoryOverrides: [], toolFlags: [], blogPosts: [], authors: [], blogCategories: [], pricingPlans: [] });
   }
