@@ -57,6 +57,10 @@ function resolveToolScreenshot(rawScreenshot, websiteUrl) {
   return '';
 }
 
+export function getCachedCatalogOverrides() {
+  return cachedData;
+}
+
 export function clearCatalogOverridesCache() {
   cachedData = null;
   cachedPromise = null;

@@ -18,7 +18,7 @@ import {
 import Badge from '../components/common/Badge';
 import NotFoundPage from './NotFoundPage';
 import { categories, tools } from '../data/mockData';
-import { getMergedToolsList, loadCatalogOverrides } from '../utils/catalogOverrides';
+import { getCachedCatalogOverrides, getMergedToolsList, loadCatalogOverrides } from '../utils/catalogOverrides';
 import { renderMarkdown } from '../utils/renderMarkdown';
 
 const pricingCopy = {
@@ -38,6 +38,10 @@ export default function ToolDetailPage() {
         toolMap: { [ssr.tool_id]: ssr },
         flagMap: { [ssr.tool_id]: { tool_id: ssr.tool_id, published: ssr.published !== false } }
       };
+    }
+    const cached = getCachedCatalogOverrides();
+    if (cached?.toolMap) {
+      return { toolMap: cached.toolMap, flagMap: cached.flagMap || {} };
     }
     return { toolMap: null, flagMap: null };
   });
