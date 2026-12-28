@@ -86,16 +86,53 @@ export default function ToolAlternativesPage() {
   const targetTool = resolvedSlug ? tools.find(t => t.slug === resolvedSlug) : null;
   if (!targetTool) return <NotFoundPage />;
 
-  const alternatives = tools.filter(t => t.id !== targetTool.id);
+  const targetTasks = new Set(Array.isArray(targetTool.tasks) ? targetTool.tasks : []);
+  const scoredCandidates = tools
+    .filter(t => t.id !== targetTool.id)
+    .map(t => {
+      let score = 0;
+      if (t.categorySlug && t.categorySlug === targetTool.categorySlug) score += 100;
+      if (targetTool.relatedCategory && t.categorySlug === targetTool.relatedCategory) score += 50;
+      if (t.relatedCategory && t.relatedCategory === targetTool.categorySlug) score += 50;
+      if (targetTool.industrySlug && t.industrySlug === targetTool.industrySlug) score += 30;
+      if (Array.isArray(t.tasks) && targetTasks.size > 0) {
+        for (const task of t.tasks) {
+          if (targetTasks.has(task)) score += 15;
+        }
+      }
+      return { tool: t, score };
+    })
+    .sort((a, b) => b.score - a.score || (b.tool.rating || 0) - (a.tool.rating || 0));
+
+  const relevantOnly = scoredCandidates.filter(item => item.score > 0).map(item => item.tool);
+  const alternatives = (relevantOnly.length >= 3
+    ? relevantOnly.slice(0, 9)
+    : scoredCandidates.slice(0, 6).map(item => item.tool)
+  );
+  const scoreMap = new Map(scoredCandidates.map(item => [item.tool.id, item.score]));
+
   const rankedAlternatives = [...alternatives].sort((a, b) => {
-    if (reason === 'Free option') return Number(['Free', 'Freemium'].includes(b.pricingType)) - Number(['Free', 'Freemium'].includes(a.pricingType));
-    if (reason === 'Lower price') return parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice);
-    if (reason === 'Better privacy') return Number(b.verified) - Number(a.verified);
-    return (b.features?.length || 0) - (a.features?.length || 0);
+    if (reason === 'Free option') {
+      const diff = Number(['Free', 'Freemium'].includes(b.pricingType)) - Number(['Free', 'Freemium'].includes(a.pricingType));
+      if (diff !== 0) return diff;
+    } else if (reason === 'Lower price') {
+      const diff = parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice);
+      if (diff !== 0) return diff;
+    } else if (reason === 'Better privacy') {
+      const diff = Number(b.verified) - Number(a.verified);
+      if (diff !== 0) return diff;
+    } else if (reason === 'More features') {
+      const diff = (b.features?.length || 0) - (a.features?.length || 0);
+      if (diff !== 0) return diff;
+    }
+    return (scoreMap.get(b.id) || 0) - (scoreMap.get(a.id) || 0);
   });
-  const bestBudgetTool = [...alternatives]
+  const bestFreeTool = rankedAlternatives.find(x => x.pricingType === 'Free')
+    || rankedAlternatives.find(x => x.pricingType === 'Freemium')
+    || rankedAlternatives[0];
+  const bestBudgetTool = [...rankedAlternatives]
     .filter(x => parseStartingPrice(x.startingPrice) > 0 && Number.isFinite(parseStartingPrice(x.startingPrice)))
-    .sort((a, b) => parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice))[0] || alternatives[1];
+    .sort((a, b) => parseStartingPrice(a.startingPrice) - parseStartingPrice(b.startingPrice))[0] || rankedAlternatives[1] || rankedAlternatives[0];
 
   return (
     <div className="page-wrapper container">
@@ -120,14 +157,14 @@ export default function ToolAlternativesPage() {
       </div>
 
       <section className="content-section alternatives-reason-section"><h2>Why are you switching?</h2><p className="content-section-intro">Choose the main reason so the shortlist prioritises the right trade-off.</p><div className="choice-chip-row">{['Lower price', 'Free option', 'Simpler workflow', 'More features', 'Better privacy'].map(x => <button onClick={() => setReason(x)} className={`btn btn-sm ${reason === x ? 'btn-primary' : 'btn-secondary'}`} key={x}>{x}</button>)}</div></section>
-      <section className="content-section"><h2>Top picks for your shortlist</h2><div className="simple-grid"><div className="simple-panel"><h3>Best overall</h3><p>{alternatives[0]?.name}. A strong general-purpose fit.</p></div><div className="simple-panel"><h3>Best free</h3><p>{alternatives.find(x => x.pricingType === 'Free')?.name || alternatives.find(x => x.pricingType === 'Freemium')?.name}. A useful entry point with a free option.</p></div><div className="simple-panel"><h3>Best budget</h3><p>{bestBudgetTool?.name}. A lower starting cost ({bestBudgetTool?.startingPrice}).</p></div></div></section>
+      <section className="content-section"><h2>Top picks for your shortlist</h2><div className="simple-grid"><div className="simple-panel"><h3>Best overall</h3><p>{rankedAlternatives[0]?.name}. A strong {targetTool.category.toLowerCase()} alternative.</p></div><div className="simple-panel"><h3>Best free</h3><p>{bestFreeTool?.name}. A useful entry point ({bestFreeTool?.pricingType}).</p></div><div className="simple-panel"><h3>Best budget</h3><p>{bestBudgetTool?.name}. A lower starting cost ({bestBudgetTool?.startingPrice}).</p></div></div></section>
 
       <div className="grid-tools">
         {rankedAlternatives.map(tool => (
           <ToolCard key={tool.id} tool={tool} />
         ))}
       </div>
-      <section className="content-section"><h2>Alternative comparison</h2><table className="data-table"><thead><tr><th>Alternative</th><th>Pricing model</th><th>Starts at</th><th>Free trial</th></tr></thead><tbody>{alternatives.slice(0, 5).map(x => <tr key={x.id}><td>{x.name}</td><td>{x.pricingType}</td><td>{x.startingPrice}</td><td>{x.freeTrial ? 'Yes' : 'No'}</td></tr>)}</tbody></table></section>
+      <section className="content-section"><h2>Alternative comparison</h2><table className="data-table"><thead><tr><th>Alternative</th><th>Pricing model</th><th>Starts at</th><th>Free trial</th></tr></thead><tbody>{rankedAlternatives.slice(0, 5).map(x => <tr key={x.id}><td>{x.name}</td><td>{x.pricingType}</td><td>{x.startingPrice}</td><td>{x.freeTrial ? 'Yes' : 'No'}</td></tr>)}</tbody></table></section>
       <section className="content-section"><h2>FAQ</h2><div className="simple-panel"><h3>How should I evaluate an alternative?</h3><p>Run the same real task through your shortlist, compare output and total cost, then review privacy and export terms on each provider’s site.</p></div></section>
     </div>
   );
