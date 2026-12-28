@@ -754,7 +754,7 @@ export default function AdminPage() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <a href={MAIN_SITE_URL} className="admin-brand" title="Visit Online AI Tools Directory">
-          <img src="/assets/brand-logo.png" alt="AI Tools Directory" className="admin-brand-logo" />
+          <img src="/assets/brand-logo.webp" alt="AI Tools Directory" className="admin-brand-logo" width="160" height="34" />
         </a>
         <nav aria-label="Admin navigation">
           {navGroups.map((group) => (

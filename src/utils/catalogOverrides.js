@@ -52,7 +52,7 @@ function resolveToolScreenshot(rawScreenshot, websiteUrl) {
   if (cleaned) return cleaned;
   const site = typeof websiteUrl === 'string' ? websiteUrl.trim() : '';
   if (site && /^https?:\/\//i.test(site)) {
-    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(site)}?w=800`;
+    return `https://s0.wp.com/mshots/v1/${encodeURIComponent(site)}?w=400`;
   }
   return '';
 }

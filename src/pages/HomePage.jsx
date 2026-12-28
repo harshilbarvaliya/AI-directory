@@ -237,7 +237,7 @@ export default function HomePage() {
             <div className="home-tool-marquee-group">
               {marqueeTools.map(tool => (
                 <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                  <img src={tool.logo} alt={tool.name} width="24" height="24" loading="lazy" decoding="async" />
+                  <img src={tool.logo} alt="" aria-hidden="true" width="24" height="24" loading="lazy" decoding="async" />
                   <span>{tool.name}</span>
                 </Link>
               ))}
@@ -245,7 +245,7 @@ export default function HomePage() {
             <div className="home-tool-marquee-group" aria-hidden="true">
               {marqueeTools.map(tool => (
                 <span className="home-tool-marquee-copy" key={`copy-${tool.id}`}>
-                  <img src={tool.logo} alt={tool.name} width="24" height="24" loading="lazy" decoding="async" />
+                  <img src={tool.logo} alt="" aria-hidden="true" width="24" height="24" loading="lazy" decoding="async" />
                   <span>{tool.name}</span>
                 </span>
               ))}
@@ -284,7 +284,7 @@ export default function HomePage() {
                     <div className={`home-category-panel-list ${matches.length ? '' : 'is-empty'}`}>
                       {matches.length ? matches.map(tool => (
                         <Link to={`/tool/${tool.slug}`} key={tool.id}>
-                          <img src={tool.logo} alt={tool.name} width="22" height="22" loading="lazy" decoding="async" />
+                          <img src={tool.logo} alt="" aria-hidden="true" width="22" height="22" loading="lazy" decoding="async" />
                           <span>{tool.name}</span>
                           <ArrowRight size={12} />
                         </Link>
