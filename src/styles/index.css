@@ -4840,13 +4840,11 @@ footer [style*="linear-gradient"] {
 }
 
 .directory-home .home-hero h1 {
-  opacity: 0;
-  animation: homeFadeUp .65s ease-out .13s forwards;
+  opacity: 1;
 }
 
 .directory-home .home-hero>div>p {
-  opacity: 0;
-  animation: homeFadeUp .65s ease-out .21s forwards;
+  opacity: 1;
 }
 
 .directory-home .home-hero .search-container {
