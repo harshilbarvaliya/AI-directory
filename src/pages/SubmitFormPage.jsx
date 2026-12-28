@@ -84,6 +84,7 @@ export default function SubmitFormPage() {
   const [authUser, setAuthUser] = useState(() => getLocalSession());
   const [authChecking, setAuthChecking] = useState(true);
   const [error, setError] = useState('');
+  const [errorField, setErrorField] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [paypalAvailable, setPaypalAvailable] = useState(true);
@@ -159,6 +160,7 @@ export default function SubmitFormPage() {
   const updateField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (error) setError('');
+    if (errorField === field) setErrorField('');
   };
 
   const toggleFeatureFlag = (key) => {
@@ -189,22 +191,52 @@ export default function SubmitFormPage() {
     }));
   };
 
-  const validateForm = () => {
-    if (!formData.toolName.trim()) { setError('Please enter Tool Name.'); return false; }
-    if (!isValidUrl(formData.websiteUrl.trim())) { setError('Please enter a valid Website URL (https://...).'); return false; }
-    if (!isValidImageSource(formData.logoUrl)) { setError('Please upload a Tool Logo (.webp) or enter a valid image URL.'); return false; }
-    if (formData.screenshotUrl.trim() && !isValidImageSource(formData.screenshotUrl)) {
-      setError('Tool Website Image must be a .webp upload or valid http(s) URL.');
-      return false;
+  const failField = (field, message) => {
+    setError(message);
+    setErrorField(field);
+    if (typeof document !== 'undefined') {
+      const container = document.querySelector(`[data-field="${field}"]`);
+      if (container) {
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const focusEl = container.querySelector('input, textarea, select, button');
+        if (focusEl && typeof focusEl.focus === 'function') {
+          setTimeout(() => focusEl.focus({ preventScroll: true }), 260);
+        }
+      }
     }
-    if (!formData.primaryCategory) { setError('Please select a Category.'); return false; }
-    if (!formData.industry) { setError('Please select an Industry.'); return false; }
-    if (!formData.pricingModel) { setError('Please select a Pricing option.'); return false; }
-    if (!formData.shortDesc.trim()) { setError('Please enter Short Description.'); return false; }
-    if (!formData.toolDescription.trim()) { setError('Please enter Tool Description.'); return false; }
-    if (!formData.founderName.trim()) { setError('Please enter User Name.'); return false; }
-    if (!isValidEmail(formData.founderEmail.trim())) { setError('Please enter a valid User Email ID.'); return false; }
-    if (!formData.consentTerms) { setError('Please agree to the Terms of Service.'); return false; }
+    return false;
+  };
+
+  const getFieldStyle = (field, base = inputStyle) => (
+    errorField === field
+      ? { ...base, border: '1.5px solid #e11d48', boxShadow: '0 0 0 3px rgba(225, 29, 72, 0.14)' }
+      : base
+  );
+
+  const renderFieldError = (field) => (
+    errorField === field && error ? (
+      <div style={{ color: '#e11d48', fontSize: '0.78rem', fontWeight: 600, marginTop: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+        <AlertCircle size={13} />
+        <span>{error}</span>
+      </div>
+    ) : null
+  );
+
+  const validateForm = () => {
+    if (!formData.toolName.trim()) return failField('toolName', 'Please enter Tool Name.');
+    if (!isValidUrl(formData.websiteUrl.trim())) return failField('websiteUrl', 'Please enter a valid Website URL (https://...).');
+    if (!isValidImageSource(formData.logoUrl)) return failField('logoUrl', 'Please upload a Tool Logo (.webp) or enter a valid image URL.');
+    if (formData.screenshotUrl.trim() && !isValidImageSource(formData.screenshotUrl)) {
+      return failField('screenshotUrl', 'Tool Website Image must be a .webp upload or valid http(s) URL.');
+    }
+    if (!formData.primaryCategory) return failField('primaryCategory', 'Please select a Category.');
+    if (!formData.industry) return failField('industry', 'Please select an Industry.');
+    if (!formData.pricingModel) return failField('pricingModel', 'Please select a Pricing option.');
+    if (!formData.shortDesc.trim()) return failField('shortDesc', 'Please enter Short Description.');
+    if (!formData.toolDescription.trim()) return failField('toolDescription', 'Please enter Tool Description.');
+    if (!formData.founderName.trim()) return failField('founderName', 'Please enter User Name.');
+    if (!isValidEmail(formData.founderEmail.trim())) return failField('founderEmail', 'Please enter a valid User Email ID.');
+    if (!formData.consentTerms) return failField('consentTerms', 'Please agree to the Terms of Service.');
 
     const optionalUrls = [
       ['YouTube Link', formData.youtubeUrl],
@@ -216,10 +248,12 @@ export default function SubmitFormPage() {
     for (const [label, val] of optionalUrls) {
       if (val.trim() && !isValidUrl(val.trim())) {
         setError(`${label} must start with http:// or https://.`);
+        setErrorField('');
         return false;
       }
     }
     setError('');
+    setErrorField('');
     return true;
   };
 
@@ -364,16 +398,18 @@ export default function SubmitFormPage() {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>Basic Details</h2>
           <div style={gridTwoStyle}>
-            <div>
-              <label style={labelStyle}>Tool Name *</label>
-              <input type="text" required placeholder="e.g. ChatGPT" value={formData.toolName} onChange={e => updateField('toolName', e.target.value)} style={inputStyle} />
+            <div data-field="toolName">
+              <label style={{ ...labelStyle, color: errorField === 'toolName' ? '#e11d48' : labelStyle.color }}>Tool Name *</label>
+              <input type="text" required placeholder="e.g. ChatGPT" value={formData.toolName} onChange={e => updateField('toolName', e.target.value)} style={getFieldStyle('toolName')} />
+              {renderFieldError('toolName')}
             </div>
-            <div>
-              <label style={labelStyle}>Website URL *</label>
-              <input type="url" required placeholder="https://yourtool.com" value={formData.websiteUrl} onChange={e => updateField('websiteUrl', e.target.value)} style={inputStyle} />
+            <div data-field="websiteUrl">
+              <label style={{ ...labelStyle, color: errorField === 'websiteUrl' ? '#e11d48' : labelStyle.color }}>Website URL *</label>
+              <input type="url" required placeholder="https://yourtool.com" value={formData.websiteUrl} onChange={e => updateField('websiteUrl', e.target.value)} style={getFieldStyle('websiteUrl')} />
+              {renderFieldError('websiteUrl')}
             </div>
-            <div>
-              <label style={labelStyle}>Tool Logo * (.webp)</label>
+            <div data-field="logoUrl">
+              <label style={{ ...labelStyle, color: errorField === 'logoUrl' ? '#e11d48' : labelStyle.color }}>Tool Logo * (.webp)</label>
               {!formData.logoUrl ? (
                 <label
                   style={{
@@ -385,9 +421,10 @@ export default function SubmitFormPage() {
                     minHeight: '44px',
                     padding: '0.625rem 0.875rem',
                     borderRadius: '10px',
-                    border: '1px dashed var(--border-medium)',
+                    border: errorField === 'logoUrl' ? '1.5px dashed #e11d48' : '1px dashed var(--border-medium)',
+                    boxShadow: errorField === 'logoUrl' ? '0 0 0 3px rgba(225, 29, 72, 0.14)' : 'none',
                     background: 'var(--bg-elevated)',
-                    color: 'var(--text-secondary)',
+                    color: errorField === 'logoUrl' ? '#e11d48' : 'var(--text-secondary)',
                     fontSize: '0.85rem',
                     fontWeight: 600,
                     cursor: 'pointer'
@@ -426,9 +463,10 @@ export default function SubmitFormPage() {
                   </button>
                 </div>
               )}
+              {renderFieldError('logoUrl')}
             </div>
-            <div>
-              <label style={labelStyle}>Tool Website Image (.webp)</label>
+            <div data-field="screenshotUrl">
+              <label style={{ ...labelStyle, color: errorField === 'screenshotUrl' ? '#e11d48' : labelStyle.color }}>Tool Website Image (.webp)</label>
               {!formData.screenshotUrl ? (
                 <label
                   style={{
@@ -489,13 +527,14 @@ export default function SubmitFormPage() {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>Category, Industry &amp; Pricing</h2>
           <div style={gridTwoStyle}>
-            <div>
-              <label style={labelStyle}>Category *</label>
-              <select required value={formData.primaryCategory} onChange={e => updateField('primaryCategory', e.target.value)} style={inputStyle}>
+            <div data-field="primaryCategory">
+              <label style={{ ...labelStyle, color: errorField === 'primaryCategory' ? '#e11d48' : labelStyle.color }}>Category *</label>
+              <select required value={formData.primaryCategory} onChange={e => updateField('primaryCategory', e.target.value)} style={getFieldStyle('primaryCategory')}>
                 {categories.map(c => (
                   <option key={c.id} value={c.slug}>{c.name}</option>
                 ))}
               </select>
+              {renderFieldError('primaryCategory')}
             </div>
             <div>
               <label style={labelStyle}>Related Category</label>
@@ -506,13 +545,14 @@ export default function SubmitFormPage() {
                 ))}
               </select>
             </div>
-            <div>
-              <label style={labelStyle}>Industry *</label>
-              <select required value={formData.industry} onChange={e => updateField('industry', e.target.value)} style={inputStyle}>
+            <div data-field="industry">
+              <label style={{ ...labelStyle, color: errorField === 'industry' ? '#e11d48' : labelStyle.color }}>Industry *</label>
+              <select required value={formData.industry} onChange={e => updateField('industry', e.target.value)} style={getFieldStyle('industry')}>
                 {industriesMeta.map(ind => (
                   <option key={ind.id} value={ind.slug}>{ind.name}</option>
                 ))}
               </select>
+              {renderFieldError('industry')}
             </div>
             <div>
               <label style={labelStyle}>Starting Price / Plan</label>
@@ -553,13 +593,15 @@ export default function SubmitFormPage() {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>Descriptions &amp; Key Details</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div>
-              <label style={labelStyle}>Short Description *</label>
-              <textarea rows={2} required placeholder="2-3 short sentences summarizing your tool..." value={formData.shortDesc} onChange={e => updateField('shortDesc', e.target.value)} style={inputStyle} />
+            <div data-field="shortDesc">
+              <label style={{ ...labelStyle, color: errorField === 'shortDesc' ? '#e11d48' : labelStyle.color }}>Short Description *</label>
+              <textarea rows={2} required placeholder="2-3 short sentences summarizing your tool..." value={formData.shortDesc} onChange={e => updateField('shortDesc', e.target.value)} style={getFieldStyle('shortDesc')} />
+              {renderFieldError('shortDesc')}
             </div>
-            <div>
-              <label style={labelStyle}>Tool Description *</label>
-              <textarea rows={4} required placeholder="Detailed overview of how the tool works and what it offers..." value={formData.toolDescription} onChange={e => updateField('toolDescription', e.target.value)} style={inputStyle} />
+            <div data-field="toolDescription">
+              <label style={{ ...labelStyle, color: errorField === 'toolDescription' ? '#e11d48' : labelStyle.color }}>Tool Description *</label>
+              <textarea rows={4} required placeholder="Detailed overview of how the tool works and what it offers..." value={formData.toolDescription} onChange={e => updateField('toolDescription', e.target.value)} style={getFieldStyle('toolDescription')} />
+              {renderFieldError('toolDescription')}
             </div>
             <div>
               <label style={labelStyle}>Key Features (One per line)</label>
@@ -721,13 +763,15 @@ export default function SubmitFormPage() {
         <section style={sectionStyle}>
           <h2 style={headingStyle}>Your Details</h2>
           <div style={gridTwoStyle}>
-            <div>
-              <label style={labelStyle}>User Name *</label>
-              <input type="text" required placeholder="Your full name" value={formData.founderName} onChange={e => updateField('founderName', e.target.value)} style={inputStyle} />
+            <div data-field="founderName">
+              <label style={{ ...labelStyle, color: errorField === 'founderName' ? '#e11d48' : labelStyle.color }}>User Name *</label>
+              <input type="text" required placeholder="Your full name" value={formData.founderName} onChange={e => updateField('founderName', e.target.value)} style={getFieldStyle('founderName')} />
+              {renderFieldError('founderName')}
             </div>
-            <div>
-              <label style={labelStyle}>User Email ID *</label>
-              <input type="email" required placeholder="you@company.com" value={formData.founderEmail} onChange={e => updateField('founderEmail', e.target.value)} style={inputStyle} />
+            <div data-field="founderEmail">
+              <label style={{ ...labelStyle, color: errorField === 'founderEmail' ? '#e11d48' : labelStyle.color }}>User Email ID *</label>
+              <input type="email" required placeholder="you@company.com" value={formData.founderEmail} onChange={e => updateField('founderEmail', e.target.value)} style={getFieldStyle('founderEmail')} />
+              {renderFieldError('founderEmail')}
             </div>
           </div>
         </section>
