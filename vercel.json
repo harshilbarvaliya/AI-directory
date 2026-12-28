@@ -48,6 +48,7 @@
     { "source": "/api/admin/blog-categories", "destination": "/api/admin/tools?resource=blog-categories" },
     { "source": "/api/admin/plans", "destination": "/api/admin/tools?resource=plans" },
     { "source": "/tool/:slug", "destination": "/api/health?ssr_tool=:slug" },
+    { "source": "/blog/:slug", "destination": "/api/health?ssr_blog=:slug" },
     { "source": "/((?!api/|assets/|\\.well-known/|favicon\\.ico).*)", "destination": "/index.html" }
   ]
 }

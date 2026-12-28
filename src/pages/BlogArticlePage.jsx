@@ -21,13 +21,42 @@ import { renderMarkdown, splitMarkdownByH2 } from '../utils/renderMarkdown';
 export default function BlogArticlePage() {
   const { slug } = useParams();
   const { articles: blogArticles, loading } = useBlogData();
-  const [fullArticle, setFullArticle] = useState(null);
-  const [singleLoading, setSingleLoading] = useState(true);
+  const [fullArticle, setFullArticle] = useState(() => {
+    const ssr = typeof window !== 'undefined' ? window.__SSR_BLOG__ : null;
+    if (ssr?.blogPosts?.length) {
+      const blogMap = {};
+      for (const item of ssr.blogPosts) blogMap[item.blog_id] = item;
+      const authorMap = {};
+      for (const item of ssr.authors || []) authorMap[item.author_id] = item;
+      const merged = getMergedBlogArticles(blogMap, authorMap);
+      return merged.find((a) => a.slug === slug) || null;
+    }
+    return null;
+  });
+  const [singleLoading, setSingleLoading] = useState(() => {
+    const ssr = typeof window !== 'undefined' ? window.__SSR_BLOG__ : null;
+    return !(ssr?.blogPosts?.some((p) => p.slug === slug || p.blog_id === slug));
+  });
   const article = fullArticle || blogArticles.find(item => item.slug === slug);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    const ssr = typeof window !== 'undefined' ? window.__SSR_BLOG__ : null;
+    if (ssr?.blogPosts?.length) {
+      const blogMap = {};
+      for (const item of ssr.blogPosts) blogMap[item.blog_id] = item;
+      const authorMap = {};
+      for (const item of ssr.authors || []) authorMap[item.author_id] = item;
+      const merged = getMergedBlogArticles(blogMap, authorMap);
+      const ssrMatch = merged.find((a) => a.slug === slug);
+      if (ssrMatch) {
+        setFullArticle(ssrMatch);
+        setSingleLoading(false);
+        return () => { cancelled = true; };
+      }
+    }
+
     setFullArticle(null);
     setSingleLoading(true);
     fetch(`/api/catalog-overrides?blog=${encodeURIComponent(slug)}`)
@@ -115,7 +144,7 @@ export default function BlogArticlePage() {
     }
   }, [activeTocId]);
 
-  if (!article && (loading || singleLoading)) {
+  if ((!article && (loading || singleLoading)) || (singleLoading && !article?.content)) {
     return (
       <article className="blog-detail-page blog-minimal-article-page">
         <div className="container blog-minimal-shell">

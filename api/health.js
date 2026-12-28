@@ -241,13 +241,75 @@ async function handleToolSsr(req, res, slug) {
   return res.end(html);
 }
 
+async function handleBlogSsr(req, res, slug) {
+  const sql = getSql();
+  const [blogRows, authorRows] = await Promise.all([
+    sql`
+      SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at
+      FROM blog_posts
+      WHERE slug = ${slug} OR blog_id = ${slug}
+      LIMIT 1
+    `,
+    sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`
+  ]).catch(() => [[], []]);
+
+  const post = blogRows[0] || null;
+  if (!post || post.published === false || post?.extra_json?.deleted) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.end('<!doctype html><html><head><title>Article Not Found | Online AI Tools Directory</title><meta name="robots" content="noindex" /></head><body><h1>404 - Article Not Found</h1></body></html>');
+  }
+
+  const ex = post.extra_json && typeof post.extra_json === 'object' ? post.extra_json : {};
+  const canonicalUrl = `${SITE}/blog/${encodeURIComponent(post.slug || slug)}`;
+  const metaTitle = ex.seoTitle || post.meta_title || `${post.title} | Online AI Tools Directory`;
+  const metaDesc = ex.seoDescription || post.meta_description || post.excerpt || '';
+  const metaKeywords = ex.seoKeywords || '';
+
+  let html = await getShellHtml(req.headers.host);
+  html = html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escXml(metaTitle)}</title>`)
+    .replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${escXml(metaDesc)}" />`)
+    .replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${escXml(metaTitle)}" />`)
+    .replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${escXml(metaDesc)}" />`)
+    .replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${escXml(canonicalUrl)}" />`);
+
+  if (metaKeywords) {
+    html = html.replace(/<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i, `<meta name="keywords" content="${escXml(metaKeywords)}" />`);
+  }
+
+  const safeBlogJson = JSON.stringify({ blogPosts: [post], authors: authorRows }).replace(/</g, '\\u003c');
+  html = html.replace(
+    '</head>',
+    `<link rel="canonical" href="${escXml(canonicalUrl)}" />\n<script>window.__SSR_BLOG__=${safeBlogJson};</script>\n</head>`
+  );
+
+  const ssrBody = `<main style="max-width:920px;margin:2rem auto;padding:0 1.25rem;font-family:Inter,sans-serif">
+  <p>${escXml(post.category || 'Guide')}</p>
+  <h1>${escXml(post.title || '')}</h1>
+  <p>${escXml(post.excerpt || '')}</p>
+  <article>${mdToBasicHtml(ex.content || '')}</article>
+</main>`;
+
+  html = html.replace('<div id="root"></div>', `<div id="root">${ssrBody}</div>`);
+
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  return res.end(html);
+}
+
 export default async function handler(req, res) {
   const ssrTool = String(req.query?.ssr_tool || '').trim();
+  const ssrBlog = String(req.query?.ssr_blog || '').trim();
   const sitemapType = String(req.query?.sitemap || '').trim().toLowerCase();
 
   try {
     if (ssrTool) {
       return await handleToolSsr(req, res, ssrTool);
+    }
+    if (ssrBlog) {
+      return await handleBlogSsr(req, res, ssrBlog);
     }
 
     if (!sitemapType) {
