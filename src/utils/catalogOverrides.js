@@ -4,6 +4,35 @@ import { blogArticles as baseBlogArticles, blogCategories as baseBlogCategories 
 
 let cachedPromise = null;
 let cachedData = null;
+let cachedBlogPromise = null;
+let cachedBlogData = null;
+
+export async function loadBlogIndex() {
+  if (cachedData) return cachedData;
+  if (cachedBlogData) return cachedBlogData;
+  if (!cachedBlogPromise) {
+    cachedBlogPromise = fetch('/api/catalog-overrides?blogs=1')
+      .then((res) => (res.ok ? res.json() : { blogPosts: [], authors: [], blogCategories: [] }))
+      .then((payload) => {
+        const blogMap = {};
+        for (const item of payload.blogPosts || []) {
+          blogMap[item.blog_id] = item;
+        }
+        const authorMap = {};
+        for (const item of payload.authors || []) {
+          authorMap[item.author_id] = item;
+        }
+        const blogCategories = Array.isArray(payload.blogCategories) ? payload.blogCategories : [];
+        cachedBlogData = { blogMap, authorMap, blogCategories };
+        return cachedBlogData;
+      })
+      .catch(() => {
+        cachedBlogData = { blogMap: {}, authorMap: {}, blogCategories: [] };
+        return cachedBlogData;
+      });
+  }
+  return cachedBlogPromise;
+}
 
 export async function loadCatalogOverrides() {
   if (cachedData) return cachedData;
@@ -64,6 +93,8 @@ export function getCachedCatalogOverrides() {
 export function clearCatalogOverridesCache() {
   cachedData = null;
   cachedPromise = null;
+  cachedBlogData = null;
+  cachedBlogPromise = null;
 }
 
 const LOCAL_LOGO_BY_DOMAIN = {
@@ -277,12 +308,12 @@ export function getMergedBlogArticles(blogMap, authorMap = {}) {
 }
 
 export function useBlogData() {
-  const [overrides, setOverrides] = useState(() => cachedData || { toolMap: {}, categoryMap: {}, flagMap: {}, blogMap: {}, authorMap: {}, blogCategories: null });
-  const [loading, setLoading] = useState(() => !cachedData);
+  const [overrides, setOverrides] = useState(() => cachedData || cachedBlogData || { blogMap: {}, authorMap: {}, blogCategories: null });
+  const [loading, setLoading] = useState(() => !(cachedData || cachedBlogData));
 
   useEffect(() => {
     let cancelled = false;
-    loadCatalogOverrides()
+    loadBlogIndex()
       .then((data) => {
         if (!cancelled) {
           setOverrides(data);
@@ -301,9 +332,8 @@ export function useBlogData() {
   );
 
   const blogCategories = useMemo(() => {
-    const names = Array.isArray(overrides.blogCategories)
-      ? overrides.blogCategories.map((c) => c.name).filter(Boolean)
-      : baseBlogCategories.filter((c) => c !== 'All guides');
+    if (!Array.isArray(overrides.blogCategories)) return ['All guides'];
+    const names = overrides.blogCategories.map((c) => c.name).filter(Boolean);
     return ['All guides', ...names];
   }, [overrides.blogCategories]);
 

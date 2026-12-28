@@ -9,6 +9,25 @@ export default async function handler(req, res) {
 
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
 
+  if (String(req.query?.blogs || '') === '1') {
+    try {
+      const sql = getSql();
+      const [blogRows, authorRows, catRows] = await Promise.all([
+        sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts ORDER BY updated_at DESC`,
+        sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`,
+        sql`SELECT category_id, name FROM blog_categories WHERE active = TRUE ORDER BY created_at ASC`
+      ]);
+      const liteBlogPosts = blogRows.map((b) => {
+        if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
+        const { content, points, faqs, ...restExtra } = b.extra_json;
+        return { ...b, extra_json: restExtra };
+      });
+      return sendJson(res, 200, { blogPosts: liteBlogPosts, authors: authorRows, blogCategories: catRows });
+    } catch (err) {
+      return sendJson(res, 500, { error: err.message || 'Failed to load blogs.' });
+    }
+  }
+
   const blogSlug = String(req.query?.blog || '').trim();
   if (blogSlug) {
     try {

@@ -21,7 +21,7 @@ function ArticleMeta({ article }) {
 }
 
 export default function BlogPage() {
-  const { articles: blogArticles, blogCategories } = useBlogData();
+  const { articles: blogArticles, blogCategories, loading } = useBlogData();
   const [activeCategory, setActiveCategory] = useState('All guides');
   const [query, setQuery] = useState('');
 
@@ -88,13 +88,18 @@ export default function BlogPage() {
           </div>
 
           <div className="blog-results-summary" aria-live="polite">
-            <span>{visibleArticles.length} {visibleArticles.length === 1 ? 'guide' : 'guides'}</span>
+            <span>{loading && visibleArticles.length === 0 ? 'Loading guides…' : `${visibleArticles.length} ${visibleArticles.length === 1 ? 'guide' : 'guides'}`}</span>
             {(query || activeCategory !== 'All guides') && (
               <button type="button" onClick={() => { setQuery(''); setActiveCategory('All guides'); }}>Clear filters</button>
             )}
           </div>
 
-          {visibleArticles.length > 0 ? (
+          {loading && visibleArticles.length === 0 ? (
+            <div className="route-loader" role="status" aria-live="polite" style={{ minHeight: '28vh' }}>
+              <span className="route-loader-spinner" aria-hidden="true" />
+              <span>Loading guides…</span>
+            </div>
+          ) : visibleArticles.length > 0 ? (
             <div className="blog-article-grid">
               {visibleArticles.map((article, index) => (
                 <article className={`blog-article-card${index === 0 && !query && activeCategory === 'All guides' ? ' is-editor-pick' : ''}`} key={article.slug}>
