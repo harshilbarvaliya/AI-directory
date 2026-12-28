@@ -386,6 +386,31 @@ export default function AdminPage() {
     }
   };
 
+  const deleteTool = async (toolId, toolName) => {
+    try {
+      await apiFetch('/api/admin/tools', {
+        method: 'DELETE',
+        body: JSON.stringify({ toolId })
+      });
+      setToolOverrides(prev => {
+        const next = { ...prev };
+        delete next[toolId];
+        return next;
+      });
+      setToolState(prev => {
+        const next = { ...prev };
+        delete next[toolId];
+        return next;
+      });
+      clearCatalogOverridesCache();
+      setActionNotice(`Deleted "${toolName || toolId}" from directory.`);
+      return true;
+    } catch (err) {
+      setActionNotice(err.message || 'Failed to delete tool.');
+      return false;
+    }
+  };
+
   const toggleTool = async (id, key) => {
     const updated = { ...toolState[id], [key]: !toolState[id][key] };
     setToolState(current => ({ ...current, [id]: updated }));
@@ -972,6 +997,7 @@ export default function AdminPage() {
                 overrides={toolOverrides}
                 submissions={submissions}
                 toggle={toggleTool}
+                onDelete={deleteTool}
                 title="Tools"
                 subtitle="Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status."
                 addNewTo="/tools/new"
@@ -985,6 +1011,7 @@ export default function AdminPage() {
                 overrides={toolOverrides}
                 submissions={submissions}
                 toggle={toggleTool}
+                onDelete={deleteTool}
                 title="Admin Tools"
                 subtitle="Add new tools directly from Admin and manage your custom-created tools."
                 addNewTo="/admin-tools/new"
@@ -1106,6 +1133,7 @@ function ToolsTableView({
   overrides,
   submissions = [],
   toggle,
+  onDelete,
   title = 'Tools',
   subtitle = 'Manage all tools, content, Meta Title, Meta Description, and LIVE/OFFLINE status.',
   addNewTo = '/tools/new',
@@ -1118,6 +1146,9 @@ function ToolsTableView({
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [confirmText, setConfirmText] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
   const filtered = useMemo(() => {
     return toolsList.filter(t => {
@@ -1270,6 +1301,19 @@ function ToolsTableView({
                           <a href={`${MAIN_SITE_URL}/tool/${tool.slug}`} target="_blank" rel="noopener noreferrer" onClick={() => setOpenMenuId(null)}>
                             <ExternalLink size={13} /> View Live Page
                           </a>
+                          {onDelete && (
+                            <button
+                              type="button"
+                              style={{ color: '#e11d48' }}
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setConfirmText('');
+                                setDeleteTarget({ id: tool.id, name: displayName, slug: tool.slug });
+                              }}
+                            >
+                              <Trash2 size={13} /> Delete Tool
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1291,6 +1335,68 @@ function ToolsTableView({
           <button type="button" disabled={safePage >= totalPages} onClick={() => setPage(p => Math.min(totalPages, p + 1))}>&gt;</button>
         </div>
       </div>
+
+      {deleteTarget && (
+        <div className="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-tool-title">
+          <div className="admin-modal-card" style={{ maxWidth: '460px' }}>
+            <div className="admin-modal-head">
+              <h3 id="delete-tool-title" style={{ color: '#e11d48', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Trash2 size={18} /> Verify Tool Deletion
+              </h3>
+              <button type="button" className="admin-icon-btn" onClick={() => !deleting && setDeleteTarget(null)} aria-label="Close">
+                <X size={18} />
+              </button>
+            </div>
+            <div style={{ padding: '1rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+                You are about to permanently delete <strong>{deleteTarget.name}</strong> (<code>{deleteTarget.slug || deleteTarget.id}</code>) from the database.
+              </p>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600 }}>
+                <span>Type <code>DELETE</code> to confirm:</span>
+                <input
+                  type="text"
+                  value={confirmText}
+                  onChange={e => setConfirmText(e.target.value)}
+                  placeholder="Type DELETE"
+                  autoFocus
+                  style={{
+                    padding: '0.55rem 0.75rem',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-medium)',
+                    background: 'var(--bg-card)',
+                    color: 'var(--text-primary)'
+                  }}
+                />
+              </label>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', marginTop: '0.25rem' }}>
+                <button type="button" className="btn btn-secondary btn-sm" disabled={deleting} onClick={() => setDeleteTarget(null)}>
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={deleting || confirmText.trim().toUpperCase() !== 'DELETE'}
+                  style={{
+                    background: confirmText.trim().toUpperCase() === 'DELETE' ? '#e11d48' : 'rgba(225, 29, 72, 0.35)',
+                    color: '#fff',
+                    border: 'none',
+                    cursor: confirmText.trim().toUpperCase() === 'DELETE' && !deleting ? 'pointer' : 'not-allowed'
+                  }}
+                  onClick={async () => {
+                    setDeleting(true);
+                    await onDelete(deleteTarget.id, deleteTarget.name);
+                    setDeleting(false);
+                    setDeleteTarget(null);
+                    setConfirmText('');
+                  }}
+                >
+                  {deleting ? 'Deleting...' : 'Confirm Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

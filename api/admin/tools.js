@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   if (req.url?.includes('resource=blogs') || req.url?.includes('/api/admin/blogs')) {
     return handleBlogsRequest(req, res);
   }
-  if (req.method !== 'PATCH' && req.method !== 'PUT') {
+  if (req.method !== 'PATCH' && req.method !== 'PUT' && req.method !== 'DELETE') {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
@@ -34,6 +34,14 @@ export default async function handler(req, res) {
 
     const sql = getSql();
     await ensureSchema(sql);
+
+    if (req.method === 'DELETE') {
+      await Promise.all([
+        sql`DELETE FROM tool_overrides WHERE tool_id = ${toolId}`,
+        sql`DELETE FROM tool_flags WHERE tool_id = ${toolId}`
+      ]);
+      return sendJson(res, 200, { ok: true, deletedToolId: toolId });
+    }
 
     if (req.method === 'PATCH') {
       const published = Boolean(body.published);
