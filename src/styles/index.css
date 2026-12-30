@@ -22731,7 +22731,7 @@ main .page-hero-title {
 .home-why-item h3 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #1e1b4b;
   margin-bottom: 0.3rem;
 }
 .home-why-item p {
@@ -22767,6 +22767,7 @@ main .page-hero-title {
 }
 .home-benefit-card {
   position: relative;
+  z-index: 2;
   overflow: hidden;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
@@ -22801,7 +22802,7 @@ main .page-hero-title {
 .home-benefit-card h3 {
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--text-primary);
+  color: #1e1b4b;
   margin-bottom: 0.65rem;
 }
 .home-benefit-card p {
@@ -22836,6 +22837,7 @@ main .page-hero-title {
 }
 .home-submit-step {
   position: relative;
+  z-index: 2;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-top: 3px solid #4f46e5;
@@ -22883,7 +22885,7 @@ main .page-hero-title {
 .home-submit-step h3 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #1e1b4b;
   margin-bottom: 0.5rem;
 }
 .home-submit-step p {
