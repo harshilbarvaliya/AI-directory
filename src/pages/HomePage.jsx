@@ -629,23 +629,41 @@ export default function HomePage() {
             <p>When we add or update a product in our AI tools list, we look at the things you actually care about before signing up: what the free tier really gives you, how much the paid plans cost per month, what file formats you can export, and which tasks the software handles well.</p>
             <p>Instead of writing vague praise, every profile in our Online AI Tools Directory lists both strengths and honest drawbacks. If an app has strict word limits, requires a credit card for a trial, or works better for small teams than solo users, we say so plainly.</p>
             <p>We also keep our Directory of AI Tools practical for everyday buyers. Instead of burying you in technical jargon, we explain what each tool creates, what kind of user gets the most value from it, and which comparable alternatives are worth checking before you commit to a monthly bill.</p>
+            <div className="home-why-actions" style={{ marginTop: '1.35rem' }}>
+              <Link to="/categories" className="btn btn-primary btn-sm">Explore AI Tools List <ArrowRight size={14} /></Link>
+              <Link to="/compare-ai-tools" className="btn btn-secondary btn-sm">Compare Tools</Link>
+            </div>
           </div>
           <div className="home-editorial-cards">
             <div className="home-editorial-card">
+              <span className="home-editorial-icon"><CircleDollarSign size={18} /></span>
               <strong>Real Pricing Checks</strong>
               <p>We check official pricing pages so you know starting rates, free-plan caps, and per-seat costs before clicking through.</p>
             </div>
             <div className="home-editorial-card">
+              <span className="home-editorial-icon"><ShieldCheck size={18} /></span>
               <strong>Honest Trade-Offs</strong>
               <p>Every tool has limits. Listing both pros and cons helps you avoid paying for software that misses a key feature.</p>
             </div>
             <div className="home-editorial-card">
+              <span className="home-editorial-icon"><LayoutGrid size={18} /></span>
               <strong>Clear Alternatives</strong>
               <p>If one product feels too pricey or complex, each profile links to comparable AI tools in the exact same category.</p>
             </div>
             <div className="home-editorial-card">
+              <span className="home-editorial-icon"><Rocket size={18} /></span>
               <strong>Direct Official Links</strong>
               <p>Every listing sends you straight to the official product website with zero sketchy redirects or hidden tracking hoops.</p>
+            </div>
+            <div className="home-editorial-card">
+              <span className="home-editorial-icon"><Gift size={18} /></span>
+              <strong>Free-Tier Clarity</strong>
+              <p>Spot which apps offer truly usable free plans versus short trials that lock exports or require a credit card.</p>
+            </div>
+            <div className="home-editorial-card">
+              <span className="home-editorial-icon"><ClipboardCheck size={18} /></span>
+              <strong>Regular Updates</strong>
+              <p>New launches and plan changes are reviewed regularly so our Best AI Tools Directory stays accurate and helpful.</p>
             </div>
           </div>
         </div>
