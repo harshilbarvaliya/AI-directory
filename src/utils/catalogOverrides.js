@@ -27,8 +27,8 @@ export async function loadBlogIndex() {
         return cachedBlogData;
       })
       .catch(() => {
-        cachedBlogData = { blogMap: {}, authorMap: {}, blogCategories: [] };
-        return cachedBlogData;
+        cachedBlogPromise = null;
+        return { blogMap: {}, authorMap: {}, blogCategories: [] };
       });
   }
   return cachedBlogPromise;

@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     try {
       const sql = getSql();
       const [blogRows, authorRows, catRows] = await Promise.all([
-        sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts WHERE published = TRUE ORDER BY updated_at DESC`,
+        sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, (extra_json - 'content' - 'points' - 'faqs' - 'logos' - 'authorAvatar') AS extra_json, updated_at FROM blog_posts WHERE published = TRUE ORDER BY updated_at DESC`,
         sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`,
         sql`SELECT category_id, name FROM blog_categories WHERE active = TRUE ORDER BY created_at ASC`
       ]);
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
         .filter((b) => !b?.extra_json?.deleted)
         .map((b) => {
           if (!b?.extra_json || typeof b.extra_json !== 'object') return b;
-          const { content, points, faqs, logos, authorAvatar, image, ...restExtra } = b.extra_json;
+          const { image, ...restExtra } = b.extra_json;
           if (!restExtra.coverImage && image) restExtra.coverImage = image;
           return { ...b, extra_json: restExtra };
         });
@@ -74,11 +74,17 @@ export default async function handler(req, res) {
     }
   }
 
+  const includeFull = String(req.query?.full || '') === '1';
+
   const queryCatalog = (sql) => Promise.all([
-    sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
+    includeFull
+      ? sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`
+      : sql`SELECT tool_id, name, tagline, short_description, '' AS full_description, meta_title, meta_description, (extra_json - 'screenshot' - 'faqs' - 'keyFeatures') AS extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
     sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`,
     sql`SELECT tool_id, published, verified, sponsored, featured FROM tool_flags`,
-    sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts ORDER BY updated_at DESC`,
+    includeFull
+      ? sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, extra_json, updated_at FROM blog_posts ORDER BY updated_at DESC`
+      : sql`SELECT blog_id, slug, title, excerpt, category, author, published, featured, meta_title, meta_description, (extra_json - 'content' - 'points' - 'faqs' - 'logos' - 'authorAvatar') AS extra_json, updated_at FROM blog_posts WHERE published = TRUE ORDER BY updated_at DESC`,
     sql`SELECT author_id, name, bio, avatar, updated_at FROM authors ORDER BY updated_at DESC`,
     sql`SELECT category_id, name FROM blog_categories WHERE active = TRUE ORDER BY created_at ASC`,
     sql`SELECT plan_id, name, price, period, description, badge, cta, features, popular, active FROM pricing_plans`
@@ -128,8 +134,6 @@ export default async function handler(req, res) {
     };
 
     const REMOVED_BASE64_PREFIX = 'data:image/webp;base64,UklGRgIZAABX';
-
-    const includeFull = String(req.query?.full || '') === '1';
 
     const toolOverrides = rawToolOverrides.map((row) => {
       if (!row?.extra_json) return includeFull ? row : { ...row, full_description: '' };
