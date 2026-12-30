@@ -526,6 +526,8 @@ export default function HomePage() {
             <div className="home-about-highlights">
               <div><ShieldCheck size={20} /><span><strong>Independent by design</strong><small>Paid promotion never changes organic results.</small></span></div>
               <div><ClipboardCheck size={20} /><span><strong>Built for comparison</strong><small>Compare tools by task, role, use case and pricing.</small></span></div>
+              <div><CircleDollarSign size={20} /><span><strong>Real pricing labels</strong><small>Spot Free, Freemium, Trial and Paid plans upfront.</small></span></div>
+              <div><Rocket size={20} /><span><strong>Updated regularly</strong><small>New AI tools and plan changes are reviewed weekly.</small></span></div>
             </div>
           </div>
           <div className="home-about-copy">

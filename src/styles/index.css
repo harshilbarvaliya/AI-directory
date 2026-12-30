@@ -10114,7 +10114,7 @@ footer [style*="linear-gradient"] {
 .directory-home .home-about-highlights {
   display: grid;
   gap: .75rem;
-  margin-top: auto;
+  margin-top: 1.25rem;
   border-top: 0;
 }
 
