@@ -79,7 +79,7 @@ export default async function handler(req, res) {
   const queryCatalog = (sql) => Promise.all([
     includeFull
       ? sql`SELECT tool_id, name, tagline, short_description, full_description, meta_title, meta_description, extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`
-      : sql`SELECT tool_id, name, tagline, short_description, '' AS full_description, meta_title, meta_description, (extra_json - 'screenshot' - 'faqs' - 'keyFeatures') AS extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
+      : sql`SELECT tool_id, name, tagline, short_description, '' AS full_description, meta_title, meta_description, (extra_json - 'faqs' - 'keyFeatures') AS extra_json, updated_at FROM tool_overrides ORDER BY updated_at DESC`,
     sql`SELECT category_id, name, description, meta_title, meta_description, extra_json FROM category_overrides`,
     sql`SELECT tool_id, published, verified, sponsored, featured FROM tool_flags`,
     includeFull
@@ -147,7 +147,6 @@ export default async function handler(req, res) {
       if (extra.logoMeta?.alt) extra.logoMeta = { ...extra.logoMeta, alt: sanitizeAlt(extra.logoMeta.alt) };
       if (extra.screenshotMeta?.alt) extra.screenshotMeta = { ...extra.screenshotMeta, alt: sanitizeAlt(extra.screenshotMeta.alt) };
       if (!includeFull) {
-        delete extra.screenshot;
         delete extra.faqs;
         delete extra.keyFeatures;
       }
