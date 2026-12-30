@@ -56,24 +56,46 @@ export default function ToolDetailPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let fetchedFullTool = null;
+
     fetch(`/api/catalog-overrides?tool=${encodeURIComponent(slug)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
         if (cancelled || !payload) return;
-        const toolMap = {};
+        const incomingMap = {};
         for (const item of payload.toolOverrides || []) {
-          toolMap[item.tool_id] = item;
+          incomingMap[item.tool_id] = item;
+          fetchedFullTool = item;
         }
-        const flagMap = {};
+        const incomingFlags = {};
         for (const item of payload.toolFlags || []) {
-          flagMap[item.tool_id] = item;
+          incomingFlags[item.tool_id] = item;
         }
-        setOverrideData((prev) => (prev.toolMap === null ? { toolMap, flagMap } : prev));
+        setOverrideData((prev) => ({
+          toolMap: { ...(prev.toolMap || {}), ...incomingMap },
+          flagMap: { ...(prev.flagMap || {}), ...incomingFlags }
+        }));
       })
       .catch(() => {});
 
     loadCatalogOverrides().then((data) => {
-      if (!cancelled) setOverrideData({ toolMap: data.toolMap, flagMap: data.flagMap });
+      if (cancelled) return;
+      setOverrideData((prev) => {
+        const mergedToolMap = { ...(data.toolMap || {}) };
+        if (fetchedFullTool?.tool_id) {
+          mergedToolMap[fetchedFullTool.tool_id] = fetchedFullTool;
+        } else if (prev.toolMap) {
+          for (const [id, existing] of Object.entries(prev.toolMap)) {
+            if (existing?.full_description || existing?.extra_json?.screenshot) {
+              mergedToolMap[id] = existing;
+            }
+          }
+        }
+        return {
+          toolMap: mergedToolMap,
+          flagMap: { ...(data.flagMap || {}), ...(prev.flagMap || {}) }
+        };
+      });
     });
     return () => { cancelled = true; };
   }, [slug]);
