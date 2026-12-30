@@ -226,7 +226,7 @@ export default function HomePage() {
         <div className="hero-particle hero-particle-three" />
         <div className="container home-hero-inner">
           <h1><span className="hero-title-main">The <span>Online AI Tools Directory</span></span><span className="hero-accent-line">to Find &amp; Compare the Best AI Tools</span></h1>
-          <p>Explore our curated AI tools list and free AI tools directory for writing, coding, marketing, design and research. Compare features, pricing and limitations in one place.</p>
+          <p>Browse our hand-picked AI tools list and free AI tools directory for writing, coding, marketing, design, and research. Check features, real prices, and limits in one place.</p>
           <SearchBar className="home-hero-search" placeholder="Search AI tools by name, task or category..." showChips={false} />
         </div>
       </section>
@@ -259,7 +259,7 @@ export default function HomePage() {
           <div className="home-category-explorer-head">
             <span>Curated AI Tools Directory List</span>
             <h2>Browse the <span>AI tools list</span> by category</h2>
-            <p>Navigate our structured AI tool directory across coding, writing, research, design, video and everyday business workflows.</p>
+            <p>Browse our clean directory of AI tools across coding, writing, research, design, video, and everyday office work.</p>
           </div>
           <div className="home-category-carousel-wrap">
             <button
@@ -312,9 +312,9 @@ export default function HomePage() {
         <div className="container">
           <div className="popular-tools-head">
             <div>
-              <span>Top picks on our AI tools website</span>
+              <span>Top picks in our AI Tools Directory</span>
               <h2>Best AI tools for work and business</h2>
-              <p>Discover widely used platforms in our Online AI Tools Directory for professional work, creative projects and growing businesses.</p>
+              <p>Check out popular tools in our Online AI Tools Directory for daily work, side projects, and growing teams.</p>
             </div>
             <Link to="/categories">View all <ArrowRight size={17} /></Link>
           </div>
@@ -499,19 +499,19 @@ export default function HomePage() {
 
       <section className="section directory-section directory-section-alt home-guides-section">
         <div className="container">
-          <SectionHeader label="Best AI Tools Directory" title="Choose the Best AI Tools" description="Use our Online AI Tools Directory to compare features, check real pricing, and pick the right AI tools for your workflow." to="/blog" action="View all guides" />
+          <SectionHeader label="Make a smart pick" title="Choose the Best AI Tools" description="Use our Online AI Tools Directory to compare features, check real prices, and pick the best AI tools for your daily work." to="/blog" action="View all guides" />
           <div className="home-guide-grid">
             <Link to="/compare-ai-tools" className="home-guide-card">
               <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>01</small></div>
-              <span>AI Tools List</span><h3>Compare features, pricing and limitations</h3><p>Review leading AI tools side by side inside our directory of AI tools and look beyond marketing claims.</p><b>Explore comparisons <ArrowRight size={16} /></b>
+              <span>AI Tools List</span><h3>Compare features, pricing, and limits</h3><p>Put top AI tools side by side inside our directory of AI tools and look past the sales pitch.</p><b>Explore comparisons <ArrowRight size={16} /></b>
             </Link>
             <Link to="/blog" className="home-guide-card">
               <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>02</small></div>
-              <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
+              <span>Buying guide</span><h3>How to pick AI software for work</h3><p>Follow a simple checklist covering output quality, privacy, monthly cost, support, and ease of use.</p><b>Read the guide <ArrowRight size={16} /></b>
             </Link>
             <Link to="/free-ai-tools" className="home-guide-card">
               <div className="home-guide-card-top"><i><Sparkles size={23} /></i><small>03</small></div>
-              <span>Free AI Tools</span><h3>Find AI software with a free plan</h3><p>Browse free and freemium options for development, content, research, marketing and design.</p><b>Browse free tools <ArrowRight size={16} /></b>
+              <span>Free AI Tools</span><h3>Find AI apps with a free plan</h3><p>Browse free and freemium picks in our Best AI Tools Directory for writing, coding, research, and design.</p><b>Browse free tools <ArrowRight size={16} /></b>
             </Link>
           </div>
         </div>
@@ -530,9 +530,9 @@ export default function HomePage() {
           </div>
           <div className="home-about-copy">
             <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
-            <p>Online AI Tools Directory is an independent AI tools website and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
-            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model, including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
-            <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
+            <p>Online AI Tools Directory is an independent AI Tools Directory built for freelancers, students, and business teams in the US, UK, and around the world who want honest answers fast.</p>
+            <p>Our AI tools list sorts the best AI tools by job, category, role, and price, including a full section for free apps. Details come from official product pages or founder submissions, while hands-on reviews stay separate.</p>
+            <p>Prices in US dollars or pounds and plan limits change often. Always double-check the latest terms on the company's official website before paying.</p>
             <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>
           </div>
         </div>
@@ -543,7 +543,7 @@ export default function HomePage() {
           <div className="home-why-intro">
             <span className="directory-eyebrow">Why use our directory</span>
             <h2>Why Use Our Online AI Tools Directory</h2>
-            <p>Most people waste hours clicking through random ads and outdated reviews just to find one reliable app. Our Online AI Tools Directory puts verified pricing, real capabilities, and honest limitations in one clean place so you can decide fast.</p>
+            <p>Most people waste hours clicking through random ads and old reviews just to find one good app. Our Online AI Tools Directory puts real prices, key features, and honest downsides in one clean place.</p>
             <div className="home-why-actions">
               <Link to="/categories" className="btn btn-primary btn-sm">Browse categories <ArrowRight size={14} /></Link>
               <Link to="/submit" className="btn btn-secondary btn-sm">Submit a tool</Link>
@@ -554,21 +554,21 @@ export default function HomePage() {
               <span className="home-why-badge is-indigo"><BriefcaseBusiness size={20} /></span>
               <div>
                 <h3>Organized Directory of AI Tools</h3>
-                <p>Skip dozens of messy browser tabs. Our curated AI tools list groups verified AI tools by everyday task, profession, and real pricing tier so you can narrow down your options in seconds.</p>
+                <p>Skip dozens of messy browser tabs. Our hand-picked AI tools list groups verified AI tools by daily task, role, and price so you can narrow down your picks fast.</p>
               </div>
             </div>
             <div className="home-why-item">
               <span className="home-why-badge is-sky"><CircleDollarSign size={20} /></span>
               <div>
                 <h3>Upfront Pricing &amp; Free Plan Clarity</h3>
-                <p>See Free, Freemium, Free Trial, and Paid labels before you click away. You know upfront whether a tool lets you export clean files, requires a credit card, or caps your monthly credits.</p>
+                <p>See Free, Freemium, Free Trial, and Paid tags before you click away. You know upfront if an app lets you export clean files, asks for a card, or caps monthly credits.</p>
               </div>
             </div>
             <div className="home-why-item">
               <span className="home-why-badge is-violet"><ShieldCheck size={20} /></span>
               <div>
-                <h3>Independent &amp; Transparent Listings</h3>
-                <p>As a trusted AI tools directory, we clearly label any sponsored spots and never let paid placements change organic listings, editorial reviews, or honest pros and cons.</p>
+                <h3>Independent &amp; Honest Listings</h3>
+                <p>As a trusted Best AI Tools Directory, we clearly mark paid spots and never let ads change organic listings or honest pros and cons.</p>
               </div>
             </div>
           </div>
@@ -580,37 +580,37 @@ export default function HomePage() {
           <div className="home-benefit-head">
             <span className="directory-eyebrow">Who it is built for</span>
             <h2>Benefit from AI Tools</h2>
-            <p>Whether you are scaling a business, publishing content or studying, our best AI tools directory helps you pick software that saves hours every week.</p>
+            <p>Whether you run a business, write content, or study, our Best AI Tools Directory helps you pick AI tools that save hours every week.</p>
           </div>
           <div className="home-benefit-grid">
             <article className="home-benefit-card is-warm">
               <span className="home-benefit-icon"><BriefcaseBusiness size={20} /></span>
               <h3>Founders &amp; Business Teams</h3>
-              <p>Automate repetitive admin, support and outreach using vetted AI tools that fit your team budget and security needs.</p>
+              <p>Handle repetitive admin, support, and outreach using checked AI tools that fit your team budget and privacy rules.</p>
               <ul>
                 <li><BadgeCheck size={15} /> Compare per-seat and team pricing</li>
-                <li><BadgeCheck size={15} /> Spot API and workflow integrations</li>
-                <li><BadgeCheck size={15} /> Avoid overlapping subscriptions</li>
+                <li><BadgeCheck size={15} /> Spot API and tool integrations</li>
+                <li><BadgeCheck size={15} /> Avoid paying for duplicate apps</li>
               </ul>
             </article>
             <article className="home-benefit-card is-violet">
               <span className="home-benefit-icon"><Megaphone size={20} /></span>
               <h3>Writers, Creators &amp; SEO Teams</h3>
-              <p>Find reliable AI tools for drafting, editing, design and video production without sacrificing quality or originality.</p>
+              <p>Find dependable AI tools for drafting, editing, design, and video without hurting your quality or voice.</p>
               <ul>
-                <li><BadgeCheck size={15} /> Test top writing and video tools</li>
+                <li><BadgeCheck size={15} /> Test top writing and video apps</li>
                 <li><BadgeCheck size={15} /> Check watermark and export rules</li>
-                <li><BadgeCheck size={15} /> Discover niche alternatives fast</li>
+                <li><BadgeCheck size={15} /> Find better alternatives fast</li>
               </ul>
             </article>
             <article className="home-benefit-card is-sky">
               <span className="home-benefit-icon"><GraduationCap size={20} /></span>
               <h3>Students, Developers &amp; Researchers</h3>
-              <p>Explore coding copilots, citation helpers and study apps from our free AI tools list before paying for a plan.</p>
+              <p>Browse coding helpers, citation tools, and study apps in our free AI tools list before paying for a plan.</p>
               <ul>
-                <li><BadgeCheck size={15} /> Filter zero-cost and freemium tools</li>
-                <li><BadgeCheck size={15} /> Find open-source developer stacks</li>
-                <li><BadgeCheck size={15} /> Compare capabilities in minutes</li>
+                <li><BadgeCheck size={15} /> Filter free and freemium tools</li>
+                <li><BadgeCheck size={15} /> Find open-source coding stacks</li>
+                <li><BadgeCheck size={15} /> Compare features in minutes</li>
               </ul>
             </article>
           </div>
@@ -622,7 +622,7 @@ export default function HomePage() {
           <div className="home-benefit-head" style={{ maxWidth: '760px' }}>
             <span className="directory-eyebrow">How we keep listings useful</span>
             <h2>Inside Our Best AI Tools Directory</h2>
-            <p>More than a directory of AI tools, our Online AI Tools Directory checks real pricing, free-plan limits, and honest trade-offs across our curated AI tools list.</p>
+            <p>More than a simple directory of AI tools, our Online AI Tools Directory checks real prices, free-plan limits, and honest pros and cons across our AI tools list.</p>
           </div>
           <div className="home-editorial-cards">
             <div className="home-editorial-card">
