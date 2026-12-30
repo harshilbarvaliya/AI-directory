@@ -156,6 +156,12 @@ export default async function handler(req, res) {
       sql`
         SELECT plan_id, name, price, period, description, badge, cta, features, popular, active, updated_at
         FROM pricing_plans
+      `,
+      sql`
+        SELECT id, order_id, user_id, user_name, user_email, plan_id, plan_name, plan_price, amount, currency, status, provider, tool_name, error_message, created_at, updated_at
+        FROM payment_logs
+        ORDER BY created_at DESC
+        LIMIT 500
       `
     ]);
 
@@ -167,7 +173,7 @@ export default async function handler(req, res) {
       results = await loadOverview();
     }
 
-    const [submissions, users, toolFlags, messages, toolOverrides, categoryOverrides, blogPosts, authors, blogCategories, pricingPlans] = results;
+    const [submissions, users, toolFlags, messages, toolOverrides, categoryOverrides, blogPosts, authors, blogCategories, pricingPlans, paymentLogs] = results;
 
     if (blogCategories.length === 0) {
       const [{ cnt }] = await sql`SELECT COUNT(*)::int AS cnt FROM blog_categories`;
@@ -202,7 +208,8 @@ export default async function handler(req, res) {
       blogPosts,
       authors,
       blogCategories,
-      pricingPlans
+      pricingPlans,
+      paymentLogs
     });
   } catch (error) {
     return sendJson(res, 500, { error: error.message || 'Failed to load admin overview.' });

@@ -67,6 +67,26 @@ export default async function handler(req, res) {
           currency: plan.currency,
           userEmail: user.email
         });
+        await sql`
+          INSERT INTO payment_logs (
+            order_id, user_id, user_name, user_email, plan_id, plan_name,
+            plan_price, amount, currency, status, provider
+          )
+          VALUES (
+            ${order.id},
+            ${user.id || null},
+            ${user.name || ''},
+            ${user.email || ''},
+            ${plan.planId},
+            ${plan.name},
+            ${Number(plan.amount) || 0},
+            ${Number(plan.amount) || 0},
+            ${plan.currency || 'USD'},
+            'Pending',
+            'paypal'
+          )
+          ON CONFLICT (order_id) DO NOTHING
+        `;
         return sendJson(res, 200, {
           orderId: order.id,
           amount: plan.amount,
@@ -77,8 +97,49 @@ export default async function handler(req, res) {
 
       if (action === 'paypal_capture') {
         const orderId = String(body.orderId || '').trim();
-        const receipt = await capturePayPalOrder(orderId);
-        return sendJson(res, 200, { payment: receipt });
+        try {
+          const receipt = await capturePayPalOrder(orderId);
+          await sql`
+            UPDATE payment_logs
+            SET
+              status = 'Success',
+              amount = ${Number(receipt.amount) || 0},
+              currency = ${receipt.currency || 'USD'},
+              updated_at = NOW()
+            WHERE order_id = ${orderId}
+          `;
+          return sendJson(res, 200, { payment: receipt });
+        } catch (err) {
+          await sql`
+            UPDATE payment_logs
+            SET
+              status = 'Failed',
+              error_message = ${String(err.message || 'Capture failed').slice(0, 400)},
+              updated_at = NOW()
+            WHERE order_id = ${orderId} AND status = 'Pending'
+          `;
+          throw err;
+        }
+      }
+
+      if (action === 'paypal_status') {
+        const orderId = String(body.orderId || '').trim();
+        const rawStatus = String(body.status || '').trim();
+        const nextStatus = rawStatus === 'Cancelled' ? 'Cancelled' : 'Failed';
+        const errorMsg = String(body.errorMessage || '').trim().slice(0, 400);
+        if (orderId) {
+          await sql`
+            UPDATE payment_logs
+            SET
+              status = ${nextStatus},
+              error_message = ${errorMsg},
+              updated_at = NOW()
+            WHERE order_id = ${orderId}
+              AND user_id = ${user.id || 0}
+              AND status = 'Pending'
+          `;
+        }
+        return sendJson(res, 200, { ok: true });
       }
 
       const toolName = String(body.toolName || '').trim();
@@ -108,6 +169,13 @@ export default async function handler(req, res) {
       const payment = body.payment && typeof body.payment === 'object' ? body.payment : null;
       const isPaidCompleted = Boolean(payment && payment.status === 'COMPLETED' && payment.orderId);
       const initialStatus = isPaidCompleted ? 'Paid - Pending review' : 'Pending review';
+      if (isPaidCompleted) {
+        await sql`
+          UPDATE payment_logs
+          SET tool_name = ${toolName}, updated_at = NOW()
+          WHERE order_id = ${String(payment.orderId)}
+        `;
+      }
 
       const submissionPayload = {
         relatedCategory: String(body.relatedCategory || '').trim(),

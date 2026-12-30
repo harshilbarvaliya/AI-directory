@@ -53,6 +53,7 @@ export default function PayPalCheckoutButton({
   onConfigLoaded
 }) {
   const containerRef = useRef(null);
+  const lastOrderIdRef = useRef('');
   const [config, setConfig] = useState({ loading: true, configured: false, clientId: '', env: 'sandbox' });
   const [sdkReady, setSdkReady] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -140,6 +141,7 @@ export default function PayPalCheckoutButton({
               if (!res?.orderId) {
                 throw new Error('Could not create PayPal order.');
               }
+              lastOrderIdRef.current = res.orderId;
               return res.orderId;
             } catch (err) {
               setProcessing(false);
@@ -159,6 +161,7 @@ export default function PayPalCheckoutButton({
               if (!res?.payment) {
                 throw new Error('Payment capture did not return a receipt.');
               }
+              lastOrderIdRef.current = '';
               callbacksRef.current.onSuccess?.(res.payment);
             } catch (err) {
               const reason = err.message || 'PayPal payment verification failed.';
@@ -177,6 +180,14 @@ export default function PayPalCheckoutButton({
           },
           onCancel: () => {
             setProcessing(false);
+            if (lastOrderIdRef.current) {
+              const orderId = lastOrderIdRef.current;
+              lastOrderIdRef.current = '';
+              apiFetch('/api/submissions', {
+                method: 'POST',
+                body: JSON.stringify({ action: 'paypal_status', orderId, status: 'Cancelled' })
+              }).catch(() => {});
+            }
             trackEvent('payment_cancelled', {
               plan_id: planId,
               plan_name: planName || planId,
@@ -188,6 +199,14 @@ export default function PayPalCheckoutButton({
           onError: (err) => {
             setProcessing(false);
             const reason = err?.message || 'PayPal checkout encountered an error.';
+            if (lastOrderIdRef.current) {
+              const orderId = lastOrderIdRef.current;
+              lastOrderIdRef.current = '';
+              apiFetch('/api/submissions', {
+                method: 'POST',
+                body: JSON.stringify({ action: 'paypal_status', orderId, status: 'Failed', errorMessage: reason })
+              }).catch(() => {});
+            }
             trackEvent('payment_failed', {
               plan_id: planId,
               plan_name: planName || planId,

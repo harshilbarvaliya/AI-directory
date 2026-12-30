@@ -45,7 +45,8 @@ const navGroups = [
     title: 'Accounts & Billing',
     items: [
       { key: 'Users & Founders', label: 'Users & Founders', to: '/users', icon: Users },
-      { key: 'Plans & Payments', label: 'Plans & Payments', to: '/plans', icon: CreditCard }
+      { key: 'Plans & Payments', label: 'Plans & Payments', to: '/plans', icon: CreditCard },
+      { key: 'Payment History', label: 'Payment History', to: '/payment-history', icon: BadgeDollarSign }
     ]
   }
 ];
@@ -71,6 +72,7 @@ export default function AdminPage() {
   const [blogPosts, setBlogPosts] = useState({});
   const [authorsMap, setAuthorsMap] = useState({});
   const [pricingPlansMap, setPricingPlansMap] = useState({});
+  const [paymentLogs, setPaymentLogs] = useState([]);
   const [blogCategoriesList, setBlogCategoriesList] = useState(() =>
     blogCategories
       .filter(c => c !== 'All guides')
@@ -158,6 +160,7 @@ export default function AdminPage() {
     if (pathname.startsWith('/submissions')) return 'Submissions';
     if (pathname.startsWith('/messages')) return 'Messages';
     if (pathname.startsWith('/users')) return 'Users & Founders';
+    if (pathname.startsWith('/payment-history')) return 'Payment History';
     if (pathname.startsWith('/plans')) return 'Plans & Payments';
     return 'Overview';
   }, [pathname]);
@@ -232,6 +235,7 @@ export default function AdminPage() {
         const pMap = {};
         for (const row of data.pricingPlans || []) pMap[row.plan_id] = row;
         setPricingPlansMap(pMap);
+        setPaymentLogs(data.paymentLogs || []);
 
         setAuthRequired(false);
       })
@@ -1067,6 +1071,9 @@ export default function AdminPage() {
                 saving={saving}
                 onSavePlan={savePricingPlan}
               />
+            )}
+            {active === 'Payment History' && (
+              <PaymentHistoryAdmin logs={paymentLogs} />
             )}
           </>
         )}
@@ -4359,4 +4366,233 @@ function formatAdminDate(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function PaymentHistoryAdmin({ logs }) {
+  const [query, setQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
+  const [pageSize, setPageSize] = useState(10);
+  const [page, setPage] = useState(1);
+  const [selectedLog, setSelectedLog] = useState(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const fromTs = fromDate ? new Date(`${fromDate}T00:00:00`).getTime() : null;
+    const toTs = toDate ? new Date(`${toDate}T23:59:59`).getTime() : null;
+    return (logs || []).filter((item) => {
+      if (statusFilter !== 'All' && String(item.status || '').toLowerCase() !== statusFilter.toLowerCase()) {
+        return false;
+      }
+      if (fromTs || toTs) {
+        const ts = item.created_at ? new Date(item.created_at).getTime() : 0;
+        if (fromTs && ts < fromTs) return false;
+        if (toTs && ts > toTs) return false;
+      }
+      if (q) {
+        const hay = `${item.user_name || ''} ${item.user_email || ''} ${item.plan_name || ''} ${item.order_id || ''} ${item.tool_name || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [logs, query, statusFilter, fromDate, toDate]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const pageRows = filtered.slice(startIdx, startIdx + pageSize);
+
+  const statusColor = (status) => {
+    const s = String(status || '').toLowerCase();
+    if (s === 'success') return { color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' };
+    if (s === 'failed') return { color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)' };
+    if (s === 'cancelled') return { color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)' };
+    return { color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)' };
+  };
+
+  return (
+    <div className="vz-panel-card">
+      <div className="vz-panel-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <div>
+          <h2>Payment History</h2>
+          <p>{filtered.length} {filtered.length === 1 ? 'entry' : 'entries'} found</p>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          <span>Show</span>
+          <select
+            value={pageSize}
+            onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
+            className="vz-select"
+            style={{ width: 'auto', minWidth: '72px' }}
+          >
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+          <span>entries</span>
+        </div>
+      </div>
+
+      <div className="vz-filter-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
+        <div className="vz-search-wrap" style={{ flex: '1 1 240px' }}>
+          <Search size={15} />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+            placeholder="Search by name, email, plan, or order ID..."
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
+          className="vz-select"
+          style={{ width: 'auto', minWidth: '140px' }}
+        >
+          <option value="All">All</option>
+          <option value="Success">Success</option>
+          <option value="Pending">Pending</option>
+          <option value="Failed">Failed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <input
+          type="date"
+          value={fromDate}
+          onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
+          title="From Date"
+          className="vz-input"
+          style={{ width: 'auto' }}
+        />
+        <input
+          type="date"
+          value={toDate}
+          onChange={(e) => { setToDate(e.target.value); setPage(1); }}
+          title="To Date"
+          className="vz-input"
+          style={{ width: 'auto' }}
+        />
+      </div>
+
+      <div className="vz-table-wrap">
+        <table className="vz-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Transaction Date</th>
+              <th>Plan Name</th>
+              <th>Plan Price</th>
+              <th>Amount</th>
+              <th>Currency</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pageRows.length === 0 ? (
+              <tr>
+                <td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                  No payment records found yet.
+                </td>
+              </tr>
+            ) : (
+              pageRows.map((row) => {
+                const badge = statusColor(row.status);
+                return (
+                  <tr key={row.order_id || row.id}>
+                    <td><strong>{row.user_name || '—'}</strong></td>
+                    <td>{row.user_email || '—'}</td>
+                    <td>{formatAdminDate(row.created_at)}</td>
+                    <td>{row.plan_name || row.plan_id || '—'}</td>
+                    <td>${Number(row.plan_price || 0).toFixed(2)}</td>
+                    <td>${Number(row.amount || 0).toFixed(2)}</td>
+                    <td>{row.currency || 'USD'}</td>
+                    <td>
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '0.22rem 0.6rem',
+                          borderRadius: '999px',
+                          fontSize: '0.78rem',
+                          fontWeight: 700,
+                          color: badge.color,
+                          background: badge.bg
+                        }}
+                      >
+                        {row.status || 'Pending'}
+                      </span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="vz-icon-btn"
+                        title="View payment details"
+                        onClick={() => setSelectedLog(row)}
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {filtered.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          <span>
+            Showing {startIdx + 1} to {Math.min(startIdx + pageSize, filtered.length)} of {filtered.length} entries
+          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={safePage <= 1}
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+            >
+              Prev
+            </button>
+            <span style={{ padding: '0 0.5rem', fontWeight: 600 }}>
+              Page {safePage} of {totalPages}
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={safePage >= totalPages}
+              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {selectedLog && (
+        <div className="admin-confirm-backdrop" role="dialog" aria-modal="true" onClick={() => setSelectedLog(null)}>
+          <div className="admin-confirm-modal" style={{ maxWidth: '480px', textAlign: 'left' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Payment Details</h3>
+              <button type="button" className="vz-icon-btn" onClick={() => setSelectedLog(null)}><X size={16} /></button>
+            </div>
+            <div style={{ display: 'grid', gap: '0.6rem', fontSize: '0.9rem' }}>
+              <div><strong>User:</strong> {selectedLog.user_name || '—'} ({selectedLog.user_email || '—'})</div>
+              <div><strong>Order ID:</strong> <code>{selectedLog.order_id}</code></div>
+              <div><strong>Plan:</strong> {selectedLog.plan_name || selectedLog.plan_id} (${Number(selectedLog.plan_price || 0).toFixed(2)})</div>
+              <div><strong>Amount Charged:</strong> ${Number(selectedLog.amount || 0).toFixed(2)} {selectedLog.currency || 'USD'}</div>
+              <div><strong>Status:</strong> {selectedLog.status}</div>
+              <div><strong>Provider:</strong> {selectedLog.provider || 'paypal'}</div>
+              <div><strong>Tool Submitted:</strong> {selectedLog.tool_name || 'Not submitted yet'}</div>
+              <div><strong>Date:</strong> {formatAdminDate(selectedLog.created_at)}</div>
+              {selectedLog.error_message && (
+                <div style={{ color: '#ef4444' }}><strong>Error / Note:</strong> {selectedLog.error_message}</div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
