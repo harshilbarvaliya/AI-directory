@@ -4412,8 +4412,8 @@ function PaymentHistoryAdmin({ logs }) {
   };
 
   return (
-    <div className="vz-panel-card">
-      <div className="vz-panel-head" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+    <section className="admin-card">
+      <div className="admin-card-head">
         <div>
           <h2>Payment History</h2>
           <p>{filtered.length} {filtered.length === 1 ? 'entry' : 'entries'} found</p>
@@ -4423,8 +4423,15 @@ function PaymentHistoryAdmin({ logs }) {
           <select
             value={pageSize}
             onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}
-            className="vz-select"
-            style={{ width: 'auto', minWidth: '72px' }}
+            style={{
+              padding: '0.38rem 0.65rem',
+              borderRadius: '8px',
+              border: '1px solid var(--border-medium)',
+              background: '#ffffff',
+              color: 'var(--text-primary)',
+              fontSize: '0.85rem',
+              fontWeight: 600
+            }}
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -4434,8 +4441,8 @@ function PaymentHistoryAdmin({ logs }) {
         </div>
       </div>
 
-      <div className="vz-filter-row" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
-        <div className="vz-search-wrap" style={{ flex: '1 1 240px' }}>
+      <div className="admin-filter-bar">
+        <div className="admin-search">
           <Search size={15} />
           <input
             type="text"
@@ -4447,10 +4454,8 @@ function PaymentHistoryAdmin({ logs }) {
         <select
           value={statusFilter}
           onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-          className="vz-select"
-          style={{ width: 'auto', minWidth: '140px' }}
         >
-          <option value="All">All</option>
+          <option value="All">All Status</option>
           <option value="Success">Success</option>
           <option value="Pending">Pending</option>
           <option value="Failed">Failed</option>
@@ -4461,21 +4466,33 @@ function PaymentHistoryAdmin({ logs }) {
           value={fromDate}
           onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
           title="From Date"
-          className="vz-input"
-          style={{ width: 'auto' }}
+          style={{
+            padding: '0.5rem 0.75rem',
+            borderRadius: '10px',
+            border: '1px solid var(--border-medium)',
+            background: '#ffffff',
+            color: 'var(--text-primary)',
+            fontSize: '0.85rem'
+          }}
         />
         <input
           type="date"
           value={toDate}
           onChange={(e) => { setToDate(e.target.value); setPage(1); }}
           title="To Date"
-          className="vz-input"
-          style={{ width: 'auto' }}
+          style={{
+            padding: '0.5rem 0.75rem',
+            borderRadius: '10px',
+            border: '1px solid var(--border-medium)',
+            background: '#ffffff',
+            color: 'var(--text-primary)',
+            fontSize: '0.85rem'
+          }}
         />
       </div>
 
-      <div className="vz-table-wrap">
-        <table className="vz-table">
+      <div className="admin-table-wrap">
+        <table className="admin-table">
           <thead>
             <tr>
               <th>Name</th>
@@ -4492,7 +4509,7 @@ function PaymentHistoryAdmin({ logs }) {
           <tbody>
             {pageRows.length === 0 ? (
               <tr>
-                <td colSpan={9} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
+                <td colSpan={9} style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-muted)' }}>
                   No payment records found yet.
                 </td>
               </tr>
@@ -4512,7 +4529,7 @@ function PaymentHistoryAdmin({ logs }) {
                       <span
                         style={{
                           display: 'inline-block',
-                          padding: '0.22rem 0.6rem',
+                          padding: '0.22rem 0.65rem',
                           borderRadius: '999px',
                           fontSize: '0.78rem',
                           fontWeight: 700,
@@ -4526,11 +4543,11 @@ function PaymentHistoryAdmin({ logs }) {
                     <td>
                       <button
                         type="button"
-                        className="vz-icon-btn"
+                        className="btn btn-secondary btn-sm"
                         title="View payment details"
                         onClick={() => setSelectedLog(row)}
                       >
-                        <MoreHorizontal size={16} />
+                        <MoreHorizontal size={15} />
                       </button>
                     </td>
                   </tr>
@@ -4575,7 +4592,7 @@ function PaymentHistoryAdmin({ logs }) {
           <div className="admin-confirm-modal" style={{ maxWidth: '480px', textAlign: 'left' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>Payment Details</h3>
-              <button type="button" className="vz-icon-btn" onClick={() => setSelectedLog(null)}><X size={16} /></button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelectedLog(null)}><X size={15} /></button>
             </div>
             <div style={{ display: 'grid', gap: '0.6rem', fontSize: '0.9rem' }}>
               <div><strong>User:</strong> {selectedLog.user_name || '—'} ({selectedLog.user_email || '—'})</div>
@@ -4593,6 +4610,6 @@ function PaymentHistoryAdmin({ logs }) {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }
