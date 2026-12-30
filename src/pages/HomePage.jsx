@@ -567,6 +567,170 @@ export default function HomePage() {
         </section>
       )}
 
+      <section className="section directory-section home-choose-section">
+        <div className="container">
+          <SectionHeader
+            label="Best AI Tools Directory"
+            title="Choose the Best AI Tools"
+            description="Use our Online AI Tools Directory to filter verified software, compare real plan limits, and pick the right fit without guesswork."
+          />
+          <div className="home-choose-grid">
+            <article className="home-choose-card">
+              <div className="home-choose-top">
+                <span className="home-choose-icon is-indigo"><LayoutGrid size={20} /></span>
+                <span className="home-choose-num">01</span>
+              </div>
+              <small>AI Tools List</small>
+              <h3>Compare features, pricing and limits</h3>
+              <p>Review leading AI tools side by side inside our directory of AI tools and look beyond marketing claims.</p>
+              <Link to="/compare-ai-tools">Explore comparisons <ArrowRight size={15} /></Link>
+            </article>
+            <article className="home-choose-card">
+              <div className="home-choose-top">
+                <span className="home-choose-icon is-teal"><ClipboardCheck size={20} /></span>
+                <span className="home-choose-num">02</span>
+              </div>
+              <small>Guided Finder</small>
+              <h3>Match AI tools to your workflow</h3>
+              <p>Answer two quick questions about your role and budget to shortlist the best AI tools for everyday work.</p>
+              <Link to="/ai-finder">Open AI Finder <ArrowRight size={15} /></Link>
+            </article>
+            <article className="home-choose-card">
+              <div className="home-choose-top">
+                <span className="home-choose-icon is-emerald"><Sparkles size={20} /></span>
+                <span className="home-choose-num">03</span>
+              </div>
+              <small>Free AI Tools</small>
+              <h3>Find AI software with a free plan</h3>
+              <p>Browse free and freemium options in our AI tools directory for writing, coding, research, video and design.</p>
+              <Link to="/free-ai-tools">Browse free tools <ArrowRight size={15} /></Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section directory-section directory-section-alt home-why-section">
+        <div className="container home-why-layout">
+          <div className="home-why-intro">
+            <span className="directory-eyebrow">Why use our directory</span>
+            <h2>Why Use Our Online AI Tools Directory</h2>
+            <p>Built to help professionals, founders and teams discover the best AI tools faster with verified pricing and clear trade-offs.</p>
+            <div className="home-why-actions">
+              <Link to="/categories" className="btn btn-primary btn-sm">Browse categories <ArrowRight size={14} /></Link>
+              <Link to="/submit" className="btn btn-secondary btn-sm">Submit a tool</Link>
+            </div>
+          </div>
+          <div className="home-why-stack">
+            <div className="home-why-item">
+              <span className="home-why-badge is-indigo"><BriefcaseBusiness size={20} /></span>
+              <div>
+                <h3>Organized Directory of AI Tools</h3>
+                <p>Skip dozens of messy tabs. Our curated AI tools list groups verified software by task, industry and real pricing tier.</p>
+              </div>
+            </div>
+            <div className="home-why-item">
+              <span className="home-why-badge is-sky"><CircleDollarSign size={20} /></span>
+              <div>
+                <h3>Upfront Pricing &amp; Free Plan Clarity</h3>
+                <p>See Free, Freemium, Free Trial and Paid plans before signing up so you never hit unexpected paywalls.</p>
+              </div>
+            </div>
+            <div className="home-why-item">
+              <span className="home-why-badge is-violet"><ShieldCheck size={20} /></span>
+              <div>
+                <h3>Independent &amp; Transparent Listings</h3>
+                <p>As a trusted AI tools directory, we separate sponsored placements from organic results and highlight real limitations.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section directory-section home-benefit-section">
+        <div className="container">
+          <div className="home-benefit-head">
+            <span className="directory-eyebrow">Who it is built for</span>
+            <h2>Benefit from AI Tools</h2>
+            <p>Whether you are scaling a business, publishing content or studying, our best AI tools directory helps you pick software that saves hours every week.</p>
+          </div>
+          <div className="home-benefit-grid">
+            <article className="home-benefit-card is-warm">
+              <span className="home-benefit-icon"><BriefcaseBusiness size={20} /></span>
+              <h3>Founders &amp; Business Teams</h3>
+              <p>Automate repetitive admin, support and outreach using vetted AI tools that fit your team budget and security needs.</p>
+              <ul>
+                <li><BadgeCheck size={15} /> Compare per-seat and team pricing</li>
+                <li><BadgeCheck size={15} /> Spot API and workflow integrations</li>
+                <li><BadgeCheck size={15} /> Avoid overlapping subscriptions</li>
+              </ul>
+            </article>
+            <article className="home-benefit-card is-violet">
+              <span className="home-benefit-icon"><Megaphone size={20} /></span>
+              <h3>Writers, Creators &amp; SEO Teams</h3>
+              <p>Find reliable AI tools for drafting, editing, design and video production without sacrificing quality or originality.</p>
+              <ul>
+                <li><BadgeCheck size={15} /> Test top writing and video tools</li>
+                <li><BadgeCheck size={15} /> Check watermark and export rules</li>
+                <li><BadgeCheck size={15} /> Discover niche alternatives fast</li>
+              </ul>
+            </article>
+            <article className="home-benefit-card is-sky">
+              <span className="home-benefit-icon"><GraduationCap size={20} /></span>
+              <h3>Students, Developers &amp; Researchers</h3>
+              <p>Explore coding copilots, citation helpers and study apps from our free AI tools list before paying for a plan.</p>
+              <ul>
+                <li><BadgeCheck size={15} /> Filter zero-cost and freemium tools</li>
+                <li><BadgeCheck size={15} /> Find open-source developer stacks</li>
+                <li><BadgeCheck size={15} /> Compare capabilities in minutes</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section directory-section directory-section-alt home-submit-process-section">
+        <div className="container">
+          <div className="home-submit-process-head">
+            <span className="directory-eyebrow">For AI founders &amp; makers</span>
+            <h2>Submit Your AI Tool to Our Directory</h2>
+            <p>Get your product listed in our Online AI Tools Directory so buyers, teams and creators can discover and compare it.</p>
+          </div>
+          <div className="home-submit-steps">
+            <article className="home-submit-step is-step-1">
+              <span className="home-step-num">1</span>
+              <span className="home-step-icon"><Rocket size={19} /></span>
+              <h3>Submit your product</h3>
+              <p>Share your official website URL, category, core features and transparent pricing details in a few minutes.</p>
+            </article>
+            <span className="home-step-arrow" aria-hidden="true"><ArrowRight size={18} /></span>
+            <article className="home-submit-step is-step-2">
+              <span className="home-step-num">2</span>
+              <span className="home-step-icon"><Camera size={19} /></span>
+              <h3>Pricing &amp; visual check</h3>
+              <p>We verify your live homepage, free plan limits, screenshots and product description for accuracy.</p>
+            </article>
+            <span className="home-step-arrow" aria-hidden="true"><ArrowRight size={18} /></span>
+            <article className="home-submit-step is-step-3">
+              <span className="home-step-num">3</span>
+              <span className="home-step-icon"><ClipboardCheck size={19} /></span>
+              <h3>Directory listing review</h3>
+              <p>Our editorial team reviews strengths, limitations and category placement in our AI tools list.</p>
+            </article>
+            <span className="home-step-arrow" aria-hidden="true"><ArrowRight size={18} /></span>
+            <article className="home-submit-step is-step-4">
+              <span className="home-step-num">4</span>
+              <span className="home-step-icon"><ShieldCheck size={19} /></span>
+              <h3>Go live &amp; reach buyers</h3>
+              <p>Your listing goes live in the Best AI Tools Directory with optional featured or verified placement.</p>
+            </article>
+          </div>
+          <div className="home-submit-process-cta">
+            <Link to="/submit" className="btn btn-primary btn-md">Submit Your AI Tool <ArrowRight size={15} /></Link>
+            <Link to="/pricing" className="btn btn-secondary btn-md">View Listing Plans</Link>
+          </div>
+        </div>
+      </section>
+
       <section className="section directory-section directory-faq-section">
         <div className="container directory-faq-layout">
           <div className="directory-faq-intro">
