@@ -22946,6 +22946,15 @@ main .page-hero-title {
   margin-bottom: 1rem;
 }
 .home-editorial-prose-col p:last-child { margin-bottom: 0; }
+.home-editorial-prose-cta {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--border-subtle);
+}
 .home-editorial-cards {
   position: relative;
   z-index: 10;

@@ -635,10 +635,10 @@ export default function HomePage() {
             <div className="home-editorial-prose-col">
               <p>Instead of writing vague praise, every profile in our Online AI Tools Directory lists both strengths and honest drawbacks. If an app has strict word limits, requires a credit card for a trial, or works better for small teams than solo users, we say so plainly.</p>
               <p>We also keep our Directory of AI Tools practical for everyday buyers, explaining what each tool creates and which comparable alternatives are worth checking before you commit to a monthly bill.</p>
-              <div className="home-why-actions" style={{ marginTop: '1.1rem' }}>
-                <Link to="/categories" className="btn btn-primary btn-sm">Explore AI Tools List <ArrowRight size={14} /></Link>
-                <Link to="/compare-ai-tools" className="btn btn-secondary btn-sm">Compare Tools</Link>
-              </div>
+            </div>
+            <div className="home-editorial-prose-cta">
+              <Link to="/categories" className="btn btn-primary btn-sm">Explore AI Tools List <ArrowRight size={14} /></Link>
+              <Link to="/compare-ai-tools" className="btn btn-secondary btn-sm">Compare Tools</Link>
             </div>
           </div>
           <div className="home-editorial-cards">
