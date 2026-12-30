@@ -621,17 +621,24 @@ export default function HomePage() {
       </section>
 
       <section className="section directory-section directory-section-alt home-editorial-guide-section">
-        <div className="container home-editorial-guide-layout">
-          <div className="home-editorial-guide-copy">
+        <div className="container">
+          <div className="home-benefit-head">
             <span className="directory-eyebrow">How we keep listings useful</span>
             <h2>Inside Our Best AI Tools Directory</h2>
-            <p>New AI apps launch every single day, and plenty of them look great in a short social media clip while falling short during real work. That is why a good directory of AI tools has to do more than collect links.</p>
-            <p>When we add or update a product in our AI tools list, we look at the things you actually care about before signing up: what the free tier really gives you, how much the paid plans cost per month, what file formats you can export, and which tasks the software handles well.</p>
-            <p>Instead of writing vague praise, every profile in our Online AI Tools Directory lists both strengths and honest drawbacks. If an app has strict word limits, requires a credit card for a trial, or works better for small teams than solo users, we say so plainly.</p>
-            <p>We also keep our Directory of AI Tools practical for everyday buyers. Instead of burying you in technical jargon, we explain what each tool creates, what kind of user gets the most value from it, and which comparable alternatives are worth checking before you commit to a monthly bill.</p>
-            <div className="home-why-actions" style={{ marginTop: '1.35rem' }}>
-              <Link to="/categories" className="btn btn-primary btn-sm">Explore AI Tools List <ArrowRight size={14} /></Link>
-              <Link to="/compare-ai-tools" className="btn btn-secondary btn-sm">Compare Tools</Link>
+            <p>More than a list of links—every listing is structured around real pricing, clear capabilities, and honest limitations.</p>
+          </div>
+          <div className="home-editorial-prose-card">
+            <div className="home-editorial-prose-col">
+              <p>New AI apps launch every single day, and plenty of them look great in a short social media clip while falling short during real work. That is why a good directory of AI tools has to do more than collect links.</p>
+              <p>When we add or update a product in our AI tools list, we look at the things you actually care about before signing up: what the free tier really gives you, how much the paid plans cost per month, what file formats you can export, and which tasks the software handles well.</p>
+            </div>
+            <div className="home-editorial-prose-col">
+              <p>Instead of writing vague praise, every profile in our Online AI Tools Directory lists both strengths and honest drawbacks. If an app has strict word limits, requires a credit card for a trial, or works better for small teams than solo users, we say so plainly.</p>
+              <p>We also keep our Directory of AI Tools practical for everyday buyers, explaining what each tool creates and which comparable alternatives are worth checking before you commit to a monthly bill.</p>
+              <div className="home-why-actions" style={{ marginTop: '1.1rem' }}>
+                <Link to="/categories" className="btn btn-primary btn-sm">Explore AI Tools List <ArrowRight size={14} /></Link>
+                <Link to="/compare-ai-tools" className="btn btn-secondary btn-sm">Compare Tools</Link>
+              </div>
             </div>
           </div>
           <div className="home-editorial-cards">
