@@ -1,4 +1,5 @@
 import { neon } from '@neondatabase/serverless';
+import { DRAFT_BLOGS_SEED } from './draftBlogsSeed.js';
 
 let schemaInitialized = false;
 
@@ -152,5 +153,28 @@ export async function ensureSchema(sql) {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  for (const draft of DRAFT_BLOGS_SEED) {
+    await sql`
+      INSERT INTO blog_posts (
+        blog_id, slug, title, excerpt, category, author,
+        published, featured, meta_title, meta_description, extra_json, updated_at
+      )
+      VALUES (
+        ${draft.blogId},
+        ${draft.slug},
+        ${draft.title},
+        ${draft.excerpt},
+        ${draft.category},
+        ${draft.author},
+        ${Boolean(draft.published)},
+        ${Boolean(draft.featured)},
+        ${draft.metaTitle || ''},
+        ${draft.metaDescription || ''},
+        ${JSON.stringify(draft.extra || {})}::jsonb,
+        NOW()
+      )
+      ON CONFLICT (blog_id) DO NOTHING
+    `;
+  }
   schemaInitialized = true;
 }
