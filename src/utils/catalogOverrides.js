@@ -77,13 +77,49 @@ export async function loadCatalogOverrides() {
 }
 
 const LOCAL_SCREENSHOT_BY_SLUG = {
+  'adobe-express': '/assets/tools/adobe-express.webp',
+  'adobe-firefly': '/assets/tools/adobe-firefly.webp',
+  ahrefs: '/assets/tools/ahrefs.webp',
+  canva: '/assets/tools/canva.webp',
+  chatgpt: '/assets/tools/chatgpt.webp',
+  claude: '/assets/tools/claude.webp',
+  'clickup-brain': '/assets/tools/clickup-brain.webp',
+  consensus: '/assets/tools/consensus.webp',
   copyleaks: '/assets/tools/copyleaks.webp',
-  quillbot: '/assets/tools/quillbot.webp'
+  cursor: '/assets/tools/cursor.webp',
+  elicit: '/assets/tools/elicit.webp',
+  gamma: '/assets/tools/gamma.webp',
+  'github-copilot': '/assets/tools/github-copilot.webp',
+  'google-gemini': '/assets/tools/google-gemini.webp',
+  gptzero: '/assets/tools/gptzero.webp',
+  'humanizechecker-si': '/assets/tools/humanizechecker-si.webp',
+  'hypotenuse-ai': '/assets/tools/hypotenuse-ai.webp',
+  instantly: '/assets/tools/instantly.webp',
+  jasper: '/assets/tools/jasper.webp',
+  khanmigo: '/assets/tools/khanmigo.webp',
+  later: '/assets/tools/later.webp',
+  lavender: '/assets/tools/lavender.webp',
+  make: '/assets/tools/make.webp',
+  midjourney: '/assets/tools/midjourney.webp',
+  'notion-ai': '/assets/tools/notion-ai.webp',
+  'presentations-ai': '/assets/tools/presentations-ai.webp',
+  quillbot: '/assets/tools/quillbot.webp',
+  quizlet: '/assets/tools/quizlet.webp',
+  semrush: '/assets/tools/semrush.webp',
+  'shopify-magic': '/assets/tools/shopify-magic.webp',
+  'sprout-social': '/assets/tools/sprout-social.webp',
+  suno: '/assets/tools/suno.webp',
+  tableau: '/assets/tools/tableau.webp',
+  thoughtspot: '/assets/tools/thoughtspot.webp',
+  udio: '/assets/tools/udio.webp',
+  'wix-ai': '/assets/tools/wix-ai.webp',
+  writesonic: '/assets/tools/writesonic.webp',
+  zapier: '/assets/tools/zapier.webp'
 };
 
 function resolveToolScreenshot(rawScreenshot, websiteUrl, slug = '') {
   const cleaned = typeof rawScreenshot === 'string' ? rawScreenshot.trim() : '';
-  if (cleaned) return cleaned;
+  if (cleaned && !/\.svg(\?.*)?$/i.test(cleaned)) return cleaned;
   const key = String(slug || '').trim().toLowerCase();
   if (key && LOCAL_SCREENSHOT_BY_SLUG[key]) {
     return LOCAL_SCREENSHOT_BY_SLUG[key];
