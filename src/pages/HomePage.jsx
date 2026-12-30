@@ -385,7 +385,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section home-pricing-browse-section" id="pricing">
+      <section className="section directory-section directory-section-alt home-pricing-browse-section" id="pricing">
         <div className="container">
           <SectionHeader label="Free AI Tools Directory & Plans" title="Browse free and paid AI tools by budget" description="Compare free, freemium, paid and trial options before choosing a software plan." to="/free-ai-tools" action="View free tools" />
           <div className="home-pricing-browse-grid">
@@ -406,6 +406,15 @@ export default function HomePage() {
                 </Link>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section directory-section home-tasks-section">
+        <div className="container">
+          <SectionHeader label="Start with your goal" title="What do you want to achieve?" description="Choose a task to compare AI tools designed for that type of work." />
+          <div className="grid-tasks home-task-grid">
+            {tasks.map(task => <TaskCard key={task.id} task={task} />)}
           </div>
         </div>
       </section>
@@ -452,36 +461,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section directory-section-alt home-guides-section">
-        <div className="container">
-          <SectionHeader label="Make a confident choice" title="Independent guides and AI tool comparisons" description="Understand features, pricing, privacy considerations and workflow fit before choosing software." to="/blog" action="View all guides" />
-          <div className="home-guide-grid">
-            <Link to="/compare-ai-tools" className="home-guide-card">
-              <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>01</small></div>
-              <span>Comparison</span><h3>Compare features, pricing and limitations</h3><p>Review leading tools side by side and look beyond product marketing claims.</p><b>Explore comparisons <ArrowRight size={16} /></b>
-            </Link>
-            <Link to="/blog" className="home-guide-card">
-              <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>02</small></div>
-              <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
-            </Link>
-            <Link to="/free-ai-tools" className="home-guide-card">
-              <div className="home-guide-card-top"><i><Sparkles size={23} /></i><small>03</small></div>
-              <span>Free tools</span><h3>Find AI software with a free plan</h3><p>Browse free and freemium options for development, content, research, marketing and design.</p><b>Browse free tools <ArrowRight size={16} /></b>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section directory-section home-tasks-section">
-        <div className="container">
-          <SectionHeader label="Start with your goal" title="What do you want to achieve?" description="Choose a task to compare AI tools designed for that type of work." />
-          <div className="grid-tasks home-task-grid">
-            {tasks.map(task => <TaskCard key={task.id} task={task} />)}
-          </div>
-        </div>
-      </section>
-
-      <section className="section directory-section home-latest-section">
+      <section className="section directory-section directory-section-alt home-latest-section">
         <div className="container">
           <SectionHeader label="New to the directory" title="Recently added AI tools" description="Explore new software listings and recently published product updates." to="/new-ai-tools" action="View new tools" />
           <div className="directory-latest-list">
@@ -501,27 +481,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section home-about-section">
-        <div className="container home-about-directory">
-          <div className="home-about-heading">
-            <span className="directory-eyebrow">About the directory</span>
-            <h2>What is Online AI Tools Directory?</h2>
-            <p className="home-about-kicker">A practical way for professionals and businesses to compare AI software.</p>
-            <div className="home-about-highlights">
-              <div><ShieldCheck size={20} /><span><strong>Independent by design</strong><small>Paid promotion never changes organic results.</small></span></div>
-              <div><ClipboardCheck size={20} /><span><strong>Built for comparison</strong><small>Compare tools by task, role, use case and pricing.</small></span></div>
-            </div>
-          </div>
-          <div className="home-about-copy">
-            <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
-            <p>Online AI Tools Directory is an independent AI tools website and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
-            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model, including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
-            <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
-            <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>
-          </div>
-        </div>
-      </section>
-
       <section className="section directory-section home-comparison-section">
         <div className="container">
           <SectionHeader label="Compare AI software" title="Compare leading AI tools side by side" description="Review features, pricing, strengths and limitations before choosing a product." to="/compare-ai-tools" action="View all comparisons" />
@@ -534,6 +493,26 @@ export default function HomePage() {
                 <b>View comparison <ArrowRight size={14} /></b>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section directory-section directory-section-alt home-guides-section">
+        <div className="container">
+          <SectionHeader label="Best AI Tools Directory" title="Choose the Best AI Tools" description="Use our Online AI Tools Directory to compare features, check real pricing, and pick the right AI tools for your workflow." to="/blog" action="View all guides" />
+          <div className="home-guide-grid">
+            <Link to="/compare-ai-tools" className="home-guide-card">
+              <div className="home-guide-card-top"><i><LayoutGrid size={23} /></i><small>01</small></div>
+              <span>AI Tools List</span><h3>Compare features, pricing and limitations</h3><p>Review leading AI tools side by side inside our directory of AI tools and look beyond marketing claims.</p><b>Explore comparisons <ArrowRight size={16} /></b>
+            </Link>
+            <Link to="/blog" className="home-guide-card">
+              <div className="home-guide-card-top"><i><ClipboardCheck size={23} /></i><small>02</small></div>
+              <span>Buying guide</span><h3>How to choose AI software for work</h3><p>Use a practical checklist covering output quality, privacy, pricing, support and workflow fit.</p><b>Read the guide <ArrowRight size={16} /></b>
+            </Link>
+            <Link to="/free-ai-tools" className="home-guide-card">
+              <div className="home-guide-card-top"><i><Sparkles size={23} /></i><small>03</small></div>
+              <span>Free AI Tools</span><h3>Find AI software with a free plan</h3><p>Browse free and freemium options for development, content, research, marketing and design.</p><b>Browse free tools <ArrowRight size={16} /></b>
+            </Link>
           </div>
         </div>
       </section>
@@ -567,49 +546,28 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="section directory-section home-choose-section">
-        <div className="container">
-          <SectionHeader
-            label="Best AI Tools Directory"
-            title="Choose the Best AI Tools"
-            description="Use our Online AI Tools Directory to filter verified software, compare real plan limits, and pick the right fit without guesswork."
-          />
-          <div className="home-choose-grid">
-            <article className="home-choose-card">
-              <div className="home-choose-top">
-                <span className="home-choose-icon is-indigo"><LayoutGrid size={20} /></span>
-                <span className="home-choose-num">01</span>
-              </div>
-              <small>AI Tools List</small>
-              <h3>Compare features, pricing and limits</h3>
-              <p>Review leading AI tools side by side inside our directory of AI tools and look beyond marketing claims.</p>
-              <Link to="/compare-ai-tools">Explore comparisons <ArrowRight size={15} /></Link>
-            </article>
-            <article className="home-choose-card">
-              <div className="home-choose-top">
-                <span className="home-choose-icon is-teal"><ClipboardCheck size={20} /></span>
-                <span className="home-choose-num">02</span>
-              </div>
-              <small>Guided Finder</small>
-              <h3>Match AI tools to your workflow</h3>
-              <p>Answer two quick questions about your role and budget to shortlist the best AI tools for everyday work.</p>
-              <Link to="/ai-finder">Open AI Finder <ArrowRight size={15} /></Link>
-            </article>
-            <article className="home-choose-card">
-              <div className="home-choose-top">
-                <span className="home-choose-icon is-emerald"><Sparkles size={20} /></span>
-                <span className="home-choose-num">03</span>
-              </div>
-              <small>Free AI Tools</small>
-              <h3>Find AI software with a free plan</h3>
-              <p>Browse free and freemium options in our AI tools directory for writing, coding, research, video and design.</p>
-              <Link to="/free-ai-tools">Browse free tools <ArrowRight size={15} /></Link>
-            </article>
+      <section className="section directory-section directory-section-alt home-about-section">
+        <div className="container home-about-directory">
+          <div className="home-about-heading">
+            <span className="directory-eyebrow">About the directory</span>
+            <h2>What is Online AI Tools Directory?</h2>
+            <p className="home-about-kicker">A practical way for professionals and businesses to compare AI software.</p>
+            <div className="home-about-highlights">
+              <div><ShieldCheck size={20} /><span><strong>Independent by design</strong><small>Paid promotion never changes organic results.</small></span></div>
+              <div><ClipboardCheck size={20} /><span><strong>Built for comparison</strong><small>Compare tools by task, role, use case and pricing.</small></span></div>
+            </div>
+          </div>
+          <div className="home-about-copy">
+            <span className="home-about-copy-label"><Sparkles size={15} /> Better software decisions</span>
+            <p>Online AI Tools Directory is an independent AI tools website and comparison platform for professionals, freelancers and businesses in the United States, United Kingdom and other English-speaking markets.</p>
+            <p>Our AI tools directory list organizes the best AI tools by task, category, role and pricing model, including a dedicated free AI tools directory. Product details come from official sources or founder submissions, while hands-on reviews are published separately.</p>
+            <p>Features, regional availability and prices in US dollars or pounds sterling can change. Always confirm current commercial terms on the provider's official website before purchasing.</p>
+            <div className="home-about-actions"><Link to="/about">Learn about our standards <ArrowRight size={15} /></Link><Link to="/contact">Suggest a correction <ArrowRight size={15} /></Link></div>
           </div>
         </div>
       </section>
 
-      <section className="section directory-section directory-section-alt home-why-section">
+      <section className="section directory-section home-why-section">
         <div className="container home-why-layout">
           <div className="home-why-intro">
             <span className="directory-eyebrow">Why use our directory</span>
@@ -646,7 +604,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section home-benefit-section">
+      <section className="section directory-section directory-section-alt home-benefit-section">
         <div className="container">
           <div className="home-benefit-head">
             <span className="directory-eyebrow">Who it is built for</span>
@@ -688,7 +646,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section directory-section-alt home-submit-process-section">
+      <section className="section directory-section home-submit-process-section">
         <div className="container">
           <div className="home-submit-process-head">
             <span className="directory-eyebrow">For AI founders &amp; makers</span>
@@ -731,7 +689,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section directory-faq-section">
+      <section className="section directory-section directory-section-alt directory-faq-section">
         <div className="container directory-faq-layout">
           <div className="directory-faq-intro">
             <span className="directory-eyebrow">Common questions</span>
