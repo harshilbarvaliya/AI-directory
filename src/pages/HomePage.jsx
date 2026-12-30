@@ -517,36 +517,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {(blogsLoading || latestBlogs.length > 0) && (
-        <section className="section directory-section home-blog-section">
-          <div className="container">
-            <SectionHeader
-              label="From the blog"
-              title="Latest AI guides & tool reviews"
-              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
-              to="/blog"
-              action="View all posts"
-            />
-            <div className="blog-related-grid">
-              {latestBlogs.length > 0 ? latestBlogs.map(article => (
-                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
-                  <BlogVisual article={article} />
-                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
-                  <strong>{article.title}</strong>
-                  {(article.intro || article.excerpt) && (
-                    <p>{article.intro || article.excerpt}</p>
-                  )}
-                  <b>Read article <ArrowRight size={14} /></b>
-                </Link>
-              )) : Array.from({ length: 3 }, (_, idx) => (
-                <div className="blog-related-card home-blog-card is-skeleton" aria-hidden="true" key={`blog-skel-${idx}`} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section directory-section directory-section-alt home-about-section">
+      <section className="section directory-section home-about-section">
         <div className="container home-about-directory">
           <div className="home-about-heading">
             <span className="directory-eyebrow">About the directory</span>
@@ -567,7 +538,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section home-why-section">
+      <section className="section directory-section directory-section-alt home-why-section">
         <div className="container home-why-layout">
           <div className="home-why-intro">
             <span className="directory-eyebrow">Why use our directory</span>
@@ -604,7 +575,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section directory-section-alt home-benefit-section">
+      <section className="section directory-section home-benefit-section">
         <div className="container">
           <div className="home-benefit-head">
             <span className="directory-eyebrow">Who it is built for</span>
@@ -646,7 +617,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section home-submit-process-section">
+      <section className="section directory-section directory-section-alt home-submit-process-section">
         <div className="container">
           <div className="home-submit-process-head">
             <span className="directory-eyebrow">For AI founders &amp; makers</span>
@@ -689,7 +660,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section directory-section directory-section-alt directory-faq-section">
+      <section className="section directory-section directory-faq-section">
         <div className="container directory-faq-layout">
           <div className="directory-faq-intro">
             <span className="directory-eyebrow">Common questions</span>
@@ -716,6 +687,35 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {(blogsLoading || latestBlogs.length > 0) && (
+        <section className="section directory-section directory-section-alt home-blog-section">
+          <div className="container">
+            <SectionHeader
+              label="From the blog"
+              title="Latest AI guides & tool reviews"
+              description="In-depth reviews, feature comparisons, and practical workflows from our editorial team."
+              to="/blog"
+              action="View all posts"
+            />
+            <div className="blog-related-grid">
+              {latestBlogs.length > 0 ? latestBlogs.map(article => (
+                <Link to={`/blog/${article.slug}`} className="blog-related-card home-blog-card" key={article.slug}>
+                  <BlogVisual article={article} />
+                  <span>{article.category}{article.readTime ? ` · ${article.readTime}` : ''}</span>
+                  <strong>{article.title}</strong>
+                  {(article.intro || article.excerpt) && (
+                    <p>{article.intro || article.excerpt}</p>
+                  )}
+                  <b>Read article <ArrowRight size={14} /></b>
+                </Link>
+              )) : Array.from({ length: 3 }, (_, idx) => (
+                <div className="blog-related-card home-blog-card is-skeleton" aria-hidden="true" key={`blog-skel-${idx}`} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
     </div>
   );
