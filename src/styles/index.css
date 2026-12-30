@@ -22926,34 +22926,10 @@ main .page-hero-title {
   .home-step-arrow { display: none; }
 }
 
-.home-editorial-prose-card {
+.home-editorial-guide-section .container,
+.home-playbook-section .container {
   position: relative;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.25rem;
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: 22px;
-  padding: 2.25rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.05);
-}
-.home-editorial-prose-col p {
-  font-size: 0.96rem;
-  line-height: 1.7;
-  color: var(--text-secondary);
-  margin-bottom: 1rem;
-}
-.home-editorial-prose-col p:last-child { margin-bottom: 0; }
-.home-editorial-prose-cta {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--border-subtle);
+  z-index: 20;
 }
 .home-editorial-cards {
   position: relative;
