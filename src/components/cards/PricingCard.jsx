@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
+import { parsePriceNumber, trackEvent } from '../../utils/analytics';
 
 export default function PricingCard({ plan }) {
   return (
@@ -67,6 +68,15 @@ export default function PricingCard({ plan }) {
         style={{ width: '100%', marginBottom: '1.75rem' }}
         icon={ArrowRight}
         iconPosition="right"
+        onClick={() =>
+          trackEvent('select_plan', {
+            plan_id: plan.id,
+            plan_name: plan.name,
+            value: parsePriceNumber(plan.price),
+            currency: 'USD',
+            source_page: typeof window !== 'undefined' ? window.location.pathname : ''
+          })
+        }
       >
         {plan.cta}
       </Button>
@@ -157,6 +167,15 @@ export function PricingGrid({ plans = [], style = {} }) {
                 size="lg"
                 icon={ArrowRight}
                 iconPosition="right"
+                onClick={() =>
+                  trackEvent('select_plan', {
+                    plan_id: bannerPlan.id,
+                    plan_name: bannerPlan.name,
+                    value: parsePriceNumber(bannerPlan.price),
+                    currency: 'USD',
+                    source_page: typeof window !== 'undefined' ? window.location.pathname : ''
+                  })
+                }
               >
                 {bannerPlan.cta}
               </Button>

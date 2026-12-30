@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../../utils/api';
+import { trackEvent } from '../../utils/analytics';
 
 let sdkPromise = null;
 let loadedClientId = '';
@@ -43,6 +44,8 @@ function loadPayPalSdk(clientId) {
 
 export default function PayPalCheckoutButton({
   planId,
+  planName = '',
+  planPrice = 0,
   disabled = false,
   onValidate,
   onSuccess,
@@ -109,6 +112,23 @@ export default function PayPalCheckoutButton({
           },
           createOrder: async () => {
             setProcessing(true);
+            trackEvent('begin_checkout', {
+              plan_id: planId,
+              plan_name: planName || planId,
+              value: Number(planPrice) || 0,
+              currency: 'USD',
+              payment_method: 'paypal',
+              ecommerce: {
+                currency: 'USD',
+                value: Number(planPrice) || 0,
+                items: [{
+                  item_id: planId,
+                  item_name: planName || planId,
+                  price: Number(planPrice) || 0,
+                  quantity: 1
+                }]
+              }
+            });
             try {
               const res = await apiFetch('/api/submissions', {
                 method: 'POST',
@@ -141,17 +161,42 @@ export default function PayPalCheckoutButton({
               }
               callbacksRef.current.onSuccess?.(res.payment);
             } catch (err) {
-              callbacksRef.current.onError?.(err.message || 'PayPal payment verification failed.');
+              const reason = err.message || 'PayPal payment verification failed.';
+              trackEvent('payment_failed', {
+                plan_id: planId,
+                plan_name: planName || planId,
+                value: Number(planPrice) || 0,
+                currency: 'USD',
+                payment_status: 'failed',
+                reason
+              });
+              callbacksRef.current.onError?.(reason);
             } finally {
               setProcessing(false);
             }
           },
           onCancel: () => {
             setProcessing(false);
+            trackEvent('payment_cancelled', {
+              plan_id: planId,
+              plan_name: planName || planId,
+              value: Number(planPrice) || 0,
+              currency: 'USD',
+              payment_status: 'cancelled'
+            });
           },
           onError: (err) => {
             setProcessing(false);
-            callbacksRef.current.onError?.(err?.message || 'PayPal checkout encountered an error.');
+            const reason = err?.message || 'PayPal checkout encountered an error.';
+            trackEvent('payment_failed', {
+              plan_id: planId,
+              plan_name: planName || planId,
+              value: Number(planPrice) || 0,
+              currency: 'USD',
+              payment_status: 'failed',
+              reason
+            });
+            callbacksRef.current.onError?.(reason);
           }
         });
 

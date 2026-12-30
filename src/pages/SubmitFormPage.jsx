@@ -7,6 +7,7 @@ import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { useCatalogData, usePricingPlans } from '../utils/catalogOverrides';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
+import { parsePriceNumber, setUserIdentity, trackEvent } from '../utils/analytics';
 
 const PRICING_OPTIONS = ['Free', 'Freemium', 'Free Trial', 'Paid'];
 
@@ -261,6 +262,8 @@ export default function SubmitFormPage() {
     if (!validateForm()) return;
     setSubmitting(true);
     setError('');
+    const activeReceipt = receiptOverride || paymentReceipt || null;
+    const planValue = parsePriceNumber(selectedPlanObj?.price);
     try {
       await apiFetch('/api/submissions', {
         method: 'POST',
@@ -268,8 +271,16 @@ export default function SubmitFormPage() {
           ...formData,
           freeTrial: formData.pricingModel === 'Free Trial',
           faqs: formData.faqs.filter(f => f.q.trim() || f.a.trim()),
-          payment: receiptOverride || paymentReceipt || null
+          payment: activeReceipt
         })
+      });
+      trackEvent('tool_submitted', {
+        plan_id: formData.selectedPlan,
+        plan_name: selectedPlanObj?.name || formData.selectedPlan,
+        value: activeReceipt ? Number(activeReceipt.amount || planValue) : planValue,
+        currency: activeReceipt?.currency || 'USD',
+        payment_status: activeReceipt ? 'paid' : 'unpaid',
+        category: formData.category || ''
       });
       navigate('/submit/success');
     } catch (err) {
@@ -836,10 +847,34 @@ export default function SubmitFormPage() {
             ) : (
               <PayPalCheckoutButton
                 planId={formData.selectedPlan}
+                planName={selectedPlanObj?.name || formData.selectedPlan}
+                planPrice={parsePriceNumber(selectedPlanObj?.price)}
                 disabled={!formData.consentTerms || submitting}
                 onConfigLoaded={(available) => setPaypalAvailable(available)}
                 onValidate={validateForm}
                 onSuccess={(receipt) => {
+                  const paidValue = Number(receipt?.amount || parsePriceNumber(selectedPlanObj?.price));
+                  const planName = selectedPlanObj?.name || formData.selectedPlan;
+                  trackEvent('purchase', {
+                    transaction_id: receipt?.orderId || '',
+                    value: paidValue,
+                    currency: receipt?.currency || 'USD',
+                    plan_id: formData.selectedPlan,
+                    plan_name: planName,
+                    payment_method: 'paypal',
+                    payment_status: 'passed',
+                    ecommerce: {
+                      transaction_id: receipt?.orderId || '',
+                      value: paidValue,
+                      currency: receipt?.currency || 'USD',
+                      items: [{
+                        item_id: formData.selectedPlan,
+                        item_name: planName,
+                        price: paidValue,
+                        quantity: 1
+                      }]
+                    }
+                  });
                   setPaymentReceipt(receipt);
                   submitTool(receipt);
                 }}

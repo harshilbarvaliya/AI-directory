@@ -8,6 +8,8 @@ import PageBreadcrumb, { hasCustomBreadcrumb } from '../common/PageBreadcrumb';
 import { useLocation } from 'react-router-dom';
 import { getFooterCta } from '../../data/footerCta';
 import { isAdminHost } from '../../utils/adminHost';
+import { getLocalSession } from '../../utils/api';
+import { setUserIdentity, trackEvent } from '../../utils/analytics';
 
 export default function Layout({ children }) {
   const { pathname, hash } = useLocation();
@@ -33,6 +35,19 @@ export default function Layout({ children }) {
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash]);
+
+  React.useEffect(() => {
+    if (isAdmin) return;
+    const session = getLocalSession();
+    if (session?.id) {
+      setUserIdentity(session);
+      trackEvent('logged_in_page_view', {
+        page_path: pathname,
+        user_id: String(session.id),
+        user_role: session.role || 'user'
+      });
+    }
+  }, [pathname, isAdmin]);
 
   React.useEffect(() => {
     const compactQuery = window.matchMedia('(max-width: 767px), (prefers-reduced-motion: reduce)');

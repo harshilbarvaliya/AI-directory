@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
+import { setUserIdentity, trackEvent } from '../utils/analytics';
 
 export default function SignUpPage() {
   const [role, setRole] = useState('user');
@@ -29,6 +30,12 @@ export default function SignUpPage() {
         body: JSON.stringify({ name, email, password, role })
       });
       setLocalSession(result.user);
+      setUserIdentity(result.user);
+      trackEvent('sign_up', {
+        method: 'email',
+        user_id: result.user?.id ? String(result.user.id) : undefined,
+        user_role: result.user?.role || role
+      });
       navigate(safeNext);
     } catch (err) {
       setError(err.message || 'Unable to create account.');

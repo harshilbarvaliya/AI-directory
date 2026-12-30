@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import Button from '../components/common/Button';
 import { apiFetch, setLocalSession } from '../utils/api';
+import { setUserIdentity, trackEvent } from '../utils/analytics';
 import { ADMIN_SITE_URL, isAdminHost } from '../utils/adminHost';
 
 export default function LoginPage() {
@@ -35,6 +36,12 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password })
       });
       setLocalSession(result.user);
+      setUserIdentity(result.user);
+      trackEvent('login', {
+        method: 'email',
+        user_id: result.user?.id ? String(result.user.id) : undefined,
+        user_role: result.user?.role || 'user'
+      });
       if (isAdminHost()) {
         if (result.user?.role !== 'admin') {
           setError('Admin account required for admin.onlineaitoolsdirectory.com.');
