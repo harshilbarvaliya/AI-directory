@@ -3,33 +3,82 @@ import { useParams, Link } from 'react-router-dom';
 import { GitCompare, ChevronRight, Check, X, Star, ExternalLink } from 'lucide-react';
 import Button from '../components/common/Button';
 import NotFoundPage from './NotFoundPage';
-import { comparisons, tools } from '../data/mockData';
-import { loadCatalogOverrides, mergeToolOverride } from '../utils/catalogOverrides';
+import { comparisons } from '../data/mockData';
+import { getCachedCatalogOverrides, getMergedToolsList, loadCatalogOverrides } from '../utils/catalogOverrides';
 
 export default function ToolVsToolPage() {
   const { compareSlug = '' } = useParams();
-  const [overrides, setOverrides] = useState({ toolMap: null, flagMap: null });
+  const [overrides, setOverrides] = useState(() => {
+    const cached = getCachedCatalogOverrides();
+    return cached?.toolMap ? { toolMap: cached.toolMap, flagMap: cached.flagMap || {} } : { toolMap: null, flagMap: null };
+  });
+  const [singleReady, setSingleReady] = useState(false);
+
+  const comp = comparisons.find(c => c.slug === compareSlug);
+  const [rawSlugA = '', rawSlugB = ''] = compareSlug.split('-vs-');
+  const slugA = comp?.toolASlug || rawSlugA;
+  const slugB = comp?.toolBSlug || rawSlugB;
 
   useEffect(() => {
     let cancelled = false;
+    setSingleReady(false);
+
+    Promise.all([
+      slugA ? fetch(`/api/catalog-overrides?tool=${encodeURIComponent(slugA)}`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
+      slugB ? fetch(`/api/catalog-overrides?tool=${encodeURIComponent(slugB)}`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null
+    ]).then(([resA, resB]) => {
+      if (cancelled) return;
+      const incomingTools = {};
+      const incomingFlags = {};
+      for (const payload of [resA, resB]) {
+        for (const item of payload?.toolOverrides || []) incomingTools[item.tool_id] = item;
+        for (const item of payload?.toolFlags || []) incomingFlags[item.tool_id] = item;
+      }
+      if (Object.keys(incomingTools).length > 0) {
+        setOverrides((prev) => ({
+          toolMap: { ...(prev.toolMap || {}), ...incomingTools },
+          flagMap: { ...(prev.flagMap || {}), ...incomingFlags }
+        }));
+      }
+      setSingleReady(true);
+    });
+
     loadCatalogOverrides().then((data) => {
-      if (!cancelled) setOverrides({ toolMap: data.toolMap, flagMap: data.flagMap });
+      if (cancelled) return;
+      setOverrides((prev) => ({
+        toolMap: { ...(data.toolMap || {}), ...(prev.toolMap || {}) },
+        flagMap: { ...(data.flagMap || {}), ...(prev.flagMap || {}) }
+      }));
     });
     return () => { cancelled = true; };
-  }, []);
+  }, [slugA, slugB]);
 
-  const comp = comparisons.find(c => c.slug === compareSlug);
+  const mergedTools = useMemo(
+    () => getMergedToolsList(overrides.toolMap, overrides.flagMap),
+    [overrides]
+  );
 
-  const [slugA, slugB] = compareSlug.split('-vs-');
-  const baseA =
-    (comp ? tools.find(t => t.slug === comp.toolASlug || t.name.toLowerCase() === comp.toolA.toLowerCase()) : null) ||
-    tools.find(t => t.slug === slugA);
-  const baseB =
-    (comp ? tools.find(t => t.slug === comp.toolBSlug || t.name.toLowerCase() === comp.toolB.toLowerCase()) : null) ||
-    tools.find(t => t.slug === slugB);
+  const toolA = useMemo(
+    () =>
+      mergedTools.find(t => t.slug === slugA || t.id === slugA || (comp && t.name.toLowerCase() === comp.toolA.toLowerCase())) ||
+      null,
+    [mergedTools, slugA, comp]
+  );
+  const toolB = useMemo(
+    () =>
+      mergedTools.find(t => t.slug === slugB || t.id === slugB || (comp && t.name.toLowerCase() === comp.toolB.toLowerCase())) ||
+      null,
+    [mergedTools, slugB, comp]
+  );
 
-  const toolA = useMemo(() => mergeToolOverride(baseA, overrides.toolMap, overrides.flagMap), [baseA, overrides]);
-  const toolB = useMemo(() => mergeToolOverride(baseB, overrides.toolMap, overrides.flagMap), [baseB, overrides]);
+  if ((!toolA || !toolB) && (!singleReady || overrides.toolMap === null)) {
+    return (
+      <div className="route-loader" role="status" aria-live="polite" style={{ minHeight: '55vh' }}>
+        <span className="route-loader-spinner" aria-hidden="true" />
+        <span>Loading comparison…</span>
+      </div>
+    );
+  }
 
   if (!toolA || !toolB || toolA.id === toolB.id) {
     return <NotFoundPage />;

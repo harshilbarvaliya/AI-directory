@@ -762,25 +762,25 @@ export const comparisons = [
     badge: "Developer Trending"
   },
   {
-    id: "midjourney-vs-flux",
-    slug: "midjourney-vs-flux-1",
-    toolA: "Midjourney v6",
-    toolB: "Flux.1",
+    id: "midjourney-vs-adobe-firefly",
+    slug: "midjourney-vs-adobe-firefly",
+    toolA: "Midjourney",
+    toolB: "Adobe Firefly",
     toolASlug: "midjourney",
-    toolBSlug: "flux-1",
+    toolBSlug: "adobe-firefly",
     category: "Image & Design",
-    summary: "Flux.1 has remarkable prompt adherence and text spelling; Midjourney offers richer painterly aesthetics and community upscaling.",
+    summary: "Midjourney excels at artistic styles and rich detail; Adobe Firefly offers commercial-safe generation integrated inside Creative Cloud.",
     badge: "Hot Match"
   },
   {
-    id: "elevenlabs-vs-descript",
-    slug: "elevenlabs-vs-descript",
-    toolA: "ElevenLabs",
-    toolB: "Descript",
-    toolASlug: "elevenlabs",
-    toolBSlug: "descript",
-    category: "Audio & Voice",
-    summary: "ElevenLabs is the undisputed leader for synthetic voice cloning; Descript is the best all-in-one text-based audio/video editor.",
+    id: "udio-vs-suno",
+    slug: "udio-vs-suno",
+    toolA: "Udio",
+    toolB: "Suno",
+    toolASlug: "udio",
+    toolBSlug: "suno",
+    category: "Audio & Music",
+    summary: "Compare Udio and Suno for full-track AI music creation, vocal realism, remix controls, and commercial licensing.",
     badge: "Creator Stack"
   }
 ];

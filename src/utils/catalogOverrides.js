@@ -76,9 +76,18 @@ export async function loadCatalogOverrides() {
   return cachedPromise;
 }
 
-function resolveToolScreenshot(rawScreenshot, websiteUrl) {
+const LOCAL_SCREENSHOT_BY_SLUG = {
+  copyleaks: '/assets/tools/copyleaks.webp',
+  quillbot: '/assets/tools/quillbot.webp'
+};
+
+function resolveToolScreenshot(rawScreenshot, websiteUrl, slug = '') {
   const cleaned = typeof rawScreenshot === 'string' ? rawScreenshot.trim() : '';
   if (cleaned) return cleaned;
+  const key = String(slug || '').trim().toLowerCase();
+  if (key && LOCAL_SCREENSHOT_BY_SLUG[key]) {
+    return LOCAL_SCREENSHOT_BY_SLUG[key];
+  }
   const site = typeof websiteUrl === 'string' ? websiteUrl.trim() : '';
   if (site && /^https?:\/\//i.test(site)) {
     return `https://s0.wp.com/mshots/v1/${encodeURIComponent(site)}?w=400`;
@@ -153,7 +162,7 @@ export function mergeToolOverride(tool, toolMap, flagMap) {
     logo: resolveLocalLogoUrl(isRemovedBase64Logo ? tool.logo : (ex.logo || tool.logo)),
     logoMeta: sanitizedLogoMeta,
     screenshotMeta: sanitizedScreenshotMeta,
-    screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl),
+    screenshot: resolveToolScreenshot(ex.screenshot ?? tool.screenshot, resolvedWebsiteUrl, ex.slug || tool.slug || tool.id),
     name: o?.name || tool.name,
     tagline: o?.tagline || tool.tagline,
     shortDescription: o?.short_description || tool.shortDescription,
@@ -210,7 +219,7 @@ export function getMergedToolsList(toolMap, flagMap) {
         notIdealFor: ex.notIdealFor || '',
         websiteUrl: ex.websiteUrl || '',
         ...ex,
-        screenshot: resolveToolScreenshot(ex.screenshot, ex.websiteUrl),
+        screenshot: resolveToolScreenshot(ex.screenshot, ex.websiteUrl, ex.slug || id),
         name: o.name || o.tool_id,
         tagline: o.tagline || '',
         shortDescription: o.short_description || '',
