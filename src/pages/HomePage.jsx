@@ -678,41 +678,59 @@ export default function HomePage() {
 
       <section className="section directory-section home-playbook-section">
         <div className="container">
-          <div className="home-benefit-head">
+          <div className="home-benefit-head" style={{ maxWidth: '820px' }}>
             <span className="directory-eyebrow">10-minute buyer routine</span>
             <h2>How to Pick the Best AI Tools for Your Work</h2>
             <p>You do not need to test twenty apps to build a reliable stack. Follow this simple three-step routine inside our AI Tools Directory to make a confident pick in ten minutes.</p>
           </div>
           <div className="home-playbook-grid">
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Step 01</span>
+            <article className="home-playbook-card is-step">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step">Step 01</span>
+                <span className="home-playbook-icon"><LayoutGrid size={17} /></span>
+              </div>
               <h3>Start With One Clear Task</h3>
               <p>Skip broad searches like "best AI app" and name the exact job you want help with—such as drafting cold emails, editing short videos, checking code, or summarizing research PDFs. Then open that specific category in our directory of AI tools to see software built for that exact job.</p>
             </article>
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Step 02</span>
+            <article className="home-playbook-card is-step">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step">Step 02</span>
+                <span className="home-playbook-icon"><CircleDollarSign size={17} /></span>
+              </div>
               <h3>Filter by Budget and Limits</h3>
               <p>Decide upfront whether you want a zero-cost app, a freemium plan to test at your own pace, or a paid business plan. Checking starting prices, watermark rules, and export formats right inside our AI tools list eliminates bad fits immediately and saves you from surprise paywalls.</p>
             </article>
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Step 03</span>
+            <article className="home-playbook-card is-step">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step">Step 03</span>
+                <span className="home-playbook-icon"><ClipboardCheck size={17} /></span>
+              </div>
               <h3>Test Two or Three Finalists</h3>
               <p>Line up your top two or three picks side by side, then run the exact same prompt or sample file through each one. Keep the tool that gives you clean, usable results with the least amount of manual fixing, and start on a monthly plan before paying for a full year.</p>
             </article>
           </div>
           <div className="home-playbook-grid" style={{ marginTop: '1.4rem' }}>
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Tip 01</span>
+            <article className="home-playbook-card is-tip">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step is-tip">Tip 01</span>
+                <span className="home-playbook-icon is-tip"><Gift size={17} /></span>
+              </div>
               <h3>Check Free-Tier Caps Carefully</h3>
               <p>Many AI tools advertise a free plan that only covers a few test runs or locks high-resolution exports. Our AI Tools Directory notes those limits clearly so you know whether a free tier actually works for daily tasks or is just a quick preview.</p>
             </article>
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Tip 02</span>
+            <article className="home-playbook-card is-tip">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step is-tip">Tip 02</span>
+                <span className="home-playbook-icon is-tip"><ShieldCheck size={17} /></span>
+              </div>
               <h3>Look at Data &amp; Privacy Terms</h3>
               <p>Before pasting client notes, source code, or private business documents into any app, check whether the provider trains on user inputs or offers opt-out controls. Comparing those details side by side in our Best AI Tools Directory keeps your team safe.</p>
             </article>
-            <article className="home-playbook-card">
-              <span className="home-playbook-step">Tip 03</span>
+            <article className="home-playbook-card is-tip">
+              <div className="home-playbook-top">
+                <span className="home-playbook-step is-tip">Tip 03</span>
+                <span className="home-playbook-icon is-tip"><Sparkles size={17} /></span>
+              </div>
               <h3>Avoid Paying for Overlapping Apps</h3>
               <p>It is easy to end up with three separate subscriptions that all do the same writing or image work. Review our Online AI Tools Directory categories first so you can pick one flexible tool that covers your main workflow cleanly.</p>
             </article>
