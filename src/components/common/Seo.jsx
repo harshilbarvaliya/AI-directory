@@ -4,7 +4,7 @@ import { isAdminHost } from '../../utils/adminHost';
 
 const SITE = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 
-const staticSeo = {
+export const staticSeo = {
   '/': ['Online AI Tools Directory | Best AI Tools & Free AI Tools Directory List', 'Explore Online AI Tools Directory, your trusted AI tools website and curated AI tools list to find and compare the best AI tools, free plans, pricing and workflows.'],
   '/categories': ['AI Tools Directory List by Category | Online AI Tools Directory', 'Browse our complete AI tools directory list across coding, writing, design, video, research, marketing and customer support.'],
   '/industries': ['AI Tools Directory by Industry | Online AI Tools Directory', 'Explore the best AI tools organized by industry, compliance needs and everyday team workflows.'],

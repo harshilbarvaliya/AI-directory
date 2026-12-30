@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { staticSeo } from './Seo';
+import { isAdminHost } from '../../utils/adminHost';
 
 const SITE_URL = typeof window !== 'undefined' ? window.location.origin : 'https://onlineaitoolsdirectory.com';
 const absolute = (path = '/') => `${SITE_URL}${path === '/' ? '/' : path}`;
@@ -79,9 +81,12 @@ function breadcrumbSchema(pathname, currentName) {
 
 function itemList(name, pathname, entries, type, pathPrefix) {
   return {
-    '@type': 'CollectionPage',
+    '@type': ['CollectionPage', 'WebPage'],
+    '@id': `${absolute(pathname)}#webpage`,
     name,
     url: absolute(pathname),
+    isPartOf: { '@id': WEBSITE_ID },
+    inLanguage: 'en',
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: entries.length,
@@ -105,6 +110,10 @@ export default function StructuredData() {
     let cancelled = false;
 
     async function updateSchema() {
+      if (isAdminHost()) {
+        document.querySelectorAll('script[data-ai-directory-schema]').forEach(node => node.remove());
+        return;
+      }
       const graph = [];
       let currentName = pathname.split('/').filter(Boolean).pop()?.replaceAll('-', ' ') || 'Online AI Tools Directory';
 
@@ -119,10 +128,12 @@ export default function StructuredData() {
             currentName = industry.name;
             graph.push({
               '@type': 'WebPage',
+              '@id': `${absolute(pathname)}#webpage`,
               name: industry.name,
               description: industry.description || '',
               url: absolute(pathname),
-              isPartOf: { '@id': WEBSITE_ID }
+              isPartOf: { '@id': WEBSITE_ID },
+              inLanguage: 'en'
             });
           }
         }
@@ -136,10 +147,12 @@ export default function StructuredData() {
         if (pathname === '/blog') {
           const blogSlice = articles.slice(0, 12);
           graph.push({
-            '@type': 'CollectionPage',
+            '@type': ['CollectionPage', 'WebPage'],
+            '@id': `${absolute(pathname)}#webpage`,
             name: 'AI Tool Guides & Reviews',
             url: absolute(pathname),
-            isPartOf: { '@id': WEBSITE_ID }
+            isPartOf: { '@id': WEBSITE_ID },
+            inLanguage: 'en'
           });
           graph.push({
             '@type': 'ItemList',
@@ -210,6 +223,17 @@ export default function StructuredData() {
             }
 
             graph.push({
+              '@type': 'WebPage',
+              '@id': absolute(pathname),
+              name: article.seoTitle || `${article.title} | Online AI Tools Directory`,
+              description: article.seoDescription || article.intro || article.excerpt || '',
+              url: absolute(pathname),
+              isPartOf: { '@id': WEBSITE_ID },
+              primaryImageOfPage: { '@id': imageId },
+              inLanguage: 'en'
+            });
+
+            graph.push({
               '@type': 'BlogPosting',
               headline: article.seoTitle || article.title,
               description: article.seoDescription || article.intro || '',
@@ -245,11 +269,14 @@ export default function StructuredData() {
         graph.push(
           ORGANIZATION_NODE,
           {
-            '@type': 'AboutPage',
+            '@type': ['AboutPage', 'WebPage'],
+            '@id': `${absolute(pathname)}#webpage`,
             name: 'About Online AI Tools Directory',
             url: absolute(pathname),
             description: 'Editorial standards, independence policy, and mission of Online AI Tools Directory.',
-            mainEntity: { '@id': ORG_ID }
+            isPartOf: { '@id': WEBSITE_ID },
+            mainEntity: { '@id': ORG_ID },
+            inLanguage: 'en'
           }
         );
       } else if (pathname === '/contact') {
@@ -257,29 +284,36 @@ export default function StructuredData() {
         graph.push(
           ORGANIZATION_NODE,
           {
-            '@type': 'ContactPage',
+            '@type': ['ContactPage', 'WebPage'],
+            '@id': `${absolute(pathname)}#webpage`,
             name: 'Contact Online AI Tools Directory',
             url: absolute(pathname),
             description: 'Get in touch with Online AI Tools Directory for listing updates, partnerships, or support.',
-            mainEntity: { '@id': ORG_ID }
+            isPartOf: { '@id': WEBSITE_ID },
+            mainEntity: { '@id': ORG_ID },
+            inLanguage: 'en'
           }
         );
       } else if (pathname === '/submit' || pathname === '/submit/new') {
         currentName = pathname === '/submit/new' ? 'Submit Tool Form' : 'Submit AI Tool';
         graph.push({
           '@type': 'WebPage',
+          '@id': `${absolute(pathname)}#webpage`,
           name: 'Submit an AI Tool | Online AI Tools Directory',
           url: absolute(pathname),
           description: 'Submit your AI software product for editorial review and listing in Online AI Tools Directory.',
-          isPartOf: { '@id': WEBSITE_ID }
+          isPartOf: { '@id': WEBSITE_ID },
+          inLanguage: 'en'
         });
       } else if (POLICY_TITLES[pathname]) {
         currentName = POLICY_TITLES[pathname];
         graph.push({
           '@type': 'WebPage',
+          '@id': `${absolute(pathname)}#webpage`,
           name: `${POLICY_TITLES[pathname]} | Online AI Tools Directory`,
           url: absolute(pathname),
-          isPartOf: { '@id': WEBSITE_ID }
+          isPartOf: { '@id': WEBSITE_ID },
+          inLanguage: 'en'
         });
       } else if (pathname === '/search') {
         const [{ loadCatalogOverrides, getMergedToolsList }] = await Promise.all([
@@ -295,10 +329,12 @@ export default function StructuredData() {
         currentName = q ? `Search: ${q}` : 'Search AI Tools';
         graph.push(
           {
-            '@type': 'SearchResultsPage',
+            '@type': ['SearchResultsPage', 'WebPage'],
+            '@id': `${absolute(pathname)}#webpage`,
             name: currentName,
             url: absolute(`${pathname}${search}`),
-            isPartOf: { '@id': WEBSITE_ID }
+            isPartOf: { '@id': WEBSITE_ID },
+            inLanguage: 'en'
           },
           {
             '@type': 'ItemList',
@@ -323,7 +359,9 @@ export default function StructuredData() {
         pathname.startsWith('/compare/') ||
         pathname.startsWith('/tool/') ||
         pathname.startsWith('/categories/') ||
-        pathname.startsWith('/category/')
+        pathname.startsWith('/category/') ||
+        pathname.startsWith('/alternatives/') ||
+        pathname.endsWith('-alternatives')
       ) {
         const [{ categories, comparisons }, { loadCatalogOverrides, getMergedToolsList }] = await Promise.all([
           import('../../data/mockData'),
@@ -397,10 +435,12 @@ export default function StructuredData() {
           graph.push(
             {
               '@type': 'WebPage',
+              '@id': `${absolute(pathname)}#webpage`,
               name: currentName,
               url: absolute(pathname),
               description: activeComp?.summary || 'Compare AI tools side by side by features, pricing, pros and cons, and alternatives.',
-              isPartOf: { '@id': WEBSITE_ID }
+              isPartOf: { '@id': WEBSITE_ID },
+              inLanguage: 'en'
             },
             {
               '@type': 'ItemList',
@@ -508,11 +548,13 @@ export default function StructuredData() {
             graph.push(
               {
                 '@type': 'WebPage',
+                '@id': `${absolute(pathname)}#webpage`,
                 name: tool.metaTitle || `${tool.name} | Online AI Tools Directory`,
                 description: tool.metaDescription || tool.shortDescription || tool.tagline,
                 url: absolute(pathname),
                 isPartOf: { '@id': WEBSITE_ID },
-                mainEntity: { '@id': appId }
+                mainEntity: { '@id': appId },
+                inLanguage: 'en'
               },
               {
                 '@type': 'SoftwareApplication',
@@ -560,10 +602,49 @@ export default function StructuredData() {
             );
             graph.push(itemList(category.name, pathname, catTools, 'SoftwareApplication', '/tool/'));
           }
+        } else if (pathname.startsWith('/alternatives/') || pathname.endsWith('-alternatives')) {
+          const altSlug = pathname.startsWith('/alternatives/')
+            ? pathname.split('/')[2]
+            : pathname.slice(1, -'-alternatives'.length);
+          const tool = mergedTools.find(entry => entry.slug === altSlug || entry.id === altSlug);
+          if (tool) {
+            currentName = `${tool.name} Alternatives`;
+            graph.push({
+              '@type': 'WebPage',
+              '@id': `${absolute(pathname)}#webpage`,
+              name: `Best ${tool.name} Alternatives: Free and Paid Options`,
+              description: `Explore top alternatives to ${tool.name} compared by pricing, free plans, verification and capabilities.`,
+              url: absolute(pathname),
+              isPartOf: { '@id': WEBSITE_ID },
+              inLanguage: 'en'
+            });
+          }
         }
       }
 
       if (cancelled) return;
+      const hasWebPage = graph.some((node) => {
+        const types = Array.isArray(node['@type']) ? node['@type'] : [node['@type']];
+        return types.includes('WebPage');
+      });
+      if (!hasWebPage) {
+        const staticEntry = staticSeo[pathname];
+        const fallbackName = staticEntry?.[0] || document.title || `${currentName} | Online AI Tools Directory`;
+        const fallbackDesc =
+          staticEntry?.[1] ||
+          document.querySelector('meta[name="description"]')?.getAttribute('content') ||
+          'Explore Online AI Tools Directory to discover and compare the best AI tools.';
+        graph.unshift({
+          '@type': 'WebPage',
+          '@id': `${absolute(pathname)}#webpage`,
+          name: fallbackName,
+          description: fallbackDesc,
+          url: absolute(`${pathname}${search}`),
+          isPartOf: { '@id': WEBSITE_ID },
+          inLanguage: 'en'
+        });
+      }
+
       const breadcrumb = breadcrumbSchema(pathname, currentName);
       if (breadcrumb) graph.push(breadcrumb);
 
