@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Github, Linkedin, ShieldCheck, Sparkles, Twitter } from 'lucide-react';
+import { ArrowRight, Github, Linkedin, Mail, ShieldCheck, Sparkles, Twitter } from 'lucide-react';
 import { defaultFooterCta } from '../../data/footerCta';
 
 const groups = [
@@ -113,8 +113,9 @@ export default function Footer({ cta = defaultFooterCta }) {
         </div>
 
         <div className="classic-footer-bottom">
-          <div><img src="/assets/brand-icon.png" alt="Best AI Tools Directory" className="classic-footer-logo" width="24" height="24" loading="lazy" decoding="async" /><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research.</span></div>
+          <div><img src="/assets/brand-icon.png" alt="Best AI Tools Directory" className="classic-footer-logo" width="24" height="24" loading="lazy" decoding="async" /><span>© {new Date().getFullYear()} Online AI Tools Directory. Independent tool research. · <a href="mailto:onlineaitoolsdirectory@gmail.com" style={{ color: 'inherit', textDecoration: 'underline' }}>onlineaitoolsdirectory@gmail.com</a></span></div>
           <div className="classic-footer-socials">
+            <a href="mailto:onlineaitoolsdirectory@gmail.com" aria-label="Email onlineaitoolsdirectory@gmail.com" title="onlineaitoolsdirectory@gmail.com"><Mail size={16} /></a>
             <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><Twitter size={16} /></a>
             <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>
             <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={16} /></a>

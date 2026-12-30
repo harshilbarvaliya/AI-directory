@@ -32,6 +32,7 @@ const ORGANIZATION_NODE = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer support',
+    email: 'onlineaitoolsdirectory@gmail.com',
     url: absolute('/contact')
   }
 };

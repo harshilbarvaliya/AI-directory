@@ -36,7 +36,7 @@ const sections = [
     id: 'your-rights',
     title: '4. Data Access & Deletion Requests',
     paragraphs: [
-      'You may request access to, correction of, or deletion of any personal information or founder listing data you have submitted by reaching out through our Contact page.'
+      'You may request access to, correction of, or deletion of any personal information or founder listing data you have submitted by emailing onlineaitoolsdirectory@gmail.com or reaching out through our Contact page.'
     ]
   }
 ];

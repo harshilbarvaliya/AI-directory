@@ -83,6 +83,20 @@ export default function ContactPage() {
             </div>
           </div>
 
+          <div className="contact-info-card">
+            <span className="contact-info-icon"><Mail size={18} /></span>
+            <div>
+              <h3>Direct Email Support</h3>
+              <p>
+                Email us directly at{' '}
+                <a href="mailto:onlineaitoolsdirectory@gmail.com" style={{ color: 'var(--accent-primary)', fontWeight: 600 }}>
+                  onlineaitoolsdirectory@gmail.com
+                </a>{' '}
+                for account help, listing updates, or billing questions.
+              </p>
+            </div>
+          </div>
+
           <div className="contact-response-note">
             <Clock size={16} />
             <span>Typical response time: <strong>within 24 business hours</strong></span>

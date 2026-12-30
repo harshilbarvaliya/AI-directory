@@ -28,7 +28,7 @@ const sections = [
     id: 'request-refund',
     title: '4. How to Request a Refund',
     paragraphs: [
-      'To request a refund, contact our support team via the Contact page with your order reference, tool name, and submission email. Approved refunds are returned to the original payment method within 3 to 5 business days.'
+      'To request a refund, contact our support team at onlineaitoolsdirectory@gmail.com or via the Contact page with your order reference, tool name, and submission email. Approved refunds are returned to the original payment method within 3 to 5 business days.'
     ]
   }
 ];
