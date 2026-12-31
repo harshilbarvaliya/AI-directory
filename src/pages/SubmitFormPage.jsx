@@ -3,11 +3,13 @@ import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-do
 import { Rocket, AlertCircle, Plus, Trash2, Upload, Lock, AlertTriangle, Mail, CheckCircle2 } from 'lucide-react';
 import Button from '../components/common/Button';
 import PayPalCheckoutButton from '../components/common/PayPalCheckoutButton';
+import NewYearOfferBanner from '../components/common/NewYearOfferBanner';
 import { founderPricingPlans } from '../data/mockData';
 import { industriesMeta } from '../data/industriesData';
 import { useCatalogData, usePricingPlans } from '../utils/catalogOverrides';
 import { apiFetch, getLocalSession, setLocalSession } from '../utils/api';
 import { parsePriceNumber, setUserIdentity, trackEvent } from '../utils/analytics';
+import { getEffectivePlanPricing, useNewYearOfferCountdown } from '../utils/newYearOffer';
 
 const PRICING_OPTIONS = ['Free', 'Freemium', 'Free Trial', 'Paid'];
 
@@ -81,6 +83,8 @@ export default function SubmitFormPage() {
   const requestedPlan = searchParams.get('plan');
   const selectedPlanObj = activePlans.find(p => p.id === requestedPlan) || activePlans[0];
   const initialPlan = selectedPlanObj?.id || defaultPlanId;
+  const offerCountdown = useNewYearOfferCountdown();
+  const effectivePlanPricing = getEffectivePlanPricing(selectedPlanObj, offerCountdown.active);
 
   const [authUser, setAuthUser] = useState(() => getLocalSession());
   const [authChecking, setAuthChecking] = useState(true);
@@ -263,7 +267,7 @@ export default function SubmitFormPage() {
     setSubmitting(true);
     setError('');
     const activeReceipt = receiptOverride || paymentReceipt || null;
-    const planValue = parsePriceNumber(selectedPlanObj?.price);
+    const planValue = parsePriceNumber(effectivePlanPricing.price);
     try {
       await apiFetch('/api/submissions', {
         method: 'POST',
@@ -336,7 +340,7 @@ export default function SubmitFormPage() {
       <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', color: 'var(--accent-primary)', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.5rem' }}>
           <Rocket size={14} />
-          {selectedPlanObj ? `${selectedPlanObj.name} · ${selectedPlanObj.price}` : 'Tool Submission'}
+          {selectedPlanObj ? `${selectedPlanObj.name} · ${effectivePlanPricing.price}` : 'Tool Submission'}
         </div>
         <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem' }}>
           Submit Your AI Tool
@@ -826,8 +830,13 @@ export default function SubmitFormPage() {
                 )}
               </div>
               <div style={{ textAlign: 'right' }}>
+                {effectivePlanPricing.isOfferActive && effectivePlanPricing.regularPrice && (
+                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-muted)', textDecoration: 'line-through', marginRight: '0.45rem' }}>
+                    {effectivePlanPricing.regularPrice}
+                  </span>
+                )}
                 <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--accent-primary)' }}>
-                  {selectedPlanObj?.price || '$19'}
+                  {effectivePlanPricing.price}
                 </span>
                 {selectedPlanObj?.period && (
                   <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginLeft: '0.35rem' }}>
@@ -836,6 +845,10 @@ export default function SubmitFormPage() {
                 )}
               </div>
             </div>
+
+            {effectivePlanPricing.isOfferActive && (
+              <NewYearOfferBanner style={{ marginBottom: 0, padding: '0.75rem 1rem' }} />
+            )}
 
             {paymentReceipt ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1rem', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.35)', color: '#10b981', fontSize: '0.875rem', fontWeight: 600 }}>
@@ -848,12 +861,12 @@ export default function SubmitFormPage() {
               <PayPalCheckoutButton
                 planId={formData.selectedPlan}
                 planName={selectedPlanObj?.name || formData.selectedPlan}
-                planPrice={parsePriceNumber(selectedPlanObj?.price)}
+                planPrice={parsePriceNumber(effectivePlanPricing.price)}
                 disabled={!formData.consentTerms || submitting}
                 onConfigLoaded={(available) => setPaypalAvailable(available)}
                 onValidate={validateForm}
                 onSuccess={(receipt) => {
-                  const paidValue = Number(receipt?.amount || parsePriceNumber(selectedPlanObj?.price));
+                  const paidValue = Number(receipt?.amount || parsePriceNumber(effectivePlanPricing.price));
                   const planName = selectedPlanObj?.name || formData.selectedPlan;
                   trackEvent('purchase', {
                     transaction_id: receipt?.orderId || '',

@@ -2,8 +2,11 @@ import React from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import Button from '../common/Button';
 import { parsePriceNumber, trackEvent } from '../../utils/analytics';
+import { getEffectivePlanPricing, useNewYearOfferCountdown } from '../../utils/newYearOffer';
 
 export default function PricingCard({ plan }) {
+  const offerCountdown = useNewYearOfferCountdown();
+  const effectivePricing = getEffectivePlanPricing(plan, offerCountdown.active);
   return (
     <div
       className={`glass-card ${plan.popular ? 'glass-card-glow' : ''}`}
@@ -51,13 +54,47 @@ export default function PricingCard({ plan }) {
       </p>
 
       {/* Price */}
-      <div style={{ minHeight: '58px', marginBottom: '1.35rem', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.25rem 0.45rem' }}>
-        <span style={{ fontSize: '2.2rem', fontWeight: '800', fontFamily: 'Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.05 }}>
-          {plan.price}
-        </span>
-        <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
-          {plan.period}
-        </span>
+      <div style={{ minHeight: '58px', marginBottom: '1.35rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: '0.25rem 0.5rem' }}>
+          <span style={{ fontSize: '2.2rem', fontWeight: '800', fontFamily: 'Inter, sans-serif', color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.05 }}>
+            {effectivePricing.price}
+          </span>
+          {effectivePricing.isOfferActive && effectivePricing.regularPrice && (
+            <span
+              style={{
+                fontSize: '1.05rem',
+                fontWeight: '700',
+                color: 'var(--text-muted)',
+                textDecoration: 'line-through',
+                textDecorationThickness: '2px'
+              }}
+            >
+              {effectivePricing.regularPrice}
+            </span>
+          )}
+          <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.3 }}>
+            {plan.period}
+          </span>
+        </div>
+        {effectivePricing.isOfferActive && effectivePricing.savingsLabel && (
+          <div>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                fontSize: '0.7rem',
+                fontWeight: '700',
+                padding: '0.18rem 0.55rem',
+                borderRadius: '9999px',
+                background: 'rgba(16, 185, 129, 0.12)',
+                color: '#059669',
+                border: '1px solid rgba(16, 185, 129, 0.28)'
+              }}
+            >
+              New Year Offer · {effectivePricing.savingsLabel}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* CTA Button */}
@@ -72,7 +109,7 @@ export default function PricingCard({ plan }) {
           trackEvent('select_plan', {
             plan_id: plan.id,
             plan_name: plan.name,
-            value: parsePriceNumber(plan.price),
+            value: parsePriceNumber(effectivePricing.price),
             currency: 'USD',
             source_page: typeof window !== 'undefined' ? window.location.pathname : ''
           })

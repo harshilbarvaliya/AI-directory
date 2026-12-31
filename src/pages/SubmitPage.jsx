@@ -2,6 +2,7 @@ import React from 'react';
 import { Rocket, CheckCircle2, Zap, ArrowRight, ShieldCheck, AlertTriangle, Mail } from 'lucide-react';
 import Button from '../components/common/Button';
 import PricingCard from '../components/cards/PricingCard';
+import NewYearOfferBanner from '../components/common/NewYearOfferBanner';
 import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function SubmitPage() {
@@ -35,6 +36,8 @@ export default function SubmitPage() {
           Choose a review or launch package for expedited editorial evaluation, homepage spotlight, and founder telemetry.
         </p>
       </div>
+
+      <NewYearOfferBanner />
 
       <div className="grid-pricing" style={{ marginBottom: '2.5rem' }}>
         {plans.slice(0, 3).map(plan => (

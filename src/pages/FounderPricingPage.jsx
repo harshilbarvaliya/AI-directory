@@ -1,6 +1,7 @@
 import React from 'react';
 import { DollarSign, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { PricingGrid } from '../components/cards/PricingCard';
+import NewYearOfferBanner from '../components/common/NewYearOfferBanner';
 import { usePricingPlans } from '../utils/catalogOverrides';
 
 export default function FounderPricingPage() {
@@ -17,6 +18,8 @@ export default function FounderPricingPage() {
           Choose between our free editorial submission queue or guaranteed launch and growth amplification packages.
         </p>
       </div>
+
+      <NewYearOfferBanner />
 
       <PricingGrid plans={plans} style={{ marginBottom: '4rem' }} />
 

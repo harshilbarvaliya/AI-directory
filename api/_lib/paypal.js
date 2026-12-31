@@ -1,3 +1,11 @@
+const OFFER_END_TIMESTAMP = new Date('2027-01-15T23:59:59+05:30').getTime();
+
+const NEW_YEAR_OFFER_PRICES = {
+  'fast-track': { name: 'Fast Track Review', offerAmount: '19.00', regularAmount: '69.00' },
+  'pro-launch': { name: 'Pro Launch Package', offerAmount: '59.00', regularAmount: '119.00' },
+  'growth-campaign': { name: 'Growth Package', offerAmount: '119.00', regularAmount: '219.00' }
+};
+
 const DEFAULT_PLAN_PRICES = {
   'fast-track': { name: 'Fast Track Review', amount: '19.00' },
   'pro-launch': { name: 'Pro Launch Package', amount: '59.00' },
@@ -30,6 +38,17 @@ function parsePriceAmount(rawPrice) {
 
 export async function resolvePlanPricing(sql, planId) {
   const cleanId = String(planId || '').trim();
+  const offerConfig = NEW_YEAR_OFFER_PRICES[cleanId] || null;
+  if (offerConfig) {
+    const isOfferActive = Date.now() <= OFFER_END_TIMESTAMP;
+    return {
+      planId: cleanId,
+      name: offerConfig.name,
+      amount: isOfferActive ? offerConfig.offerAmount : offerConfig.regularAmount,
+      currency: 'USD'
+    };
+  }
+
   const fallback = DEFAULT_PLAN_PRICES[cleanId] || null;
 
   try {
