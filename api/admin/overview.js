@@ -11,20 +11,6 @@ export default async function handler(req, res) {
         return sendJson(res, 403, { error: 'Admin access required.' });
       }
       const body = await readBody(req);
-      const messageId = Number(body.messageId);
-      if (messageId) {
-        const sql = getSql();
-        await ensureSchema(sql);
-        const deleted = await sql`
-          DELETE FROM contact_messages
-          WHERE id = ${messageId}
-          RETURNING id
-        `;
-        if (deleted.length === 0) {
-          return sendJson(res, 404, { error: 'Message not found.' });
-        }
-        return sendJson(res, 200, { deleted: true, messageId });
-      }
       const userId = Number(body.userId);
       const newPassword = String(body.newPassword || '');
       if (!userId || newPassword.length < 6) {
