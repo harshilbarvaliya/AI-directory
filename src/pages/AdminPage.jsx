@@ -702,6 +702,31 @@ export default function AdminPage() {
     });
   };
 
+  const deleteMessage = async (m) => {
+    const previous = messages;
+    setMessages(rows => rows.filter(row => row.id !== m.id));
+    setReadMessageIds(prev => prev.filter(id => id !== m.id));
+    try {
+      await apiFetch('/api/admin/overview', {
+        method: 'DELETE',
+        body: JSON.stringify({ messageId: m.id })
+      });
+      setActionNotice(`Deleted message from "${m.name || m.email}".`);
+    } catch (err) {
+      setMessages(previous);
+      setActionNotice(err.message || 'Failed to delete message.');
+    }
+  };
+
+  const requestDeleteMessage = (m) => {
+    setDeleteConfirm({
+      title: 'Delete Contact Message?',
+      itemName: `${m.name || 'Sender'} (${m.email || 'no email'}) — ${m.subject || 'Inquiry'}`,
+      message: 'This contact message will be permanently deleted from Neon PostgreSQL.',
+      onConfirm: () => deleteMessage(m)
+    });
+  };
+
   const savePricingPlan = async (payload) => {
     setSaving(true);
     try {
@@ -1056,7 +1081,7 @@ export default function AdminPage() {
               <SubmissionsFullView rows={submissions} onUpdate={updateSubmission} onDelete={requestDeleteSubmission} />
             )}
 
-            {active === 'Messages' && <MessagesAdmin rows={messages} />}
+            {active === 'Messages' && <MessagesAdmin rows={messages} onDelete={requestDeleteMessage} />}
             {active === 'Users & Founders' && (
               <UsersAdmin
                 rows={usersList}
@@ -2619,7 +2644,7 @@ function SubmissionsTable({ rows, onUpdate, onDelete, onReview, compact = false 
   );
 }
 
-function MessagesAdmin({ rows }) {
+function MessagesAdmin({ rows, onDelete }) {
   return (
     <section className="admin-card">
       <div className="admin-card-head"><div><h2>Contact inquiries</h2><p>Messages submitted via the public /contact form.</p></div></div>
@@ -2628,7 +2653,7 @@ function MessagesAdmin({ rows }) {
       ) : (
         <div className="table-scroll">
           <table className="admin-table">
-            <thead><tr><th>Sender</th><th>Subject</th><th>Message</th><th>Date</th></tr></thead>
+            <thead><tr><th>Sender</th><th>Subject</th><th>Message</th><th>Date</th><th>Action</th></tr></thead>
             <tbody>
               {rows.map(m => (
                 <tr key={m.id}>
@@ -2636,6 +2661,18 @@ function MessagesAdmin({ rows }) {
                   <td>{m.subject}</td>
                   <td>{m.message}</td>
                   <td>{new Date(m.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ color: '#e11d48', borderColor: 'rgba(225, 29, 72, 0.3)' }}
+                      onClick={() => onDelete?.(m)}
+                      title={`Delete message from ${m.name || m.email}`}
+                      aria-label={`Delete message from ${m.name || m.email}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
